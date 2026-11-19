@@ -1742,7 +1742,7 @@ export interface GuideChatResponse {
 export const guideApi = {
   async chat(payload: GuideChatRequest, signal?: AbortSignal): Promise<GuideChatResponse> {
     const response = await httpClient.post<GuideChatResponse>('/api/guide/chat', payload, {
-      baseURL: '', timeout: 30000, signal,
+      baseURL: '', timeout: 60000, signal,
     })
     return response.data
   },

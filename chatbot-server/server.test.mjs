@@ -66,3 +66,13 @@ test('revoked session is rejected and per-user rate limit survives token rotatio
   for (let i = 0; i < 10; i++) assert.equal((await post(undefined, { Authorization: `Bearer session-${i}` })).status, 200)
   assert.equal((await post()).status, 429)
 })
+test('retries a temporary provider failure once within the shared deadline', async t => {
+  let attempts = 0
+  const { post } = await fixture(t, { key: 'test-key', fetcher: async url => {
+    if (url.includes('/users/me')) return Response.json({ data: { userId: 2 } })
+    attempts++
+    return attempts === 1 ? new Response('', { status: 503 }) : Response.json({ candidates: [{ content: { parts: [{ text: 'Mở Kanban → Tạo Task.' }] } }] })
+  } })
+  assert.equal((await (await post()).json()).provider, 'gemini')
+  assert.equal(attempts, 2)
+})

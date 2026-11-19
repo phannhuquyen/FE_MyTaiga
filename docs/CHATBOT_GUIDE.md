@@ -7,7 +7,7 @@ Cập nhật 19/11/2026. Repo riêng tư: https://github.com/phannhuquyen/FE_MyT
 - FE React tại `http://localhost:5173`, BE .NET hiện có tại `http://localhost:5141`, BE chatbot Node.js tại `http://127.0.0.1:5142`.
 - Đã chạy local với SQL Server hiện có. Không sửa mã nguồn/schema/config của BE .NET; không triển khai cloud/database host.
 - Widget hoạt động trong workspace và cổng Admin sau khi đăng nhập. Mở/thu gọn, hỏi bằng Enter, xuống dòng bằng Shift+Enter, gợi ý câu hỏi, liên kết điều hướng, xóa hội thoại, loading, retry, Escape và giao diện mobile.
-- Chưa có Gemini API key. Google AI Studio đã mở nhưng dừng ở trang đăng nhập Google. Câu trả lời đang lấy từ tài liệu có sẵn, được gắn nhãn rõ. Gemini request/response đã kiểm tra bằng test double; **chưa kiểm thử Gemini thật**.
+- Đã cấu hình key hiện có của project Free Tier sau khi chủ tài khoản đăng nhập Google AI Studio. Key chỉ nằm trong `chatbot-server/.env.local` bị Git bỏ qua. Đã gọi API Gemini thật và kiểm chứng trên FE bằng tài khoản user1: nhãn **Trợ lý · Gemini**, câu trả lời tạo Task trong 3 bước. Model đang dùng `gemini-3.5-flash-lite`; ảnh kiểm chứng: `artifacts/chatbot/guide-gemini-live.jpg`. Máy clone repo mới cần tự cấu hình key.
 - Không cần database mới cho chatbot: hướng dẫn tĩnh theo code; hội thoại chỉ giữ trong bộ nhớ component, mất khi tải lại/đăng xuất hoặc chuyển giữa hai layout workspace/Admin.
 
 ## Chạy local
@@ -53,6 +53,8 @@ Mở `http://localhost:5173`, đăng nhập bằng tài khoản hiện có, bấ
 
 Khi thiếu key, hết quota, lỗi mạng hoặc Google không trả nội dung, chatbot trả hướng dẫn local kèm nguyên nhân. Dùng [GenerateContent API](https://aistudio.google.com/api-reference/generate-content) qua fetch của Node, không cài SDK hoặc framework backend lớn.
 
+Qua kiểm thử thật, Google có lúc phản hồi chậm hoặc không khả dụng tạm thời. Backend chờ tối đa 45 giây, thử lại một lần khi gặp HTTP 500/502/503/504 trong cùng thời hạn này; không thử lại 429. FE chờ 60 giây để bao gồm xác thực .NET và phản hồi fallback. Mỗi lần thử lại vẫn tính vào giới hạn 100 lần gọi/ngày. Không bảo đảm mọi câu hỏi đều nhận phản hồi Gemini khi dịch vụ/quota không khả dụng.
+
 ## Kiến trúc và API
 
 | Thành phần | File / vai trò |
@@ -88,8 +90,10 @@ Giới hạn: câu hỏi 2000 ký tự, request 20KB, 10 yêu cầu/người/ph�
 | `npm run build` | Đạt |
 | `npm run lint` | Exit 0; 14 cảnh báo ở các file cũ, không có cảnh báo ở phần chatbot |
 | `npm test -- --reporter=dot` | 248/248 test, 27 files |
-| `npm run test:chatbot` | 6/6: auth, origin, validation, local fallback, Gemini giả lập, quota/network/empty, rate limit |
+| `npm run test:chatbot` | 7/7: auth, origin, validation, local fallback, Gemini giả lập, quota/network/empty, rate limit, thử lại HTTP 503 |
 | `npx playwright test -c playwright.live.config.ts tests/live/guide.spec.ts tests/live/authenticated.spec.ts` | 7/7, Admin/user1/user2, read-only routes/logout, chatbot, reset/Escape, mobile, lỗi/retry, chặn HTML/link ngoài |
+
+Sau khi cấu hình key: chạy lại `npm run test:chatbot` (7/7), `npm run build` (đạt), `npm run lint` (exit 0, vẫn 14 cảnh báo cũ). Kiểm thử thủ công trên trình duyệt: tài khoản user1 gửi “Tạo Task trên Kanban như thế nào? Trả lời 3 bước.” và nhận câu trả lời từ Gemini thật. Bộ 7 Playwright và 248 unit/component phía trên được chạy ở lần triển khai đầu với provider local; không mô tả chúng là bộ kiểm thử Gemini thật.
 
 Live test cần biến `QA_TEST_PASSWORD` theo quy ước người dùng đã cung cấp; không lưu mật khẩu trong tài liệu hoặc test. Tài khoản cũ: `admin@scrumban.local`, `user1@gmail.com`, `user2@gmail.com`. Không tạo tài khoản mới vì cả ba tài khoản đều dùng được. Logout của cùng tài khoản ở phiên test khác có thể thu hồi session demo đang mở; đăng nhập lại sau khi chạy test.
 
@@ -111,4 +115,4 @@ npm ci
 
 Clone chỉ FE và backend Node; giữ BE .NET ở repo riêng. Các thay đổi nghiệp vụ/endpoint .NET mới không thuộc phạm vi này. Những UI/mock hiện có được giữ nguyên. Chưa đọc Figma qua MCP trong nhiệm vụ này; widget mới tái sử dụng tokens/icon của code hiện tại, không khẳng định đã đối chiếu Figma.
 
-Bước tiếp theo: cấp Gemini key ở local, khởi động lại Node và kiểm thử phản hồi Gemini thật. Nếu cần phát hành cloud, cấu hình host/reverse proxy và quota theo phần trên.
+Bản local đã có phản hồi Gemini thật. Nếu cần phát hành cloud, cấu hình secrets trên host, reverse proxy và quota theo phần trên; key local không đi kèm repo.

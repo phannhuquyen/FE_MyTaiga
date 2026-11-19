@@ -13,7 +13,7 @@ for (const email of ['user1@gmail.com', 'user2@gmail.com', 'admin@scrumban.local
     await expect(page.getByLabel('Câu hỏi hướng dẫn')).toBeFocused()
     await page.getByLabel('Câu hỏi hướng dẫn').fill('Cách tạo Task trên Kanban?')
     await page.getByRole('button', { name: 'Gửi câu hỏi', exact: true }).click()
-    await expect(page.getByRole('log')).toContainText('Tạo Task', { timeout: 35000 })
+    await expect(page.getByRole('log')).toContainText('Tạo Task', { timeout: 65000 })
     await expect(page.getByRole('log')).toContainText(/Trợ lý · (Tài liệu có sẵn|Gemini)/)
     await page.getByRole('button', { name: 'Bắt đầu hội thoại mới' }).click()
     await expect(page.getByRole('log')).toBeEmpty()

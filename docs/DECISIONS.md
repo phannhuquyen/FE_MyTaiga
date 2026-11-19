@@ -29,6 +29,8 @@
 | 2026-11-19 | Gemini 3.5 Flash-Lite cấu hình qua env, fallback tài liệu có nhãn khi thiếu key/quota/lỗi | Model có Free Tier theo tài liệu Google kiểm tra 19/11/2026; chưa có key | Gắn key FE hoặc giả nhãn Gemini | Dùng local ngay; cần key/project Free Tier để xác minh AI thật |
 | 2026-11-19 | Tạo repo GitHub riêng tư FE_MyTaiga_Chatbot, remote chatbot-origin; giữ origin cũ | Người dùng yêu cầu đẩy FE sang git mới | Push repo cũ | Phát triển độc lập, không công khai mã nguồn ngoài yêu cầu |
 
+| 2026-11-19 | Đã dùng key Free Tier hiện có để kiểm chứng Gemini thật; timeout BE45s/FE60s, thử lại một lần HTTP 5xx tạm thời trong cùng deadline | Thực nghiệm có phản hồi chậm/lỗi dịch vụ và FE đã nhận câu trả lời Gemini | Giữ timeout18s làm fallback quá sớm | Key chỉ ở env local; retry tính vào quota; vẫn fallback khi hết hạn mức hoặc lỗi |
+
 Rules:
 - Record assumptions that affect implementation.
 - Distinguish verified Figma requirement from inference.
