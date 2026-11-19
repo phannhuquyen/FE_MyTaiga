@@ -24,6 +24,11 @@
 | 2026-11-10 | Khoảng 7/14/30 ngày dùng ngày UTC, gồm hai mốc, chỉ áp dụng Throughput | Contract Flow Metrics chỉ hỗ trợ from/to ở Throughput và so sánh Sprint | Áp ngày cho mọi KPI khi BE không hỗ trợ | Chu kỳ Sprint vẫn lọc WIP/Cycle Time/tuổi việc; không bật lọc Epic chưa có contract |
 | 2026-11-10 | Session timeout trong Admin ánh xạ JWT_EXPIRE_MINUTES | BE quy định tuổi thọ JWT từ lúc cấp, không phải thời gian không tương tác | Đồng nhất hai ý nghĩa | Giữ phút tùy chỉnh do BE trả, chỉ lưu bốn khóa đã có input và contract |
 
+| 2026-11-19 | Trợ lý hướng dẫn dùng Node built-ins ở 5142, tách BE .NET; FE contract vẫn tập trung api.ts | Yêu cầu chatbot với backend mới và không sửa BE cũ | Tích hợp vào .NET | Không cần DB mới; xác thực session bằng users/me; Gemini key chỉ ở server |
+| 2026-11-19 | Widget mới dùng tokens/icon hiện có, rộng 390px; màn hình ≤480px trừ lề 12px, chiều cao theo dvh | Không có frame Figma chatbot được cung cấp/đọc trong nhiệm vụ | Tự tạo design system mới | Đây là suy luận bảo thủ, chưa xác nhận Figma; hỗ trợ keyboard và mobile |
+| 2026-11-19 | Gemini 3.5 Flash-Lite cấu hình qua env, fallback tài liệu có nhãn khi thiếu key/quota/lỗi | Model có Free Tier theo tài liệu Google kiểm tra 19/11/2026; chưa có key | Gắn key FE hoặc giả nhãn Gemini | Dùng local ngay; cần key/project Free Tier để xác minh AI thật |
+| 2026-11-19 | Tạo repo GitHub riêng tư FE_MyTaiga_Chatbot, remote chatbot-origin; giữ origin cũ | Người dùng yêu cầu đẩy FE sang git mới | Push repo cũ | Phát triển độc lập, không công khai mã nguồn ngoài yêu cầu |
+
 Rules:
 - Record assumptions that affect implementation.
 - Distinguish verified Figma requirement from inference.

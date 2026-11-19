@@ -1729,3 +1729,21 @@ export const api = {
 }
 
 export default api
+
+// Dedicated guide backend. Keep its contract and requests centralized here.
+export interface GuideMessage { role: 'user' | 'assistant'; text: string }
+export interface GuideChatRequest { message: string; page: string; history?: GuideMessage[] }
+export interface GuideChatResponse {
+  answer: string
+  provider: 'gemini' | 'local-guide'
+  notice: string
+  links: { title: string; path: string }[]
+}
+export const guideApi = {
+  async chat(payload: GuideChatRequest, signal?: AbortSignal): Promise<GuideChatResponse> {
+    const response = await httpClient.post<GuideChatResponse>('/api/guide/chat', payload, {
+      baseURL: '', timeout: 30000, signal,
+    })
+    return response.data
+  },
+}

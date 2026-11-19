@@ -12,6 +12,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      '/api/guide': {
+        target: 'http://127.0.0.1:5142',
+        changeOrigin: true,
+      },
       '/api': {
         target: 'http://localhost:5141',
         changeOrigin: true,

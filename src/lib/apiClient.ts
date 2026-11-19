@@ -6,3 +6,5 @@
 
 export { API_ROOT, API_V1, httpClient as apiClient, api } from '@/services/api'
 export { default } from '@/services/api'
+export { guideApi } from '@/services/api'
+export type { GuideMessage, GuideChatRequest, GuideChatResponse } from '@/services/api'

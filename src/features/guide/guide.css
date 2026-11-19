@@ -1,0 +1,37 @@
+.guide-assistant { position: fixed; right: 24px; bottom: 20px; z-index: 45; font-family: var(--font-sans); color: var(--color-neutral-800); font-size: 14px; }
+.guide-launcher { display: flex; align-items: center; gap: 9px; margin-left: auto; padding: 13px 18px; background: var(--color-primary-700); color: var(--color-whiteboard); border-radius: 999px; box-shadow: 0 6px 24px color-mix(in srgb, var(--color-neutral-900) 18%, transparent); cursor: pointer; font-weight: 600; }
+.guide-panel { width: 390px; height: min(640px, calc(100dvh - 110px)); display: flex; flex-direction: column; margin-bottom: 12px; background: var(--color-paper-0); border: 1px solid var(--color-neutral-200); border-radius: 20px; overflow: hidden; box-shadow: 0 16px 60px color-mix(in srgb, var(--color-neutral-900) 16%, transparent); }
+.guide-header { display: flex; align-items: center; gap: 10px; padding: 16px; background: var(--color-primary-50); border-bottom: 1px solid var(--color-primary-100); }
+.guide-avatar { padding: 10px; border-radius: 14px; background: var(--color-primary-700); color: var(--color-whiteboard); }
+.guide-heading { flex: 1; min-width: 0; }
+.guide-heading h2 { font-weight: 700; font-size: 15px; }
+.guide-heading p { margin-top: 2px; font-size: 12px; color: var(--color-primary-800); }
+.guide-header button { padding: 7px; border-radius: 8px; cursor: pointer; }
+.guide-header button:hover { background: var(--color-primary-100); }
+.guide-conversation { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px; }
+.guide-welcome { padding: 8px 4px 20px; }
+.guide-welcome > svg { color: var(--color-primary-700); margin-bottom: 10px; }
+.guide-welcome h3 { font-weight: 700; font-size: 18px; margin-bottom: 6px; }
+.guide-welcome p { color: var(--color-neutral-600); line-height: 1.6; }
+.guide-suggestions { display: grid; gap: 8px; }
+.guide-suggestions button { text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border: 1px solid var(--color-neutral-200); border-radius: 12px; cursor: pointer; }
+.guide-suggestions button:hover { border-color: var(--color-primary-400); background: var(--color-primary-50); }
+.guide-message { padding: 12px; border-radius: 14px; background: var(--color-neutral-50); margin-bottom: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.guide-message-user { background: var(--color-primary-50); margin-left: 28px; }
+.guide-speaker { display: block; font-size: 11px; font-weight: 600; color: var(--color-primary-800); margin-bottom: 5px; }
+.guide-message p { white-space: pre-wrap; }
+.guide-message small { display: block; font-size: 11px; color: var(--color-neutral-600); margin-top: 10px; }
+.guide-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.guide-links a { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid var(--color-primary-200); border-radius: 7px; color: var(--color-primary-800); background: var(--color-paper-0); font-size: 12px; }
+.guide-form { padding: 12px 14px; border-top: 1px solid var(--color-neutral-200); }
+.guide-compose { display: flex; align-items: center; gap: 8px; border: 1px solid var(--color-neutral-300); border-radius: 12px; padding: 8px; }
+.guide-compose:focus-within { outline: 2px solid var(--color-primary-400); outline-offset: 2px; }
+.guide-compose textarea { flex: 1; min-width: 0; resize: none; outline: none; padding: 4px; background: transparent; font-size: 13px; }
+.guide-compose button { border-radius: 9px; padding: 10px; background: var(--color-primary-700); color: var(--color-whiteboard); cursor: pointer; }
+.guide-compose button:disabled { opacity: .45; cursor: default; }
+.guide-form > p { font-size: 10px; line-height: 1.5; color: var(--color-neutral-600); margin-top: 9px; }
+.guide-status { color: var(--color-neutral-600); padding: 8px; }
+.guide-error { background: var(--color-danger-50); padding: 12px; border-radius: 12px; color: var(--color-danger-800); }
+.guide-error button { font-weight: 600; text-decoration: underline; padding-top: 6px; cursor: pointer; }
+.guide-assistant button:focus-visible, .guide-assistant a:focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 3px; }
+@media (max-width: 480px) { .guide-assistant { right: 12px; bottom: 12px; } .guide-panel { width: calc(100vw - 24px); height: min(640px, calc(100dvh - 92px)); } .guide-launcher { padding: 12px 15px; } }

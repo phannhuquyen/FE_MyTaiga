@@ -1,0 +1,29 @@
+// Curated from src/app/router and the actual feature components. No project data.
+export const guides = [
+  { id: 'projects', title: 'Dự án', path: '/projects', keywords: ['du an', 'project', 'bat dau'], text: 'Mở Dự án ở thanh bên để xem các dự án bạn tham gia. Dùng ô tìm kiếm và các bộ lọc để tìm dự án, sau đó bấm vào dự án để mở Tổng quan. Dùng nút tạo dự án nếu tài khoản có quyền; điền các trường bắt buộc trong biểu mẫu rồi lưu.' },
+  { id: 'dashboard', title: 'Tổng quan', path: 'dashboard', keywords: ['tong quan', 'dashboard', 'cong viec cua toi'], text: 'Trong một dự án, chọn Tổng quan ở thanh bên để xem Sprint và công việc của tôi. Bấm vào công việc để xem chi tiết. Dùng bộ lọc người thực hiện khi cần. Quyền tạo hoặc sửa phụ thuộc vai trò trong dự án.' },
+  { id: 'kanban', title: 'Kanban và Task', path: 'kanban', keywords: ['kanban', 'task', 'cong viec', 'keo tha', 'wip'], text: 'Mở dự án → Kanban. Bấm Tạo Task, nhập thông tin bắt buộc, chọn người thực hiện và lưu. Bấm thẻ để mở chi tiết. Có thể lọc công việc của tôi, tìm kiếm và kéo thả thẻ giữa các cột khi có quyền. Nếu bị chặn bởi giới hạn WIP, kiểm tra số việc trong cột và quyền cấu hình WIP; không bỏ qua cảnh báo của hệ thống.' },
+  { id: 'backlog', title: 'Backlog và PBI', path: 'backlog', keywords: ['backlog', 'pbi', 'story point', 'yeu cau'], text: 'Mở dự án → Backlog → Thêm PBI (hoặc Tạo thẻ PBI đầu tiên khi danh sách trống). Nhập thông tin yêu cầu, độ ưu tiên và Story Point theo biểu mẫu, rồi lưu. Bấm PBI để xem chi tiết hoặc liên kết Epic; có thể chọn PBI để lập kế hoạch Sprint khi có quyền.' },
+  { id: 'sprints', title: 'Sprint', path: 'sprints', keywords: ['sprint', 'burndown', 'lap ke hoach'], text: 'Mở dự án → Sprints → Tạo Sprint mới. Điền tên, mục tiêu và thời gian theo biểu mẫu rồi lưu. Chọn Sprint để lập kế hoạch và xem chi tiết. Dùng Bắt đầu Sprint khi đã sẵn sàng; thao tác đóng Sprint yêu cầu kiểm tra công việc chưa hoàn thành trong hộp thoại. Tab Burndown hiển thị tiến độ khi có dữ liệu.' },
+  { id: 'epics', title: 'Epic', path: 'epics', keywords: ['epic', 'tinh nang lon'], text: 'Mở dự án → Epics, dùng nút tạo Epic và điền biểu mẫu. Mở một Epic để xem tiến độ, liên kết PBI hoặc Task. Story Point và tiến độ phụ thuộc các công việc đã liên kết. Nếu không thấy thao tác, kiểm tra quyền dự án.' },
+  { id: 'bugs', title: 'Bugs', path: 'bugs', keywords: ['bug', 'bao loi', 'loi phan mem'], text: 'Mở dự án → Bugs để tìm hoặc báo lỗi. Dùng nút tạo Bug, mô tả lỗi và điền các trường bắt buộc. Mở Bug để xem chi tiết, phân công hoặc đóng lỗi khi có quyền. Không gửi mật khẩu hoặc dữ liệu nhạy cảm trong mô tả.' },
+  { id: 'members', title: 'Thành viên', path: 'members', keywords: ['thanh vien', 'member', 'phan quyen', 'phong ban'], text: 'Mở dự án → Thành viên để xem người tham gia và phòng ban. Dùng tìm kiếm hoặc bộ lọc để tìm người. Bấm thành viên để xem chi tiết. Các thao tác thêm, chuyển phòng ban, thay quyền hoặc xóa thành viên chỉ khả dụng theo quyền được cấp.' },
+  { id: 'metrics', title: 'Flow Metrics', path: 'metrics', keywords: ['metric', 'thong ke', 'throughput', 'cycle time', 'bieu do'], text: 'Mở dự án → Flow Metrics. Chọn Sprint để xem WIP, Cycle Time và tuổi công việc; bộ lọc 7/14/30 ngày áp dụng cho Throughput. Nếu màn hình báo không có quyền hoặc chưa có dữ liệu, kiểm tra vai trò dự án và khoảng thời gian. Không thể dùng chatbot để vượt quyền.' },
+  { id: 'chat', title: 'Chat dự án', path: 'chat', keywords: ['chat', 'tin nhan', 'kenh', 'tep'], text: 'Mở một dự án → Chat, chọn kênh hoặc hội thoại trực tiếp rồi nhập tin nhắn. Có các thao tác tìm kiếm, đính kèm và xem trước tệp theo quyền. Chat dự án là hội thoại với thành viên; Trợ lý MyTaiga chỉ giải thích cách dùng ứng dụng.' },
+  { id: 'profile', title: 'Hồ sơ', path: '/profile', keywords: ['ho so', 'profile', 'avatar', 'anh dai dien', 'mat khau'], text: 'Mở Hồ sơ từ menu tài khoản để xem và cập nhật thông tin, ảnh đại diện hoặc cài đặt cá nhân. Chỉ nhập mật khẩu trong biểu mẫu tài khoản của ứng dụng. Khi quên mật khẩu, dùng Quên mật khẩu trên trang đăng nhập; trợ lý không đọc hoặc khôi phục mật khẩu cho bạn.' },
+  { id: 'notifications', title: 'Thông báo và hoạt động', path: '/notifications', keywords: ['thong bao', 'notification', 'hoat dong', 'nhat ky'], text: 'Bấm chuông hoặc mở Thông báo để xem cập nhật của bạn. Trang Hoạt động ở thanh bên cho phép lọc lịch sử theo thời gian. Mở thông báo liên quan để đi tới đối tượng nếu bạn có quyền.' },
+  { id: 'admin', title: 'Quản trị hệ thống', path: '/admin/users', keywords: ['admin', 'quan tri', 'khoa tai khoan', 'cau hinh'], admin: true, text: 'Tài khoản ADMIN mở cổng Quản trị để xem Người dùng, Vai trò & Quyền hạn, Cấu hình Hệ thống và Nhật ký Kiểm toán. Kiểm tra đối tượng và xác nhận trong giao diện trước khi khóa hoặc đổi vai trò. Vai trò hệ thống khác với vai trò trong dự án.' },
+]
+export const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
+export function selectGuides(message, page, isAdmin) {
+  const query = normalize(message)
+  const available = guides.filter(g => !g.admin || isAdmin)
+  const ranked = available.map(g => ({ guide: g, score: g.keywords.reduce((sum, k) => sum + (query.includes(k) ? 3 : 0), 0) + (page.endsWith('/' + g.id) ? 1 : 0) })).sort((a, b) => b.score - a.score)
+  const threshold = ranked[0]?.score >= 3 ? 3 : 1
+  const matched = ranked.filter(g => g.score >= threshold).slice(0, 3).map(g => g.guide)
+  return matched.length ? matched : available.filter(g => ['projects', 'backlog', 'kanban'].includes(g.id))
+}
+export function guideLinks(selected, page) {
+  const project = page.match(/^\/projects\/([1-9]\d*)\//)?.[1]
+  return selected.map(g => ({ title: g.title, path: g.path.startsWith('/') ? g.path : project ? `/projects/${project}/${g.path}` : '/projects' }))
+}

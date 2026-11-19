@@ -1,9 +1,10 @@
 import { Avatar } from '@/components/ui/Avatar'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from '@/components/ui'
 import { useAuth } from '@/features/auth'
 import { cn } from '@/lib/utils'
+const GuideAssistant = lazy(() => import('@/features/guide/GuideAssistant'))
 
 interface AdminNavItem {
   label: string
@@ -229,6 +230,7 @@ export function AdminPortalLayout() {
           </div>
         </header>
 
+        <Suspense fallback={null}><GuideAssistant key={user?.id} /></Suspense>
         {/* Content Body */}
         <main className="flex-1 overflow-y-auto">
           <Outlet />

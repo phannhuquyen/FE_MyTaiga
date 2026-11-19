@@ -1,5 +1,9 @@
 # Antigravity React + Figma Vibe Coding Starter Pack
 
+## Trợ lý MyTaiga (19/11/2026)
+
+FE kèm backend chatbot Node.js dùng Gemini hoặc hướng dẫn local khi chưa có key. Xem [hướng dẫn chạy, cấu hình Gemini, kiến trúc và kiểm thử](docs/CHATBOT_GUIDE.md). Repo riêng: [FE_MyTaiga_Chatbot](https://github.com/phannhuquyen/FE_MyTaiga_Chatbot).
+
 Bộ khởi tạo ngữ cảnh cho agent code frontend React theo Figma, có tương tác local bằng React state, tái sử dụng component và kiểm tra UI trước khi hoàn thành.
 
 ## Cách sử dụng

@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
+const GuideAssistant = lazy(() => import('@/features/guide/GuideAssistant'))
 
 /**
  * Root layout shell.
@@ -32,6 +33,7 @@ export function AppLayout() {
         onClose={() => setIsSidebarOpen(false)}
       />
 
+      <Suspense fallback={null}><GuideAssistant key={user.id} /></Suspense>
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {!isProfileRoute && (
