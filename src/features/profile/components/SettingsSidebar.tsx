@@ -47,7 +47,7 @@ export function SettingsSidebar() {
                   className={cn(
                     'block px-3 py-2 rounded-md text-body-sm transition-colors cursor-pointer',
                     isActive
-                      ? 'bg-primary-500 text-whiteboard font-semibold shadow-xs'
+                      ? 'bg-primary-600 text-whiteboard font-semibold shadow-xs'
                       : 'text-neutral-400 hover:text-whiteboard hover:bg-neutral-800/60',
                   )}
                 >
@@ -74,7 +74,7 @@ export function SettingsSidebar() {
                   className={cn(
                     'block px-3 py-2 rounded-md text-body-sm transition-colors cursor-pointer',
                     isActive
-                      ? 'bg-primary-500 text-whiteboard font-semibold shadow-xs'
+                      ? 'bg-primary-600 text-whiteboard font-semibold shadow-xs'
                       : 'text-neutral-400 hover:text-whiteboard hover:bg-neutral-800/60',
                   )}
                 >

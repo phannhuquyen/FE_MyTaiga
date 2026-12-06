@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useProjectContext } from '@/features/projects/projectContext'
 import { useProjectMembers } from '@/features/projects/useProjectMembers'
@@ -218,8 +219,8 @@ export function KanbanPage() {
       {loadError && <p role="alert" className="p-4 text-sm text-danger-700">{loadError}</p>}
       {/* Toast alert */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 rounded-xl bg-neutral-900 text-white px-4 py-3 text-xs shadow-lg flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2">
-          <Icon name="check-circle" size={16} className="text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 rounded-xl bg-neutral-900 text-whiteboard px-4 py-3 text-xs shadow-lg flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2">
+          <Icon name="check-circle" size={16} className="text-success-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -229,11 +230,11 @@ export function KanbanPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-success-500 animate-pulse" />
               <h1 className="text-xl font-bold text-neutral-900 tracking-tight">
                 {project?.projectName ?? 'Bảng công việc'}
               </h1>
-              <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold border border-emerald-200">
+              <span className="text-xs bg-success-50 text-success-700 px-2 py-0.5 rounded font-bold border border-success-200">
                 Tất cả Task
               </span>
             </div>
@@ -338,7 +339,7 @@ export function KanbanPage() {
           <div className="flex items-center gap-2 text-xs">
             {/* Assignee Filter Dropdown */}
             <div className="relative">
-              <select
+              <DropdownSelect
                 value={selectedAssignee}
                 onChange={(e) => {
                   setSelectedAssignee(e.target.value)
@@ -348,7 +349,7 @@ export function KanbanPage() {
               >
                 <option value="all">Tất cả thành viên</option>
                 {members.map(member => <option key={member.userId} value={member.userId}>{member.fullName}</option>)}
-              </select>
+              </DropdownSelect>
               <Icon
                 name="chevron-down"
                 size={12}
@@ -358,7 +359,7 @@ export function KanbanPage() {
 
             {/* Priority Filter */}
             <div className="relative">
-              <select
+              <DropdownSelect
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value)}
                 className="py-1.5 pl-3 pr-7 bg-whiteboard border border-neutral-300 rounded-lg text-neutral-700 font-medium focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none cursor-pointer"
@@ -368,7 +369,7 @@ export function KanbanPage() {
                 <option value="high">Cao</option>
                 <option value="medium">Vừa</option>
                 <option value="low">Thấp</option>
-              </select>
+              </DropdownSelect>
               <Icon
                 name="chevron-down"
                 size={12}

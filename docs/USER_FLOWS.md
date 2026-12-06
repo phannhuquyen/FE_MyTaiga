@@ -273,7 +273,7 @@ flowchart TD
   6. **Cơ chế Cảnh báo & Giới hạn WIP (Work In Process)**:
      - Quản lý mở cài đặt WIP cột -> Modal (`Cài đặt Giới hạn WIP - ScrumBan Flow.png`) -> Đặt Min/Max thẻ. Nếu nhập số <= 0 -> Báo lỗi đỏ (`Lỗi kiểm tra Giới hạn WIP - ScrumBan Flow.png`).
      - Khi số thẻ trong cột vượt quá giới hạn (ví dụ: 4/3 trong `Html → Body-4.png` và `Cảnh báo Vượt giới hạn WIP trên Bảng - ScrumBan Flow.png`):
-       - Header cột chuyển màu cảnh báo đỏ/cam (`warning-500`/`danger-500`).
+       - Header cột chuyển màu cảnh báo đỏ/cam (`warning-50/300/700` / `danger-50/300/700`).
        - Hiển thị banner cảnh báo vượt WIP (`Cảnh báo vượt giới hạn WIP - ScrumBan Flow.png`).
        - Ghi nhận một sự kiện vào Nhật ký Cảnh báo WIP (`Nhật ký Cảnh báo WIP (Quản lý) - ScrumBan Flow.png`).
      - Muốn gỡ bỏ hạn mức -> Xác nhận tại dialog (`Xác nhận Xóa giới hạn WIP - ScrumBan Flow.png`).
@@ -316,7 +316,7 @@ flowchart TD
   5. Đổi hạn chót & mức độ ưu tiên qua popup picker (`Bộ chọn Hạn chót & Mức độ ưu tiên - ScrumBan Flow.png`).
   6. Giao task hoặc chuyển người thực hiện qua menu chọn thành viên (`Giao Task & Đổi người thực hiện - ScrumBan Flow.png`).
   7. Theo dõi các task sắp đến hạn hoặc đã quá hạn:
-     - Thẻ hiển thị huy hiệu cảnh báo màu vàng/đỏ (`Cảnh báo Quá hạn & Sắp đến hạn - ScrumBan Flow.png`).
+     - Thẻ dùng warning (`warning-50/300/700`) cho sắp đến hạn, danger (`danger-50/300/700`) cho quá hạn, kèm icon/nhãn (`Cảnh báo Quá hạn & Sắp đến hạn - ScrumBan Flow.png`).
      - Xem danh sách tổng hợp các task quá hạn (`Danh sách Task Quá hạn - ScrumBan Flow.png`).
   8. Xóa task -> Mở Dialog xác nhận (`Xác nhận Xóa Task - ScrumBan Flow.png`).
 - **Ảnh tham khảo sử dụng**:
@@ -400,7 +400,7 @@ flowchart TD
   2. Xem 5 thông báo mới nhất, bấm "Đánh dấu tất cả đã đọc" hoặc click vào một thông báo để mở trực tiếp Task/Bug tương ứng.
   3. Bấm "Xem tất cả" -> Chuyển sang trang trung tâm thông báo (`Trang Danh sách Thông báo - ScrumBan Flow.png`).
   4. Lọc thông báo theo danh mục: "Tất cả", "Chưa đọc", "Giao việc", "Cảnh báo hạn chót".
-  5. Các thông báo deadline khẩn cấp được đóng khung cảnh báo màu cam nổi bật (`Thông báo Cảnh báo Hạn chót - ScrumBan Flow.png`).
+  5. Các thông báo deadline khẩn cấp được đóng khung cảnh báo warning nổi bật (`Thông báo Cảnh báo Hạn chót - ScrumBan Flow.png`).
   6. Khi đã đọc hết hoặc chưa có thông báo -> Hiển thị trạng thái rỗng tĩnh lặng (`Thông báo Trạng thái rỗng - ScrumBan Flow.png`).
   7. Chuyển sang tab "Dòng thời gian hoạt động" (`Nhật ký Hoạt động (Activity Timeline) - ScrumBan Flow.png`): Xem toàn bộ lịch sử thao tác của các thành viên theo thứ tự thời gian thực.
 - **Ảnh tham khảo sử dụng**:
@@ -490,14 +490,14 @@ flowchart TD
 - **Phạm vi tác động**: Toàn bộ các route và components của ứng dụng.
 - **Các kịch bản tương tác**:
   1. **Khi đang tải dữ liệu (Loading State)**:
-     - Dùng các khung xương chuyển động mờ (`Skeleton Loaders cho Danh sách & Bảng - ScrumBan Flow.png`) với màu nền `neutral-100` / `neutral-200` mô phỏng chính xác cấu trúc bảng hoặc thẻ, tránh hiện tượng giật layout (layout shift).
+     - Dùng các khung xương chuyển động mờ (`Skeleton Loaders cho Danh sách & Bảng - ScrumBan Flow.png`) với màu nền `paper-300` / `paper-400` mô phỏng chính xác cấu trúc bảng hoặc thẻ, tránh hiện tượng giật layout (layout shift).
   2. **Khi danh sách trống (Empty State)**:
      - Áp dụng bộ trạng thái rỗng chuẩn (`Bộ Trạng thái rỗng Chuẩn - ScrumBan Flow.png`) gồm minh họa biểu tượng mềm mại, tiêu đề ngắn gọn, mô tả lý do và nút hành động kêu gọi chính (CTA).
   3. **Khi thực hiện xong hành động (Feedback Toasts)**:
      - Kích hoạt hệ thống Toast (`Bộ Toast Thông báo Hệ thống - ScrumBan Flow.png` và `Cập nhật Thành công (Toast) - ScrumBan Flow.png`) xuất hiện ở góc trên bên phải màn hình:
        - Success (Nền xanh lá nhẹ, viền `success-500`): Lưu thành công, tạo mới thành công.
-       - Warning (Nền vàng nhẹ, viền `warning-500`): Cảnh báo gần chạm hạn mức, sắp hết hạn.
-       - Danger (Nền đỏ nhẹ, viền `danger-500`): Lỗi thao tác, vi phạm quy tắc.
+       - Warning (`warning-50` nền, `warning-300` viền, `warning-700` chữ + icon): Cảnh báo gần chạm hạn mức, sắp hết hạn.
+       - Danger (`danger-50` nền, `danger-300` viền, `danger-700` chữ + icon): Lỗi thao tác, vi phạm quy tắc.
        - Info (Nền xanh lam nhẹ, viền `info-500`): Cập nhật thông tin hệ thống.
   4. **Khi phiên làm việc không hoạt động quá thời gian quy định (Session Timeout)**:
      - Xuất hiện Modal chặn tương tác (`Modal Hết hạn Phiên làm việc - ScrumBan Flow.png`) với nút "Đăng nhập lại" để làm mới token và quay lại màn hình đang làm việc.

@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState } from 'react'
 import {
   Icon,
@@ -85,7 +86,7 @@ export default function IconGalleryPage() {
           </div>
 
           {/* Category Filter */}
-          <select
+          <DropdownSelect
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value as IconCategory | 'all')}
             className="px-3 py-1.5 text-body-sm bg-whiteboard border border-neutral-300 rounded focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 text-neutral-800"
@@ -95,7 +96,7 @@ export default function IconGalleryPage() {
                 {label}
               </option>
             ))}
-          </select>
+          </DropdownSelect>
 
           {/* Size Selector */}
           <div className="flex items-center gap-2">
@@ -107,7 +108,7 @@ export default function IconGalleryPage() {
                 onClick={() => setDemoSize(s)}
                 className={`px-2 py-1 text-xs rounded border transition-colors cursor-pointer ${
                   demoSize === s
-                    ? 'bg-primary-500 text-whiteboard border-primary-500 font-semibold'
+                    ? 'bg-primary-600 text-whiteboard border-primary-600 font-semibold'
                     : 'bg-whiteboard text-neutral-700 border-neutral-300 hover:bg-neutral-50'
                 }`}
               >
@@ -121,11 +122,11 @@ export default function IconGalleryPage() {
             <span className="text-body-sm text-neutral-500 shrink-0">Màu:</span>
             {[
               { label: 'Default', value: 'currentColor', bg: 'bg-neutral-700' },
-              { label: 'Primary', value: '#076859', bg: 'bg-primary-500' },
-              { label: 'Success', value: '#107e3e', bg: 'bg-success-500' },
-              { label: 'Danger', value: '#b52a2a', bg: 'bg-danger-500' },
-              { label: 'Warning', value: '#bd6a00', bg: 'bg-warning-500' },
-              { label: 'Info', value: '#0c6ca8', bg: 'bg-info-500' },
+              { label: 'Primary', value: 'var(--color-primary-600)', bg: 'bg-primary-600' },
+              { label: 'Success', value: 'var(--color-success-600)', bg: 'bg-success-600' },
+              { label: 'Danger', value: 'var(--color-danger-600)', bg: 'bg-danger-600' },
+              { label: 'Warning', value: 'var(--color-warning-700)', bg: 'bg-warning-700' },
+              { label: 'Info', value: 'var(--color-info-600)', bg: 'bg-info-600' },
             ].map((c) => (
               <button
                 key={c.label}
@@ -190,7 +191,7 @@ export default function IconGalleryPage() {
 
               {/* Copy Feedback */}
               {isCopied && (
-                <div className="absolute inset-0 bg-primary-500/90 text-whiteboard flex items-center justify-center rounded-lg text-xs font-semibold backdrop-blur-xs transition-opacity animate-in fade-in">
+                <div className="absolute inset-0 bg-primary-700/90 text-whiteboard flex items-center justify-center rounded-lg text-xs font-semibold backdrop-blur-xs transition-opacity animate-in fade-in">
                   Đã chép JSX!
                 </div>
               )}

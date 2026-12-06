@@ -58,7 +58,7 @@ export function ConfigAlertModal({
               max={50}
               value={limit}
               onChange={(e) => setLimit(Number(e.target.value) || 1)}
-              className="w-full p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
             <p className="text-[11px] text-neutral-400 mt-1">
               Định mức khuyến nghị: &le; 8 thẻ cho nhóm 5 người.
@@ -76,7 +76,7 @@ export function ConfigAlertModal({
               max={30}
               value={slaDays}
               onChange={(e) => setSlaDays(Number(e.target.value) || 1)}
-              className="w-full p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
             <p className="text-[11px] text-neutral-400 mt-1">
               Các thẻ dở dang vượt quá số ngày này sẽ được gán cờ rủi ro SLA.
@@ -94,7 +94,7 @@ export function ConfigAlertModal({
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-lg shadow-xs transition-colors"
+            className="px-4 py-2 text-xs font-semibold text-whiteboard bg-primary-600 hover:bg-primary-700 rounded-lg shadow-xs transition-colors"
           >
             Lưu thiết lập
           </button>

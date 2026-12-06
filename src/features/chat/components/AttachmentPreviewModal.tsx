@@ -96,7 +96,7 @@ export function AttachmentPreviewModal({
   }
 
   return (
-    <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-neutral-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-neutral-900/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         className="w-full max-w-5xl h-[92vh] bg-whiteboard dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-700/50 flex flex-col overflow-hidden"
         role="dialog"
@@ -106,7 +106,7 @@ export function AttachmentPreviewModal({
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 shrink-0">
           {/* File info */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm shrink-0 border border-rose-200">
+            <div className="w-9 h-9 rounded-lg bg-danger-50 text-danger-600 flex items-center justify-center font-bold text-sm shrink-0 border border-danger-200">
               <Icon name="file-text" size={20} />
             </div>
             <div className="min-w-0">
@@ -162,7 +162,7 @@ export function AttachmentPreviewModal({
               type="button"
               onClick={handleDownload}
               disabled={!fresh?.url || isDownloading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-whiteboard text-xs font-semibold shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-success-600 hover:bg-success-700 text-whiteboard text-xs font-semibold shadow-xs cursor-pointer"
             >
               <Icon name="download" size={14} />
               <span>Tải xuống</span>
@@ -181,7 +181,7 @@ export function AttachmentPreviewModal({
 
         {downloadError && <p role="alert" className="px-5 py-2 text-danger-700 text-xs">{downloadError}</p>}
         {/* Document Content Viewport (S13-11) */}
-        <div className="flex-1 overflow-auto bg-neutral-200/50 dark:bg-neutral-950 p-4 sm:p-8 flex justify-center">
+        <div className="flex-1 overflow-auto bg-neutral-200/50 dark:bg-neutral-900 p-4 sm:p-8 flex justify-center">
           {attachment.type === 'image' ? (
             imageUrl && failedImageUrl !== imageUrl ? (
               <img src={imageUrl} alt={attachment.name} onError={() => setFailedImageUrl(imageUrl)}

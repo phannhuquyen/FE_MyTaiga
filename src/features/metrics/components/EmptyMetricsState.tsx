@@ -27,7 +27,7 @@ export function EmptyMetricsState({ onSwitchToSprint14 }: EmptyMetricsStateProps
       </div>
 
       {/* Main Empty State Card */}
-      <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-2xl p-10 text-center shadow-2xs space-y-4">
+      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-2xl p-10 text-center shadow-2xs space-y-4">
         <div className="w-14 h-14 bg-neutral-100 dark:bg-neutral-700 rounded-2xl flex items-center justify-center mx-auto text-neutral-400">
           <Icon name="metrics" size={28} />
         </div>
@@ -47,14 +47,14 @@ export function EmptyMetricsState({ onSwitchToSprint14 }: EmptyMetricsStateProps
           <button
             type="button"
             onClick={onSwitchToSprint14}
-            className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-whiteboard rounded-lg text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
           >
             <span>► Xem Sprint 14 đang chạy</span>
           </button>
           <button
             type="button"
             onClick={onSwitchToSprint14}
-            className="px-4 py-2 bg-white dark:bg-neutral-700 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 bg-whiteboard dark:bg-neutral-700 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5"
           >
             <span>↺ Đặt lại bộ lọc về Sprint hiện tại</span>
           </button>
@@ -83,9 +83,9 @@ export function EmptyMetricsState({ onSwitchToSprint14 }: EmptyMetricsStateProps
 
       {/* 3 Bottom Rule Cards (S10-02) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-1.5">
+        <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-1.5">
           <div className="flex items-center gap-1.5 font-bold text-neutral-900 dark:text-neutral-100">
-            <Icon name="clock" size={15} className="text-teal-600" />
+            <Icon name="clock" size={15} className="text-primary-600" />
             <span>Quy tắc tính WIP</span>
           </div>
           <p className="text-neutral-500 dark:text-neutral-400 leading-relaxed text-[11px]">
@@ -94,9 +94,9 @@ export function EmptyMetricsState({ onSwitchToSprint14 }: EmptyMetricsStateProps
           </p>
         </div>
 
-        <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-1.5">
+        <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-1.5">
           <div className="flex items-center gap-1.5 font-bold text-neutral-900 dark:text-neutral-100">
-            <Icon name="shield" size={15} className="text-teal-600" />
+            <Icon name="shield" size={15} className="text-primary-600" />
             <span>Độ chính xác dữ liệu</span>
           </div>
           <p className="text-neutral-500 dark:text-neutral-400 leading-relaxed text-[11px]">
@@ -105,9 +105,9 @@ export function EmptyMetricsState({ onSwitchToSprint14 }: EmptyMetricsStateProps
           </p>
         </div>
 
-        <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-1.5">
+        <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-1.5">
           <div className="flex items-center gap-1.5 font-bold text-neutral-900 dark:text-neutral-100">
-            <Icon name="sliders" size={15} className="text-teal-600" />
+            <Icon name="sliders" size={15} className="text-primary-600" />
             <span>Giới hạn WIP Khuyến nghị</span>
           </div>
           <p className="text-neutral-500 dark:text-neutral-400 leading-relaxed text-[11px]">

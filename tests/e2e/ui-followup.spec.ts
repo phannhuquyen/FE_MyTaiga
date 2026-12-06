@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 
 const profile = { userId: 7, fullName: 'QA Synthetic', email: 'qa@example.test', systemRole: 'USER' }
 const project = { projectId: 1, projectName: 'QA Fixture', status: 'ACTIVE', projectRole: 'MANAGER' }
-const bug = { bugId: 1, taskId: 1, reporterId: 7, assigneeId: 7, title: 'QA direct status', description: 'Regression', environment: null, severity: 'MINOR', priority: 'LOW', status: 'OPEN', createdAt: '2026-11-01T00:00:00Z', updatedAt: null, resolvedAt: null }
+const bug = { bugId: 1, projectId: 1, taskId: 1, reporterId: 7, assigneeId: 7, title: 'QA direct status', description: 'Regression', environment: null, severity: 'MINOR', priority: 'LOW', status: 'NEW', createdAt: '2026-11-01T00:00:00Z', updatedAt: null, resolvedAt: null }
 
-async function fixtures(page: Page, rejectStatus = false) {
+async function fixtures(page: Page) {
   const writes: string[] = []
   await page.addInitScript(() => {
     localStorage.setItem('mytaiga_access_token', 'synthetic-browser-only')
@@ -21,7 +21,6 @@ async function fixtures(page: Page, rejectStatus = false) {
     else if (path === '/bugs/1/status') {
       const status = route.request().postDataJSON().status as string
       writes.push(status)
-      if (rejectStatus) return route.fulfill({ status: 409, json: { success: false, message: 'Chuyển trạng thái không đúng workflow của Bug.' } })
       data = { ...bug, status }
     }
     else if (path === '/bugs/1') data = { bug, task: { taskId: 1, title: 'QA task', status: 'TODO', sprintId: null }, taskComments: { total: 0, items: [] }, taskAttachments: { total: 0, items: [] }, history: { total: 0, items: [] } }
@@ -99,15 +98,11 @@ test('security form clears the session after successful password change (mock on
   await expect.poll(() => page.evaluate(() => localStorage.getItem('mytaiga_access_token'))).toBeNull()
 })
 
-for (const [target, reject] of [['closed', false], ['closed', true], ['reopened', false]] as const) test(`Bug direct OPEN to ${target.toUpperCase()}, API ${reject ? 'rejects' : 'accepts'}`, async ({ page }) => {
-  const writes = await fixtures(page, reject)
+for (const target of ['closed', 'in_progress', 'resolved', 'new'] as const) test(`Bug status can change directly to ${target.toUpperCase()}`, async ({ page }) => {
+  const writes = await fixtures(page)
   await page.goto('/projects/1/bugs?id=1')
   await page.getByLabel('Trạng thái Bug', { exact: true }).selectOption(target)
-  await page.getByRole('button', { name: 'Xác nhận chuyển bước' }).click()
   await expect(page.getByLabel('Trạng thái Bug', { exact: true })).toBeEnabled()
-  if (reject) {
-    await expect(page.getByRole('alert')).toContainText('Chuyển trạng thái không đúng workflow của Bug.')
-    await expect(page.getByLabel('Trạng thái Bug', { exact: true })).toHaveValue('open')
-  } else await expect(page.getByLabel('Trạng thái Bug', { exact: true })).toHaveValue(target)
+  await expect(page.getByLabel('Trạng thái Bug', { exact: true })).toHaveValue(target)
   expect(writes).toEqual([target.toUpperCase()])
 })

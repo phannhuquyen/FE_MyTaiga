@@ -69,11 +69,11 @@ export default function LoginPage() {
 
         {/* Error Banner matching Đăng nhập thất bại - ScrumBan Flow.png */}
         {hasError && (
-          <div className="mt-4 p-3.5 bg-danger-50 border border-danger-200 rounded-lg flex items-start gap-2.5 text-body-sm text-danger-700 animate-in fade-in">
+          <div className="mt-4 p-3.5 bg-error-50 border border-error-200 rounded-lg flex items-start gap-2.5 text-body-sm text-error-700 animate-in fade-in">
             <Icon
               name="alert-circle"
               size={18}
-              className="text-danger-500 shrink-0 mt-0.5"
+              className="text-error-500 shrink-0 mt-0.5"
             />
             <div className="leading-snug">{displayErrorMessage}</div>
           </div>
@@ -104,12 +104,12 @@ export default function LoginPage() {
                 placeholder="name@company.com"
                 className={`w-full px-3.5 py-2 text-body-default bg-whiteboard rounded-md border transition-all focus:outline-none ${
                   hasError
-                    ? 'border-danger-500 text-neutral-900 focus:ring-1 focus:ring-danger-500 pr-10'
+                    ? 'border-error-500 text-neutral-900 focus:ring-1 focus:ring-error-500 pr-10'
                     : 'border-neutral-300 hover:border-neutral-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 text-neutral-800'
                 }`}
               />
               {hasError && (
-                <span className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-danger-500 font-bold text-base">
+                <span className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-error-500 font-bold text-base">
                   !
                 </span>
               )}
@@ -147,7 +147,7 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 className={`w-full pl-3.5 pr-10 py-2 text-body-default bg-whiteboard rounded-md border transition-all focus:outline-none ${
                   hasError
-                    ? 'border-danger-500 text-neutral-900 focus:ring-1 focus:ring-danger-500'
+                    ? 'border-error-500 text-neutral-900 focus:ring-1 focus:ring-error-500'
                     : 'border-neutral-300 hover:border-neutral-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 text-neutral-800'
                 }`}
               />
@@ -185,7 +185,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 disabled:opacity-60 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+              className="w-full bg-primary-600 hover:bg-primary-700 active:bg-primary-800 disabled:opacity-60 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>

@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState, useEffect, useRef } from 'react'
 import { api, type ActivityLogItem } from '@/services/api'
 import { allPages } from '@/lib/allPages'
@@ -95,7 +96,7 @@ export function SystemSettingsTab() {
         <div className="p-3 px-4 rounded-xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex items-center gap-4 text-xs shrink-0">
           <div>
             <div className="flex items-center gap-1.5 font-bold text-neutral-900 dark:text-neutral-100">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-success-500 shrink-0" />
               <span>Chính sách áp dụng: {settings.policyScope}</span>
             </div>
             <span className="text-[11px] text-neutral-400 block mt-0.5">
@@ -109,7 +110,7 @@ export function SystemSettingsTab() {
       <div className="bg-whiteboard dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xs overflow-hidden">
         <div className="p-4 px-6 bg-neutral-50/70 dark:bg-neutral-800/40 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-xs text-neutral-900 dark:text-neutral-100">
-            <Icon name="sliders" size={16} className="text-emerald-700 dark:text-emerald-400" />
+            <Icon name="sliders" size={16} className="text-success-700 dark:text-success-400" />
             <span>Cảnh báo Tiến độ & Luồng công việc (Flow Thresholds)</span>
           </div>
           <span className="text-[11px] font-semibold text-neutral-500">
@@ -172,7 +173,7 @@ export function SystemSettingsTab() {
       <div className="bg-whiteboard dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xs overflow-hidden">
         <div className="p-4 px-6 bg-neutral-50/70 dark:bg-neutral-800/40 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-xs text-neutral-900 dark:text-neutral-100">
-            <Icon name="paperclip" size={16} className="text-emerald-700 dark:text-emerald-400" />
+            <Icon name="paperclip" size={16} className="text-success-700 dark:text-success-400" />
             <span>Quản lý Tệp đính kèm & Lưu trữ (Attachment Storage)</span>
           </div>
           <span className="text-[11px] font-semibold text-neutral-500">
@@ -234,7 +235,7 @@ export function SystemSettingsTab() {
       <div className="bg-whiteboard dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xs overflow-hidden">
         <div className="p-4 px-6 bg-neutral-50/70 dark:bg-neutral-800/40 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-xs text-neutral-900 dark:text-neutral-100">
-            <Icon name="shield" size={16} className="text-emerald-700 dark:text-emerald-400" />
+            <Icon name="shield" size={16} className="text-success-700 dark:text-success-400" />
             <span>Bảo mật & Phiên làm việc (Security & Session)</span>
           </div>
           <span className="text-[11px] font-semibold text-neutral-500">
@@ -254,7 +255,7 @@ export function SystemSettingsTab() {
               </p>
             </div>
             <div className="shrink-0">
-              <select
+              <DropdownSelect
                 value={settings.sessionTimeout}
                 onChange={(e) => handleChange('sessionTimeout', e.target.value)}
                 className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-semibold text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
@@ -264,7 +265,7 @@ export function SystemSettingsTab() {
                 <option value="2 giờ">2 giờ</option>
                 <option value="8 giờ làm việc">8 giờ làm việc</option>
                 <option value="24 giờ">24 giờ</option>
-              </select>
+              </DropdownSelect>
             </div>
           </div>
 
@@ -314,14 +315,14 @@ export function SystemSettingsTab() {
               <span className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
                 {settings.storageUsedGb} <span className="text-sm font-normal text-neutral-500">GB</span>
               </span>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-semibold text-success-600 dark:text-success-400">
                 {storagePercentage}% / {settings.storageTotalGb} GB
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
               <div
                 style={{ width: `${storagePercentage}%` }}
-                className="h-full bg-emerald-600 rounded-full"
+                className="h-full bg-success-600 rounded-full"
               />
             </div>
           </div>
@@ -336,7 +337,7 @@ export function SystemSettingsTab() {
             <span className="font-semibold text-neutral-700 dark:text-neutral-300">
               Cảnh báo tồn đọng đang kích hoạt
             </span>
-            <Icon name="alert-triangle" size={16} className="text-amber-500" />
+            <Icon name="alert-triangle" size={16} className="text-warning-500" />
           </div>
           <div>
             <div className="flex items-baseline gap-2">
@@ -347,7 +348,7 @@ export function SystemSettingsTab() {
                 thẻ vượt ngưỡng {settings.workAgeThresholdDays} ngày
               </span>
             </div>
-            <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-2 flex items-center gap-1 font-medium">
+            <p className="text-[11px] text-warning-700 dark:text-warning-400 mt-2 flex items-center gap-1 font-medium">
               <span>• Cột Đang làm (In Progress) cần xử lý ùn ứ</span>
             </p>
           </div>
@@ -362,7 +363,7 @@ export function SystemSettingsTab() {
             <span className="font-semibold text-neutral-700 dark:text-neutral-300">
               Nhật ký kiểm toán (Audit Trail)
             </span>
-            <Icon name="check-circle" size={16} className="text-emerald-600" />
+            <Icon name="check-circle" size={16} className="text-success-600" />
           </div>
           <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Mọi thay đổi cấu hình được lưu vào bản ghi hệ thống không thể xóa bỏ để phục vụ đối soát ISO/IEC 27001.
@@ -381,13 +382,13 @@ export function SystemSettingsTab() {
       {/* Save Bar (S14-07) */}
       <div className="p-4 px-6 rounded-2xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-300">
-          <Icon name="check-circle" size={16} className="text-emerald-600 shrink-0" />
+          <Icon name="check-circle" size={16} className="text-success-600 shrink-0" />
           <span>
             Thay đổi có hiệu lực ngay lập tức với toàn bộ thành viên trong phiên tới.
           </span>
           {saveError && <span role="alert" className="text-danger-600">{saveError}</span>}
           {isSaved && (
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 ml-2 animate-in fade-in">
+            <span className="text-xs font-bold text-success-600 dark:text-success-400 ml-2 animate-in fade-in">
               Đã lưu thành công!
             </span>
           )}
@@ -405,7 +406,7 @@ export function SystemSettingsTab() {
             type="button"
             onClick={handleSave}
             disabled={isSaving || !configReady}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-success-700 hover:bg-success-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
             <Icon name="check" size={14} />
             <span>Lưu cấu hình hệ thống</span>
@@ -415,7 +416,7 @@ export function SystemSettingsTab() {
 
       {/* Audit Trail Modal */}
       {showAuditModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/70 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/70 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-lg bg-whiteboard dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
             <div className="flex items-center justify-between border-b pb-3 border-neutral-200 dark:border-neutral-800">
               <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">

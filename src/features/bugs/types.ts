@@ -2,7 +2,7 @@ export type BugSeverity = 'blocker' | 'major' | 'minor' | 'trivial'
 
 export type BugPriority = 'p1' | 'p2' | 'p3' | 'p4'
 
-export type BugStatus = 'open' | 'in_progress' | 'resolved' | 'closed' | 'reopened'
+export type BugStatus = 'new' | 'in_progress' | 'resolved' | 'closed'
 
 export type ResolutionReason =
   | 'resolved_verified'
@@ -12,12 +12,15 @@ export type ResolutionReason =
 
 export interface BugAttachment {
   id: string
+  fileId?: number
+  canDelete?: boolean
   name: string
   size: string
   type: 'image' | 'log' | 'video' | 'doc'
   url?: string
   uploadedAt: string
   uploadedBy?: string
+  downloadUrl?: string
 }
 
 export interface BugComment {
@@ -47,11 +50,11 @@ export interface BugItem {
   code: string // e.g. '#BUG-104'
   title: string
   description: string
-  stepsToReproduce: string
   expectedResult?: string
   actualResult?: string
   stackTrace?: string
   environment: string
+  dueDate?: string
   infrastructure?: {
     environment: string
     cluster: string
@@ -92,6 +95,7 @@ export interface BugItem {
 
   attachments: BugAttachment[]
   comments: BugComment[]
+  commentsTotal?: number
 }
 
 export interface BugFilters {
@@ -106,10 +110,10 @@ export interface BugFilters {
 export interface CreateBugPayload {
   title: string
   description: string
-  stepsToReproduce?: string
   expectedResult?: string
   actualResult?: string
   environment: string
+  dueDate?: string
   severity: BugSeverity
   priority: BugPriority
   relatedTaskId?: string
@@ -118,6 +122,8 @@ export interface CreateBugPayload {
   assigneeId?: string
   attachments?: File[]
 }
+
+export type UpdateBugPayload = Pick<CreateBugPayload, 'title' | 'description' | 'environment' | 'dueDate' | 'severity' | 'priority' | 'relatedTaskId'>
 
 export interface CloseBugPayload {
   resolutionReason: ResolutionReason

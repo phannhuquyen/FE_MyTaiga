@@ -24,7 +24,7 @@ function storyRow(item: ProductBacklogItemData, projectId: number): TaskItem {
   return { ...base(item.pbiId, 'Story', item.title, item.status, item.priority <= 1 ? 'Khẩn cấp' : item.priority === 2 ? 'Cao' : 'Trung bình', projectId), description: item.description || '', storyPoints: item.storyPoint, assignee: { name: 'Chưa có dữ liệu người thực hiện', avatarCode: '—', role: 'Backend chưa cung cấp' }, sprint: 'Chưa có dữ liệu Sprint' }
 }
 function bugRow(item: BugData, projectId: number): TaskItem {
-  return { ...base(item.bugId, 'Bug', item.title, item.status, priority[item.priority], projectId), description: item.description, commentTaskId: item.taskId, assignee: { name: item.assignee?.fullName || item.assigneeName || 'Chưa giao', avatarUrl: item.assignee?.avatarUrl || item.assigneeAvatarUrl, avatarCode: item.assignee?.avatarCode || '—', role: item.assignee?.role || 'Chưa có thông tin' } }
+  return { ...base(item.bugId, 'Bug', item.title, item.status, priority[item.priority], projectId), description: item.description, commentTaskId: item.taskId ?? undefined, assignee: { name: item.assignee?.fullName || item.assigneeName || 'Chưa giao', avatarUrl: item.assignee?.avatarUrl || item.assigneeAvatarUrl, avatarCode: item.assignee?.avatarCode || '—', role: item.assignee?.role || 'Chưa có thông tin' } }
 }
 function commentRow(item: Awaited<ReturnType<typeof api.comments.get>>['data']): TaskComment {
   return { id: String(item.commentId), author: item.authorName || `Thành viên #${item.userId}`, authorAvatar: item.authorAvatarCode, authorAvatarUrl: item.authorAvatarUrl, content: item.content, createdAt: item.createdAt, timeAgo: new Date(item.createdAt).toLocaleString('vi-VN') }

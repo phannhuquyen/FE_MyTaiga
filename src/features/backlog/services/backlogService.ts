@@ -5,6 +5,7 @@ import {
 } from '@/services/api'
 import { allPages } from '@/lib/allPages'
 import { projectService } from '@/features/projects/services/projectService'
+import { DEFAULT_DATA_COLOR } from '@/lib/dataColorPalette'
 import type {
   PBI,
   EpicSummary,
@@ -73,7 +74,7 @@ function mapBePbiToFe(
   const epicName = epicNameMap.get(item.epicId) || `Epic ${item.epicId}`
   return {
     id: String(item.pbiId),
-    code: `SB-${item.pbiId}`,
+    code: `PBI-${item.pbiId}`,
     title: item.title,
     description: item.description || '',
     itemType: 'user_story',
@@ -82,7 +83,7 @@ function mapBePbiToFe(
     storyPoints: item.storyPoint,
     epicId: String(item.epicId),
     epicName,
-    epicColor: '#0284c7',
+    epicColor: DEFAULT_DATA_COLOR,
     sprintId: undefined,
     sprintName: item.status === 'IN_SPRINT' ? 'Chưa tải được liên kết Sprint' : undefined,
     reporterName: 'Chưa có dữ liệu người tạo',
@@ -106,7 +107,7 @@ async function resolveSprintLinks(items: PBI[], projectId: number) {
   await Promise.all(sprints.filter(sprint => sprint.status !== 'CLOSED').map(async sprint => {
     const progress = await api.sprints.progress(sprint.sprintId)
     for (const linked of progress.data.items) {
-      const item = items.find(row => row.id === String(linked.pbiId) && row.status === 'in_progress')
+      const item = items.find(row => row.id === String(linked.pbiId))
       if (item) { item.sprintId = String(sprint.sprintId); item.sprintName = sprint.sprintName }
     }
   }))
@@ -147,7 +148,7 @@ export const backlogService = {
         pageSize: 100,
       }))
 
-      let list = rows.map((item) => ({ ...mapBePbiToFe(item, epicMap), epicColor: epics.find(epic => epic.epicId === item.epicId)?.color || '#0284c7' }))
+      let list = rows.map((item) => ({ ...mapBePbiToFe(item, epicMap), epicColor: epics.find(epic => epic.epicId === item.epicId)?.color || DEFAULT_DATA_COLOR }))
       await resolveSprintLinks(list, projectId)
 
       if (filters?.priority && filters.priority !== 'all') {
@@ -168,7 +169,7 @@ export const backlogService = {
       try {
         const res = await api.productBacklog.get(numericId)
         const epic = await api.epics.get(res.data.epicId)
-        const item = { ...mapBePbiToFe(res.data, new Map([[epic.data.epicId, epic.data.title]])), epicColor: epic.data.color || '#0284c7' }
+        const item = { ...mapBePbiToFe(res.data, new Map([[epic.data.epicId, epic.data.title]])), epicColor: epic.data.color || DEFAULT_DATA_COLOR }
         const projectId = projectService.getActiveProjectId()
         if (projectId) await resolveSprintLinks([item], projectId)
         return item
@@ -189,7 +190,7 @@ export const backlogService = {
       cachedEpics = epics.map((e) => ({
         id: String(e.epicId),
         name: e.title,
-        color: e.color || '#0284c7',
+        color: e.color || DEFAULT_DATA_COLOR,
         description: e.description || '',
         pbiCount: pbis.filter(item => item.epicId === e.epicId).length,
       }))
@@ -301,8 +302,21 @@ export const backlogService = {
       status: statusToBe(payload.status ?? current?.status),
     }
 
-    const res = await api.productBacklog.update(numericId, requestBody)
-    const updated = mapBePbiToFe(res.data, new Map())
+    if (payload.epicId && payload.epicId !== current?.epicId) {
+      await api.epics.linkPbi(numericId, { epicId: epicIdNum })
+    }
+    const hasBacklogFields = Object.keys(payload).some(key => key !== 'epicId')
+    const response = hasBacklogFields
+      ? await api.productBacklog.update(numericId, requestBody)
+      : await api.productBacklog.get(numericId)
+    const res = response
+    const updated = {
+      ...mapBePbiToFe(res.data, new Map()),
+      epicName: cachedEpics.find(epic => epic.id === String(res.data.epicId))?.name || current?.epicName,
+      epicColor: cachedEpics.find(epic => epic.id === String(res.data.epicId))?.color || current?.epicColor,
+      sprintId: current?.sprintId,
+      sprintName: current?.sprintName,
+    }
     cachedPBIs = cachedPBIs.map((p) => (p.id === id ? updated : p))
     return updated
   },
@@ -320,21 +334,29 @@ export const backlogService = {
 
   async assignToSprint(pbiId: string, sprintId?: string): Promise<PBI> {
     const numericPbiId = parseInt(pbiId.replace(/\D/g, ''), 10)
+    if (!Number.isInteger(numericPbiId) || numericPbiId <= 0) throw new Error('ID PBI không hợp lệ.')
     if (sprintId) {
       const numericSprintId = parseInt(sprintId.replace(/\D/g, ''), 10)
-      if (numericSprintId > 0 && numericPbiId > 0) {
-        await api.sprints.addBacklogItems(numericSprintId, { pbiIds: [numericPbiId] })
-      }
-    } else {
-      const current = cachedPBIs.find((p) => p.id === pbiId)
-      if (current?.sprintId) {
-        const numericSprintId = parseInt(current.sprintId.replace(/\D/g, ''), 10)
-        if (numericSprintId > 0 && numericPbiId > 0) {
-          await api.sprints.removeBacklogItem(numericSprintId, numericPbiId)
-        }
+      if (!Number.isInteger(numericSprintId) || numericSprintId <= 0) throw new Error('ID Sprint không hợp lệ.')
+      await api.sprints.addBacklogItems(numericSprintId, { pbiIds: [numericPbiId] })
+      const sprint = cachedSprints.find(item => item.id === String(numericSprintId))
+      const pbi = cachedPBIs.find(item => item.id === pbiId) || await this.getPBIById(pbiId)
+      if (!pbi) throw new Error('Không tìm thấy PBI sau khi gán vào Sprint.')
+      const updated = { ...pbi, sprintId: String(numericSprintId), sprintName: sprint?.name }
+      cachedPBIs = cachedPBIs.map(item => item.id === pbiId ? updated : item)
+      return updated
+    }
+    const current = cachedPBIs.find((p) => p.id === pbiId)
+    if (current?.sprintId) {
+      const numericSprintId = parseInt(current.sprintId.replace(/\D/g, ''), 10)
+      if (numericSprintId > 0) {
+        await api.sprints.removeBacklogItem(numericSprintId, numericPbiId)
       }
     }
-    return this.updatePBI(pbiId, { sprintId })
+    const updated = current ? { ...current, sprintId: undefined, sprintName: undefined } : await this.getPBIById(pbiId)
+    if (!updated) throw new Error('Không tìm thấy PBI sau khi gỡ khỏi Sprint.')
+    cachedPBIs = cachedPBIs.map(item => item.id === pbiId ? updated : item)
+    return updated
   },
 
   async linkEpic(pbiId: string, epicId?: string): Promise<PBI> {

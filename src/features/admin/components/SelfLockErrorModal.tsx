@@ -11,9 +11,9 @@ export function SelfLockErrorModal({ isOpen, onClose }: SelfLockErrorModalProps)
   if (!isOpen) return null
 
   return (
-    <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="w-full max-w-lg bg-whiteboard dark:bg-neutral-900 rounded-2xl shadow-2xl border border-rose-300 dark:border-rose-900/60 p-6 flex flex-col overflow-hidden relative"
+        className="w-full max-w-lg bg-whiteboard dark:bg-neutral-900 rounded-2xl shadow-2xl border border-danger-300 dark:border-danger-900/60 p-6 flex flex-col overflow-hidden relative"
         role="alertdialog"
         aria-modal="true"
       >
@@ -26,7 +26,7 @@ export function SelfLockErrorModal({ isOpen, onClose }: SelfLockErrorModalProps)
         </button>
 
         <div className="flex items-start gap-4">
-          <div className="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-danger-100 dark:bg-danger-900/70 text-danger-600 dark:text-danger-400 flex items-center justify-center shrink-0 shadow-xs">
             <Icon name="alert-triangle" size={24} />
           </div>
 
@@ -35,7 +35,7 @@ export function SelfLockErrorModal({ isOpen, onClose }: SelfLockErrorModalProps)
               <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
                 Thao tác không được phép
               </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger-100 dark:bg-danger-900 text-danger-700 dark:text-danger-300 border border-danger-200 dark:border-danger-800">
                 Bảo vệ quyền Admin
               </span>
             </div>

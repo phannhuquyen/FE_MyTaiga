@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useQuickCreate } from '@/hooks/useQuickCreate'
 import { useSearchParams } from 'react-router-dom'
@@ -109,7 +110,7 @@ export default function EpicsPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-neutral-900 text-white rounded-lg shadow-lg text-body-sm transition-all">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-neutral-900 text-whiteboard rounded-lg shadow-lg text-body-sm transition-all">
           <Icon name="check-circle" size={18} className="text-primary-400" />
           <span>{toastMessage}</span>
         </div>
@@ -140,20 +141,20 @@ export default function EpicsPage() {
 
       {/* Quick Stat Pill Chips */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="px-3 py-1.5 bg-white border border-neutral-200 rounded-lg shadow-xs text-caption flex items-center gap-2">
+        <div className="px-3 py-1.5 bg-whiteboard border border-neutral-200 rounded-lg shadow-xs text-caption flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-primary-500" />
           <span className="text-neutral-600">Đang thực hiện:</span>
           <span className="font-bold text-neutral-900">{inProgressCount}</span>
         </div>
-        <div className="px-3 py-1.5 bg-white border border-neutral-200 rounded-lg shadow-xs text-caption flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+        <div className="px-3 py-1.5 bg-whiteboard border border-neutral-200 rounded-lg shadow-xs text-caption flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-success-500" />
           <span className="text-neutral-600">Đã hoàn thành:</span>
           <span className="font-bold text-neutral-900">{completedCount}</span>
         </div>
       </div>
 
       {/* Filters & Search Toolbar (S6-01) */}
-      <div className="bg-white border border-neutral-200 rounded-lg shadow-xs p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="bg-whiteboard border border-neutral-200 rounded-lg shadow-xs p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1">
           <Icon
@@ -164,7 +165,7 @@ export default function EpicsPage() {
           <input
             type="text"
             placeholder="Tìm kiếm theo mã, tên hoặc mô tả Epic..."
-            className="w-full pl-9 pr-3 py-2 text-body-sm bg-neutral-50/50 border border-neutral-300 rounded-md focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            className="w-full pl-9 pr-3 py-2 text-body-sm bg-neutral-50/50 border border-neutral-300 rounded-md focus:bg-whiteboard focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -172,8 +173,8 @@ export default function EpicsPage() {
 
         {/* Filter Dropdowns */}
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            className="px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
+          <DropdownSelect
+            className="px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -182,10 +183,10 @@ export default function EpicsPage() {
             <option value="open">Đang mở</option>
             <option value="completed">Đã hoàn thành</option>
             <option value="closed">Đã đóng</option>
-          </select>
+          </DropdownSelect>
 
-          <select
-            className="px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
+          <DropdownSelect
+            className="px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
           >
@@ -194,7 +195,7 @@ export default function EpicsPage() {
             <option value="high">Ưu tiên cao</option>
             <option value="medium">Trung bình</option>
             <option value="low">Thấp</option>
-          </select>
+          </DropdownSelect>
 
           {(searchQuery || statusFilter !== 'all' || priorityFilter !== 'all') && (
             <button
@@ -213,7 +214,7 @@ export default function EpicsPage() {
       </div>
 
       {/* Epics Table (S6-01) */}
-      <div className="bg-white border border-neutral-200 rounded-lg shadow-xs overflow-hidden">
+      <div className="bg-whiteboard border border-neutral-200 rounded-lg shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-body-sm">
             <thead className="bg-neutral-50 border-b border-neutral-200 text-caption font-semibold text-neutral-600 uppercase tracking-wider">
@@ -386,7 +387,7 @@ export default function EpicsPage() {
                         <button
                           type="button"
                           onClick={() => setDeletingEpic(epic)}
-                          className="p-1.5 text-neutral-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors cursor-pointer"
+                          className="p-1.5 text-neutral-500 hover:text-danger-600 hover:bg-danger-50 rounded transition-colors cursor-pointer"
                           title="Xóa Epic"
                         >
                           <Icon name="trash" size={16} />

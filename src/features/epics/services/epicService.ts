@@ -1,6 +1,7 @@
 import { allPages } from '@/lib/allPages'
 import { api, type EpicData, type EpicRequest, type TaskData } from '@/services/api'
 import { projectService } from '@/features/projects/services/projectService'
+import { DATA_COLOR_PALETTE } from '@/lib/dataColorPalette'
 import type {
   Epic,
   CreateEpicPayload,
@@ -12,10 +13,11 @@ import type {
 import { backlogService } from '@/features/backlog/services/backlogService'
 import type { PBI } from '@/features/backlog/types'
 
-const PALETTE = ['#0284c7', '#2563eb', '#7c3aed', '#059669', '#d97706', '#dc2626']
+// data color: shared choices for new Epics and fallback colors when BE has none.
+const PALETTE = DATA_COLOR_PALETTE.map(color => color.value)
 
 function getColor(id: number): string {
-  return PALETTE[id % PALETTE.length]
+  return PALETTE[Math.max(0, id - 1) % PALETTE.length]
 }
 
 function priorityToNumber(p?: EpicPriority): number {
@@ -199,8 +201,8 @@ export const epicService = {
     ])
     const epicTasks = tasks.filter(item => item.epicId === Number(epicId))
     const groups = [
-      { status: 'Hoàn thành', statusKey: 'done' as const, color: '#076859', pbis: pbis.filter(item => item.status === 'DONE'), tasks: epicTasks.filter(item => item.status === 'DONE') },
-      { status: 'Đang thực hiện / Còn lại', statusKey: 'in_progress' as const, color: '#2563eb', pbis: pbis.filter(item => item.status !== 'DONE'), tasks: epicTasks.filter(item => item.status !== 'DONE') },
+      { status: 'Hoàn thành', statusKey: 'done' as const, color: 'var(--color-success-600)', pbis: pbis.filter(item => item.status === 'DONE'), tasks: epicTasks.filter(item => item.status === 'DONE') },
+      { status: 'Đang thực hiện / Còn lại', statusKey: 'in_progress' as const, color: 'var(--color-info-600)', pbis: pbis.filter(item => item.status !== 'DONE'), tasks: epicTasks.filter(item => item.status !== 'DONE') },
     ]
     return groups.map(group => ({
       status: group.status, statusKey: group.statusKey, color: group.color,

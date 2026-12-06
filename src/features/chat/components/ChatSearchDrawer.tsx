@@ -162,7 +162,7 @@ export function ChatSearchDrawer({
                       part.toLowerCase() === keyword.toLowerCase() ? (
                         <mark
                           key={i}
-                          className="bg-amber-200 dark:bg-amber-800/80 text-amber-900 dark:text-amber-100 px-0.5 rounded font-medium"
+                          className="bg-warning-200 dark:bg-warning-800/80 text-warning-900 dark:text-warning-100 px-0.5 rounded font-medium"
                         >
                           {part}
                         </mark>

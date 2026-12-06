@@ -5,7 +5,7 @@ import { notificationService } from '../src/features/notifications/services/noti
 
 it('maps paged bug detail collections from the real controller contract', async () => {
   vi.spyOn(api.bugs, 'get').mockResolvedValue({ success: true, message: '', data: {
-    bug: { bugId: 81, taskId: 10, reporterId: 7, title: 'QA detail', description: 'QA', severity: 'MINOR', priority: 'HIGH', status: 'OPEN', createdAt: '2026-10-27' },
+    bug: { bugId: 81, projectId: 2, taskId: 10, reporterId: 7, title: 'QA detail', description: 'QA', severity: 'MINOR', priority: 'HIGH', status: 'NEW', createdAt: '2026-10-27' },
     task: { taskId: 10, title: 'QA Task', status: 'TODO', sprintId: null },
     taskComments: { total: 1, items: [{ commentId: 3, userId: 7, content: 'QA comment', createdAt: '2026-10-27', updatedAt: null }] },
     taskAttachments: { total: 0, items: [] }, history: { total: 0, items: [] },

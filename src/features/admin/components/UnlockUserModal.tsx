@@ -34,7 +34,7 @@ export function UnlockUserModal({
   }
 
   return (
-    <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className="w-full max-w-lg bg-whiteboard dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden"
         role="dialog"
@@ -43,11 +43,11 @@ export function UnlockUserModal({
         {/* Header */}
         <div className="p-6 border-b border-neutral-200 dark:border-neutral-800 flex items-start justify-between">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-success-100 dark:bg-success-900/60 text-success-700 dark:text-success-300 flex items-center justify-center shrink-0">
               <Icon name="unlock" size={22} />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+              <p className="text-[11px] font-bold text-success-700 dark:text-success-400 uppercase tracking-wider">
                 Bảo mật hệ thống
               </p>
               <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 mt-0.5">
@@ -72,8 +72,8 @@ export function UnlockUserModal({
           </p>
 
           {/* Email notice callout */}
-          <div className="p-3.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800 text-xs text-cyan-900 dark:text-cyan-200 flex items-start gap-2.5">
-            <Icon name="info" size={16} className="text-cyan-600 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-info-50 dark:bg-info-900/30 border border-info-200 dark:border-info-800 text-xs text-info-900 dark:text-info-200 flex items-start gap-2.5">
+            <Icon name="info" size={16} className="text-info-600 shrink-0 mt-0.5" />
             <p>Hệ thống sẽ gửi email thông báo tài khoản đã được kích hoạt lại cho người dùng.</p>
           </div>
 
@@ -113,7 +113,7 @@ export function UnlockUserModal({
             type="button"
             onClick={handleConfirm}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-success-700 hover:bg-success-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
             <Icon name="check" size={14} />
             <span>Xác nhận mở khóa</span>

@@ -1,4 +1,5 @@
 import writeExcelFile, { type SheetData } from 'write-excel-file/browser'
+import { chartColors } from '@/lib/chartColors'
 import { toDateInputValue } from '@/lib/dates'
 import type { FlowMetricsData } from '../types'
 
@@ -7,7 +8,7 @@ function reportSheet(sheet: string, headers: string[], widths: number[], rows: S
     sheet,
     columns: widths.map(width => ({ width })),
     stickyRowsCount: 1,
-    data: [headers.map(value => ({ value, fontWeight: 'bold' as const, backgroundColor: '#0D6C5E', textColor: '#FFFFFF', height: 22 })), ...rows],
+    data: [headers.map(value => ({ value, fontWeight: 'bold' as const, backgroundColor: chartColors.primary600, textColor: chartColors.white, height: 22 })), ...rows],
   }
 }
 

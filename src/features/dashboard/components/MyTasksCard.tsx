@@ -25,9 +25,9 @@ export function MyTasksCard({
       case 'Đang làm':
         return 'text-info-600'
       case 'Sẵn sàng Test':
-        return 'text-warning-600'
+        return 'text-warning-700'
       case 'Chờ duyệt':
-        return 'text-warning-600'
+        return 'text-warning-700'
       case 'Hoàn thành':
         return 'text-success-600'
       case 'Cần làm':
@@ -62,7 +62,7 @@ export function MyTasksCard({
         </div>
         <Link
           to={kanbanPath}
-          className="text-body-sm font-medium text-primary-500 hover:text-primary-600 flex items-center gap-1 transition-colors cursor-pointer"
+          className="text-body-sm font-medium text-primary-700 hover:text-primary-800 flex items-center gap-1 transition-colors cursor-pointer"
         >
           <span>Đến bảng Kanban</span>
           <span>→</span>
@@ -113,7 +113,7 @@ export function MyTasksCard({
                           className={cn(
                             'text-xs font-semibold px-2 py-0.5 rounded shrink-0 transition-colors',
                             isSelected
-                              ? 'bg-primary-500 text-whiteboard'
+                              ? 'bg-primary-600 text-whiteboard'
                               : 'bg-primary-100 text-primary-800 group-hover:bg-primary-200',
                           )}
                         >

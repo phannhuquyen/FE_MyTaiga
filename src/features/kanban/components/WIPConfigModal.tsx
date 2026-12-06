@@ -166,7 +166,7 @@ export function WIPConfigModal({
                           <div className="w-full bg-neutral-200 h-1.5 rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
-                                isOver ? 'bg-danger-500' : percent === 100 ? 'bg-amber-500' : 'bg-primary-500'
+                                isOver ? 'bg-danger-500' : percent === 100 ? 'bg-warning-500' : 'bg-primary-500'
                               }`}
                               style={{ width: `${percent}%` }}
                             />

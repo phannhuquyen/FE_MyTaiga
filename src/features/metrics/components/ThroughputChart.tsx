@@ -12,7 +12,7 @@ export function ThroughputChart({ data }: { data: FlowMetricsData }) {
           ['FLOW EFFICIENCY (HIỆU SUẤT LUỒNG)', '—', 'BE chưa cung cấp thời gian thực hiện và chờ'],
           ['TỐC ĐỘ BÀN GIAO TRUNG BÌNH', days ? `${((data.throughputCount ?? 0) / days).toFixed(2)} thẻ / ngày` : '—', `${days} ngày trong khoảng đã chọn (UTC)`],
         ].map(([label, value, note]) => (
-          <div key={label} className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs">
+          <div key={label} className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs">
             <div className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-1">{label}</div>
             <div className="text-2xl font-extrabold text-neutral-900 dark:text-neutral-100">{value}</div>
             <div className="text-xs text-neutral-500 mt-1">{note}</div>
@@ -21,7 +21,7 @@ export function ThroughputChart({ data }: { data: FlowMetricsData }) {
       </div>
       <p className="text-xs text-neutral-500">Bắt đầu ghi lịch sử: {data.throughputHistoryStart ? new Date(data.throughputHistoryStart).toLocaleString('vi-VN') : 'Chưa có mốc'} · Baseline nhập: {data.importedBaselineCount ?? '—'} Task</p>
       {data.partialHistory && <p role="status" className="text-sm text-warning-700">Lịch sử chưa phủ đầy đủ khoảng ngày; sản lượng có thể chưa đầy đủ.</p>}
-      <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4">
+      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4">
         <h4 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">So sánh Throughput qua các Sprint</h4>
         <p className="text-xs text-neutral-500">Số Task hoàn thành trong khoảng ngày đã chọn (UTC).</p>
         {!rows.length && <p className="text-sm text-neutral-500">Chưa có dữ liệu Sprint trong khoảng ngày này.</p>}
@@ -34,7 +34,7 @@ export function ThroughputChart({ data }: { data: FlowMetricsData }) {
           </div>
         ))}
       </div>
-      <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs overflow-x-auto">
+      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs overflow-x-auto">
         <h4 className="text-sm font-bold mb-3">Sản lượng theo ngày (UTC)</h4>
         <table className="w-full text-xs text-left">
           <thead><tr><th className="py-2">Ngày</th><th>Task hoàn thành</th><th>Lịch sử</th></tr></thead>

@@ -227,7 +227,7 @@ export function ChatPage() {
   })
 
   return (
-    <div className="h-[calc(100vh-3.5rem)] flex overflow-hidden bg-paper-100 dark:bg-neutral-950">
+    <div className="h-[calc(100vh-3.5rem)] flex overflow-hidden bg-paper-100 dark:bg-neutral-900">
       {/* ── LEFT COLUMN: Conversations List (S13-01) ── */}
       <div
         className={cn(
@@ -339,10 +339,10 @@ export function ChatPage() {
 
                   {/* Online dot for direct */}
                   {conv.status === 'online' && (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-whiteboard dark:border-neutral-900" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-success-500 border-2 border-whiteboard dark:border-neutral-900" />
                   )}
                   {conv.status === 'busy' && (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-500 border-2 border-whiteboard dark:border-neutral-900" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-warning-500 border-2 border-whiteboard dark:border-neutral-900" />
                   )}
                 </div>
 
@@ -370,7 +370,7 @@ export function ChatPage() {
 
                 {/* Unread badge */}
                 {conv.unreadCount > 0 && (
-                  <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-600 text-whiteboard self-center">
+                  <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-success-600 text-whiteboard self-center">
                     {conv.unreadCount}
                   </span>
                 )}
@@ -382,7 +382,7 @@ export function ChatPage() {
         {/* Bottom bar (S13-01) */}
         <div className="p-3 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-success-500" />
             <span className="font-medium">Sẵn sàng nhận việc</span>
           </div>
           <button
@@ -445,7 +445,7 @@ export function ChatPage() {
                       activeConversation.description || `${activeConversation.membersCount || 5} thành viên`
                     ) : (
                       <span className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-success-500 inline-block" />
                         <span>Trực tuyến • {activeConversation.sprintTag || 'Sprint 14 Active'}</span>
                       </span>
                     )}
@@ -487,9 +487,9 @@ export function ChatPage() {
 
             {/* Upload Error Alert Banner (S13-12) */}
             {uploadError && (
-              <div className="mx-6 mt-4 p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl flex items-start justify-between text-xs text-rose-800 dark:text-rose-300 animate-in fade-in">
+              <div className="mx-6 mt-4 p-3.5 bg-danger-50 dark:bg-danger-900/40 border border-danger-200 dark:border-danger-900 rounded-xl flex items-start justify-between text-xs text-danger-800 dark:text-danger-300 animate-in fade-in">
                 <div className="flex items-start gap-2.5">
-                  <Icon name="alert-triangle" size={18} className="text-rose-600 shrink-0 mt-0.5" />
+                  <Icon name="alert-triangle" size={18} className="text-danger-600 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold block">Tải lên thất bại</span>
                     <p className="mt-0.5">{uploadError}</p>
@@ -498,7 +498,7 @@ export function ChatPage() {
                 <button
                   type="button"
                   onClick={() => setUploadError(null)}
-                  className="text-rose-400 hover:text-rose-700 cursor-pointer ml-2"
+                  className="text-danger-400 hover:text-danger-700 cursor-pointer ml-2"
                 >
                   <Icon name="close" size={16} />
                 </button>
@@ -507,9 +507,9 @@ export function ChatPage() {
 
             {/* Keyword Search Highlight Banner (S13-05) */}
             {highlightKeyword && (
-              <div className="mx-6 mt-3 px-3 py-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl flex items-center justify-between text-xs text-amber-800 dark:text-amber-300">
+              <div className="mx-6 mt-3 px-3 py-2 bg-warning-50 dark:bg-warning-900/40 border border-warning-200 dark:border-warning-800 rounded-xl flex items-center justify-between text-xs text-warning-800 dark:text-warning-300">
                 <div className="flex items-center gap-2">
-                  <Icon name="search" size={14} className="text-amber-600" />
+                  <Icon name="search" size={14} className="text-warning-700" />
                   <span>
                     Đang hiển thị kết quả tìm kiếm cho từ khóa: <strong className="font-semibold underline">"{highlightKeyword}"</strong>
                   </span>
@@ -517,7 +517,7 @@ export function ChatPage() {
                 <button
                   type="button"
                   onClick={() => setHighlightKeyword('')}
-                  className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-200/60 dark:bg-amber-900/60 hover:bg-amber-300/60 text-amber-900 dark:text-amber-200 cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[11px] font-semibold bg-warning-200/60 dark:bg-warning-900/60 hover:bg-warning-300/60 text-warning-900 dark:text-warning-200 cursor-pointer"
                 >
                   Xóa lọc
                 </button>
@@ -543,9 +543,9 @@ export function ChatPage() {
                     {showUnreadDivider && (
                       <div className="relative flex items-center justify-center my-6">
                         <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-rose-300 dark:border-rose-900" />
+                          <div className="w-full border-t border-danger-300 dark:border-danger-900" />
                         </div>
-                        <div className="relative px-3 py-0.5 rounded-full text-[11px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-900 shadow-2xs">
+                        <div className="relative px-3 py-0.5 rounded-full text-[11px] font-bold text-danger-600 bg-danger-50 dark:bg-danger-900 border border-danger-200 dark:border-danger-900 shadow-2xs">
                           ∨ TIN NHẮN CHƯA ĐỌC (UNREAD) ∨
                         </div>
                       </div>
@@ -587,7 +587,7 @@ export function ChatPage() {
                           )}
                           <span className="text-neutral-400 font-mono">{msg.timestamp}</span>
                           {msg.isNew && (
-                            <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-rose-500 text-whiteboard">
+                            <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-danger-500 text-whiteboard">
                               Mới
                             </span>
                           )}
@@ -608,9 +608,9 @@ export function ChatPage() {
                           className={cn(
                             'p-3.5 rounded-2xl text-xs leading-relaxed border relative transition-all',
                             msg.isSelf
-                              ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
+                              ? 'bg-success-50/90 dark:bg-success-900/30 border-success-200 dark:border-success-800 text-success-900 dark:text-success-100'
                               : msg.isNew
-                              ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 text-neutral-900 dark:text-neutral-100'
+                              ? 'bg-success-50/40 dark:bg-success-900/20 border-success-300 dark:border-success-800 text-neutral-900 dark:text-neutral-100'
                               : 'bg-whiteboard dark:bg-neutral-800/80 border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 shadow-2xs',
                           )}
                         >
@@ -684,7 +684,7 @@ export function ChatPage() {
                                       className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/60 flex items-center justify-between hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer group/att"
                                     >
                                       <div className="flex items-center gap-2.5 min-w-0">
-                                        <div className="w-7 h-7 rounded bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-xs shrink-0">
+                                        <div className="w-7 h-7 rounded bg-danger-50 text-danger-600 flex items-center justify-center font-bold text-xs shrink-0">
                                           <Icon name="file-text" size={16} />
                                         </div>
                                         <div className="min-w-0">
@@ -713,7 +713,7 @@ export function ChatPage() {
 
                         {/* Read Status for Self (S13-01) */}
                         {msg.isSelf && (
-                          <div className="text-[10px] text-emerald-600 dark:text-emerald-400 text-right flex items-center justify-end gap-1 font-medium">
+                          <div className="text-[10px] text-success-600 dark:text-success-400 text-right flex items-center justify-end gap-1 font-medium">
                             <Icon name="check" size={12} />
                             <span>Đã xem</span>
                           </div>
@@ -747,7 +747,7 @@ export function ChatPage() {
                             type="button"
                             onClick={() => handleReaction(msg.id, '👍')}
                             title="Thích"
-                            className="p-1 hover:text-amber-500 cursor-pointer"
+                            className="p-1 hover:text-warning-500 cursor-pointer"
                           >
                             👍
                           </button>
@@ -755,7 +755,7 @@ export function ChatPage() {
                             type="button"
                             onClick={() => handleReaction(msg.id, '❤️')}
                             title="Thả tim"
-                            className="p-1 hover:text-rose-500 cursor-pointer"
+                            className="p-1 hover:text-danger-500 cursor-pointer"
                           >
                             ❤️
                           </button>
@@ -953,7 +953,7 @@ export function ChatPage() {
                       type="button"
                       onClick={handleSendMessage}
                       disabled={!inputText.trim()}
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-whiteboard font-semibold shadow-xs transition-colors cursor-pointer text-xs"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-success-600 hover:bg-success-700 disabled:opacity-50 disabled:cursor-not-allowed text-whiteboard font-semibold shadow-xs transition-colors cursor-pointer text-xs"
                     >
                       <span>Gửi</span>
                       <Icon name="send" size={14} />

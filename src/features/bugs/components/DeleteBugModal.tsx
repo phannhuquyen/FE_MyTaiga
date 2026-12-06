@@ -95,7 +95,7 @@ export function DeleteBugModal({ isOpen, bug, onClose, onConfirm }: DeleteBugMod
             type="button"
             disabled={!confirmed || isDeleting}
             onClick={handleDelete}
-            className="px-4 py-2 text-sm font-semibold text-white bg-danger-600 hover:bg-danger-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
+            className="px-4 py-2 text-sm font-semibold text-whiteboard bg-danger-600 hover:bg-danger-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Icon name="trash" size={16} />
             {isDeleting ? 'Đang xóa...' : 'Xác nhận xóa Bug'}

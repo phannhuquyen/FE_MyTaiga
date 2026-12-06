@@ -93,7 +93,7 @@ export function RolePermissionsTab() {
       {/* Header (S14-06) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-success-700 dark:text-success-400 mb-1">
             <Icon name="shield" size={14} />
             <span>Hệ thống phân quyền RBAC</span>
           </div>
@@ -127,8 +127,8 @@ export function RolePermissionsTab() {
           />
         </div>
 
-        <div className="p-2.5 px-3.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 text-xs text-cyan-900 dark:text-cyan-200 flex items-center gap-2 shrink-0">
-          <Icon name="info" size={15} className="text-cyan-600 shrink-0" />
+        <div className="p-2.5 px-3.5 rounded-xl bg-info-50 dark:bg-info-900/40 border border-info-200 dark:border-info-800 text-xs text-info-900 dark:text-info-200 flex items-center gap-2 shrink-0">
+          <Icon name="info" size={15} className="text-info-600 shrink-0" />
           <span>Thay đổi phân quyền có hiệu lực ngay trong phiên làm việc tiếp theo của người dùng.</span>
         </div>
       </div>
@@ -149,10 +149,10 @@ export function RolePermissionsTab() {
                 </th>
 
                 {/* Role 1: Admin */}
-                <th className="py-4 px-6 text-center w-1/5 bg-amber-50/30 dark:bg-amber-950/10 border-l border-neutral-200 dark:border-neutral-800">
+                <th className="py-4 px-6 text-center w-1/5 bg-warning-50/30 dark:bg-warning-900/10 border-l border-neutral-200 dark:border-neutral-800">
                   <div className="flex flex-col items-center">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 dark:text-rose-400 uppercase tracking-wider mb-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-danger-700 dark:text-danger-400 uppercase tracking-wider mb-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-danger-600" />
                       <span>Admin</span>
                     </span>
                     <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
@@ -167,8 +167,8 @@ export function RolePermissionsTab() {
                 {/* Role 2: Manager */}
                 <th className="py-4 px-6 text-center w-1/5 border-l border-neutral-200 dark:border-neutral-800">
                   <div className="flex flex-col items-center">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider mb-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-teal-600" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 dark:text-primary-400 uppercase tracking-wider mb-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary-600" />
                       <span>Manager</span>
                     </span>
                     <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
@@ -205,11 +205,11 @@ export function RolePermissionsTab() {
                     {/* Group Header Banner */}
                     <div className="py-3 px-6 bg-neutral-100/70 dark:bg-neutral-800/60 font-bold text-xs text-neutral-800 dark:text-neutral-200 flex items-center justify-between border-t border-neutral-200 dark:border-neutral-800">
                       <div className="flex items-center gap-2">
-                        <Icon name={group.iconName as any} size={16} className="text-emerald-700 dark:text-emerald-400" />
+                        <Icon name={group.iconName as any} size={16} className="text-success-700 dark:text-success-400" />
                         <span>{group.name}</span>
                       </div>
                       {group.badge && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-danger-100 dark:bg-danger-900 text-danger-700 dark:text-danger-300 border border-danger-200 dark:border-danger-900">
                           {group.badge}
                         </span>
                       )}
@@ -240,7 +240,7 @@ export function RolePermissionsTab() {
                           </div>
 
                           {/* Admin checkbox */}
-                          <div className="py-3 px-6 w-1/5 flex justify-center border-l border-neutral-100 dark:border-neutral-800/80 bg-amber-50/15 dark:bg-amber-950/5">
+                          <div className="py-3 px-6 w-1/5 flex justify-center border-l border-neutral-100 dark:border-neutral-800/80 bg-warning-50/15 dark:bg-warning-900/5">
                             <button
                               type="button"
                               onClick={() => handleToggle(group.id, op.id, 'admin')}
@@ -248,7 +248,7 @@ export function RolePermissionsTab() {
                               title="Quyền Admin"
                             >
                               {op.admin ? (
-                                <div className="w-5 h-5 rounded-md bg-emerald-700 text-whiteboard flex items-center justify-center shadow-xs">
+                                <div className="w-5 h-5 rounded-md bg-success-700 text-whiteboard flex items-center justify-center shadow-xs">
                                   <Icon name="check" size={13} />
                                 </div>
                               ) : (
@@ -266,7 +266,7 @@ export function RolePermissionsTab() {
                               title="Quyền Manager"
                             >
                               {op.manager ? (
-                                <div className="w-5 h-5 rounded-md bg-emerald-700 text-whiteboard flex items-center justify-center shadow-xs">
+                                <div className="w-5 h-5 rounded-md bg-success-700 text-whiteboard flex items-center justify-center shadow-xs">
                                   <Icon name="check" size={13} />
                                 </div>
                               ) : (
@@ -284,7 +284,7 @@ export function RolePermissionsTab() {
                               title="Quyền Member"
                             >
                               {op.member ? (
-                                <div className="w-5 h-5 rounded-md bg-emerald-700 text-whiteboard flex items-center justify-center shadow-xs">
+                                <div className="w-5 h-5 rounded-md bg-success-700 text-whiteboard flex items-center justify-center shadow-xs">
                                   <Icon name="check" size={13} />
                                 </div>
                               ) : (
@@ -310,14 +310,14 @@ export function RolePermissionsTab() {
             <div className="flex items-center gap-2.5 text-xs text-neutral-800 dark:text-neutral-200">
               {saveSuccess ? (
                 <>
-                  <Icon name="check-circle" size={16} className="text-emerald-600" />
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                  <Icon name="check-circle" size={16} className="text-success-600" />
+                  <span className="font-semibold text-success-700 dark:text-success-400">
                     Đã lưu ma trận phân quyền thành công!
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0 animate-ping" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-warning-500 shrink-0 animate-ping" />
                   <span>
                     Bạn có <strong>{dirtyCount}</strong> thay đổi chưa lưu trong ma trận phân quyền
                   </span>
@@ -336,7 +336,7 @@ export function RolePermissionsTab() {
               <button
                 type="button"
                 onClick={handleSave}
-                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-success-700 hover:bg-success-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <Icon name="check" size={14} />
                 <span>Lưu thay đổi</span>

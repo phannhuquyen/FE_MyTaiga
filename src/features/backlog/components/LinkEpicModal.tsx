@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState } from 'react'
 import { Icon } from '@/components/ui'
 import type { PBI, EpicSummary } from '../types'
@@ -87,7 +88,7 @@ export function LinkEpicModal({
             <label className="text-xs font-semibold text-neutral-600 block mb-1">
               Chọn Epic mục tiêu
             </label>
-            <select
+            <DropdownSelect
               value={selectedEpicId}
               onChange={(e) => setSelectedEpicId(e.target.value)}
               className="w-full p-2.5 rounded-lg border border-neutral-300 text-sm font-semibold bg-paper-50 cursor-pointer"
@@ -97,7 +98,7 @@ export function LinkEpicModal({
                   {ep.name}
                 </option>
               ))}
-            </select>
+            </DropdownSelect>
           </div>
 
           {/* Search bar */}
@@ -106,7 +107,7 @@ export function LinkEpicModal({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm kiếm PBI theo tên hoặc mã #SB-..."
+              placeholder="Tìm kiếm PBI theo tên hoặc mã PBI-..."
               className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-neutral-300 text-xs bg-paper-50 focus:bg-whiteboard focus:border-primary-500"
             />
             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">

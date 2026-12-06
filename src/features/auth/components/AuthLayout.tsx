@@ -20,7 +20,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           aria-label="Về trang chủ ScrumBan Flow"
         >
           {/* Green brand emblem square */}
-          <div className="w-8 h-8 rounded bg-primary-500 flex items-center justify-center text-whiteboard shrink-0 font-bold text-sm tracking-wider shadow-xs group-hover:bg-primary-600 transition-colors">
+          <div className="w-8 h-8 rounded bg-primary-600 flex items-center justify-center text-whiteboard shrink-0 font-bold text-sm tracking-wider shadow-xs group-hover:bg-primary-600 transition-colors">
             <span className="flex items-center gap-0.5">
               <span className="w-1.5 h-4 bg-whiteboard rounded-xs" />
               <span className="w-1.5 h-2.5 bg-whiteboard/70 rounded-xs" />

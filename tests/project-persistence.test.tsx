@@ -68,7 +68,7 @@ it('editing a Task title preserves its stored description when the board card om
 })
 
 it('Bug assignment returns the accepted database assignee even when details were opened outside the cached page', async () => {
-  vi.spyOn(api.bugs, 'assign').mockResolvedValue({ success: true, message: '', data: { bugId: 987, taskId: 321, title: 'QA Bug', description: 'QA', severity: 'MINOR', priority: 'HIGH', status: 'OPEN', assigneeId: 3, assigneeName: 'QA User 2', createdAt: '2026-10-29T00:00:00Z' } } as never)
+  vi.spyOn(api.bugs, 'assign').mockResolvedValue({ success: true, message: '', data: { bugId: 987, projectId: 1, taskId: 321, title: 'QA Bug', description: 'QA', severity: 'MINOR', priority: 'HIGH', status: 'NEW', assigneeId: 3, assigneeName: 'QA User 2', createdAt: '2026-10-29T00:00:00Z' } } as never)
   const saved = await bugService.assignBug('987', '3')
   expect(saved.assignee).toMatchObject({ id: '3', name: 'QA User 2' })
 })

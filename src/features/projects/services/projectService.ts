@@ -59,6 +59,8 @@ function mapBeProjectToFe(data: ProjectData): Project {
     statusText: isActive ? 'Đang thực hiện' : 'Đã đóng',
     colorClass: isActive ? 'bg-primary-50 text-primary-700' : 'bg-neutral-100 text-neutral-600',
     createdAt: data.createdAt,
+    canManageProject: data.canManageProject ?? data.projectRole === 'MANAGER',
+    canReopenProject: data.canReopenProject ?? data.projectRole === 'MANAGER',
   }
 }
 
@@ -229,7 +231,15 @@ class ProjectService {
       return closed
     }
 
-    throw new Error('Backend chưa hỗ trợ mở lại dự án đã đóng.')
+    if (current && current.status === 'closed') {
+      const res = await api.projects.reopen(numericId)
+      const reopened = mapBeProjectToFe(res.data)
+      const index = this.cachedProjects.findIndex((p) => p.id === id)
+      if (index !== -1) this.cachedProjects[index] = reopened
+      return reopened
+    }
+
+    throw new Error('Không thể xác định trạng thái hiện tại của dự án.')
   }
 
   async deleteProject(id: string): Promise<void> {

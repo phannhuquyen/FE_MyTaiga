@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/ui'
+import { Avatar } from '@/components/ui/Avatar'
 import { useAuth } from '@/features/auth'
 import { profileService } from './services/profileService'
 import type { UserProfile } from './types'
@@ -164,7 +165,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="w-8 h-8 rounded-full bg-primary-700 text-whiteboard flex items-center justify-center text-xs font-semibold">
-              <Icon name="user" size={16} />
+              <Avatar src={profile.avatarUrl} name={profile.fullName} fallback={profile.avatarCode} />
             </div>
           </div>
         </header>

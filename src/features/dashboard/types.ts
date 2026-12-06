@@ -35,7 +35,7 @@ export interface TaskItem {
   description?: string
   commentTaskId?: number
   id: string
-  code: string // e.g., 'SB-104'
+  code: string // e.g., 'TASK-104'
   title: string
   type: TaskType
   status: TaskStatus

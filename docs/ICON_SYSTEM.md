@@ -16,7 +16,7 @@ flowchart TD
 ```
 
 ### Tại sao không dùng thẻ `<img>` với file SVG ngoài?
-- Khi load SVG qua `<img src="/icons/search.svg" />`, trình duyệt cô lập tài liệu SVG trong shadow DOM độc lập. Do đó, các thuộc tính CSS như `color`, `currentColor`, class Tailwind (ví dụ `text-primary-500`, `text-neutral-600`) và CSS variables **không thể tác động** vào màu sắc của các nét vẽ bên trong SVG.
+- Khi load SVG qua `<img src="/icons/search.svg" />`, trình duyệt cô lập tài liệu SVG trong shadow DOM độc lập. Do đó, các thuộc tính CSS như `color`, `currentColor`, class Tailwind (ví dụ `text-primary-600`, `text-neutral-600`) và CSS variables **không thể tác động** vào màu sắc của các nét vẽ bên trong SVG.
 - Hệ thống Taiga sử dụng mô hình **Inline SVG Paths trong Registry tập trung** (`registry.tsx`): vừa đảm bảo hiệu năng tải trang (không thêm HTTP request), vừa tận dụng 100% sức mạnh của `currentColor` và Design Tokens.
 
 ---
@@ -54,7 +54,7 @@ import { Icon } from '@/components/ui'
 
 1. **Màu sắc (Color Precedence)**:
    - Mặc định, tất cả các đường vẽ SVG sử dụng `currentColor`.
-   - Nếu truyền prop `color` (ví dụ `color="#076859"`), thuộc tính inline style `color` sẽ được áp dụng, có độ ưu tiên cao nhất ghi đè lên các class màu chữ của Tailwind.
+   - Nếu truyền prop `color` (ví dụ `color="var(--color-primary-600)"`), thuộc tính inline style `color` sẽ được áp dụng, có độ ưu tiên cao nhất ghi đè lên các class màu chữ của Tailwind.
    - Nếu không truyền prop `color`, màu của icon sẽ kế thừa trực tiếp từ class màu chữ Tailwind trong `className` (ví dụ `className="text-neutral-500 hover:text-primary-500"`).
 2. **Kích thước (Size Precedence)**:
    - Nếu truyền prop `size` (ví dụ `size={20}`), icon sẽ nhận `style={{ width: '20px', height: '20px' }}`.
@@ -149,5 +149,8 @@ Một trang trưng bày trực quan đã được tích hợp tại tuyến đư
 - Tìm kiếm tức thì theo tên icon hoặc nhãn tiếng Việt.
 - Lọc theo danh mục: Điều hướng, Hành động, Mũi tên, Trạng thái, Chỉ số.
 - Thay đổi kích thước hiển thị trực tiếp: `16px`, `20px`, `24px`, `32px`.
-- Kiểm tra bảng màu trực quan (Primary `#076859`, Success `#107e3e`, Danger `#b52a2a`, Warning `#bd6a00`, Info `#0c6ca8`).
+- Kiểm tra bảng màu trực quan: Primary `primary-600` (hoặc `primary-500` cho icon lớn), Success `success-600`, Danger `danger-600`, Warning `warning-700`, Info `info-600`. Dùng token qua `currentColor`; màu trạng thái phải đi kèm nhãn/ngữ cảnh.
 - Nhấp chuột 1 chạm để sao chép mã JSX vào clipboard.
+
+
+> Màu icon giao diện thừa hưởng `currentColor`/token; token thực thi nằm tại `src/styles/main.css` (`@theme`). Figma chưa được xác minh.

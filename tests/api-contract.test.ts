@@ -31,7 +31,7 @@ function visit(node: ts.Node) {
   ts.forEachChild(node, visit)
 }
 visit(source)
-it('discovers every API wrapper for transport contract checks', () => expect(cases.length).toBe(126))
+it('discovers every API wrapper for transport contract checks', () => expect(cases.length).toBe(127))
 for (const scenario of cases) {
   it(`mock transport contract: ${scenario.group}.${scenario.name}`, async () => {
     let calls = 0

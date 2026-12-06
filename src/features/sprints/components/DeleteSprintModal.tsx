@@ -39,15 +39,15 @@ export function DeleteSprintModal({
       maxWidth="md"
     >
       <div className="space-y-4">
-        <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark -mt-2">
+        <p className="text-xs text-neutral-600 dark:text-neutral-300 -mt-2">
           Hành động này không thể hoàn tác
         </p>
         {/* Warning banner */}
-        <div className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/50 dark:bg-red-950/30">
-          <div className="text-red-600 dark:text-red-400 shrink-0 mt-0.5">
+        <div className="flex gap-3 rounded-xl border border-danger-200 bg-danger-50 p-4 dark:border-danger-900/50 dark:bg-danger-900/30">
+          <div className="text-danger-600 dark:text-danger-400 shrink-0 mt-0.5">
             <Icon name="alert-triangle" size={20} />
           </div>
-          <div className="text-xs text-red-800 dark:text-red-300 space-y-1">
+          <div className="text-xs text-danger-800 dark:text-danger-300 space-y-1">
             <p className="font-semibold text-sm">
               Bạn đang chuẩn bị xóa <span className="font-bold underline">{sprint.name}</span>
             </p>
@@ -58,20 +58,20 @@ export function DeleteSprintModal({
         </div>
 
         {/* Safety Impact Explanation */}
-        <div className="space-y-2.5 rounded-lg border border-border-light bg-neutral-50/60 p-3.5 text-xs text-text-secondary-light dark:border-border-dark dark:bg-neutral-900/40 dark:text-text-secondary-dark">
+        <div className="space-y-2.5 rounded-lg border border-neutral-200 bg-neutral-50/60 p-3.5 text-xs text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-300">
           <div className="flex items-start gap-2">
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold shrink-0">✓</span>
+            <span className="text-success-600 dark:text-success-400 font-bold shrink-0">✓</span>
             <div>
-              <span className="font-semibold text-text-primary-light dark:text-text-primary-dark">
+              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                 Dữ liệu PBI an toàn:
               </span>{' '}
               Tất cả {sprint.totalItemsCount} User Stories & Nhiệm vụ ({sprint.totalSP} SP) trong Sprint này sẽ được tự động hoàn trả về Product Backlog với trạng thái ban đầu, không bị mất dữ liệu.
             </div>
           </div>
           <div className="flex items-start gap-2">
-            <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">!</span>
+            <span className="text-warning-700 dark:text-warning-400 font-bold shrink-0">!</span>
             <div>
-              <span className="font-semibold text-text-primary-light dark:text-text-primary-dark">
+              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                 Lịch sử burndown & velocity:
               </span>{' '}
               Các chỉ số vận hành và chuỗi dữ liệu Burndown gắn liền với Sprint này sẽ bị xóa khỏi báo cáo chung của dự án.
@@ -85,15 +85,15 @@ export function DeleteSprintModal({
             type="checkbox"
             checked={confirmed}
             onChange={(e) => setConfirmed(e.target.checked)}
-            className="mt-0.5 rounded border-border-light text-red-600 focus:ring-red-500"
+            className="mt-0.5 rounded border-neutral-200 text-danger-600 focus:ring-danger-500"
           />
-          <span className="text-xs font-medium text-text-primary-light dark:text-text-primary-dark">
+          <span className="text-xs font-medium text-neutral-900 dark:text-neutral-100">
             Tôi hiểu rằng các nhiệm vụ sẽ được chuyển về Backlog và dữ liệu báo cáo Sprint sẽ bị xóa vĩnh viễn.
           </span>
         </label>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border-light dark:border-border-dark">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-700">
           <Button type="button" variant="secondary" onClick={onClose} disabled={isDeleting}>
             Hủy bỏ
           </Button>

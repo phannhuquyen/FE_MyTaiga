@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { DropdownSelect } from '@/components/ui'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '@/components/ui'
-import type { BugItem, BugStatus, CloseBugPayload } from '../types'
+import type { BugItem, BugPriority, BugSeverity, BugStatus, UpdateBugPayload } from '../types'
 import { bugService } from '../services/bugService'
 import { AssigneePickerPopover } from './AssigneePickerPopover'
-import { CloseBugModal } from './CloseBugModal'
 import { DeleteBugModal } from './DeleteBugModal'
 import { ProfileToast } from '@/features/profile/components/ProfileToast'
+import { EditBugModal } from './EditBugModal'
 
 interface BugDetailViewProps {
   bug: BugItem
@@ -22,17 +23,41 @@ export function BugDetailView({
 }: BugDetailViewProps) {
   const [bug, setBug] = useState<BugItem>(initialBug)
   const [isAssigneePopoverOpen, setIsAssigneePopoverOpen] = useState(false)
-  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  const [isUploadingAttachments, setIsUploadingAttachments] = useState(false)
+  const [attachmentError, setAttachmentError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Status transition state
-  const [selectedStatus, setSelectedStatus] = useState<BugStatus>(bug.status)
   const [statusError, setStatusError] = useState<string | null>(null)
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
+  const [attributeError, setAttributeError] = useState<string | null>(null)
+  const [isUpdatingAttributes, setIsUpdatingAttributes] = useState(false)
+  const [openBugAttribute, setOpenBugAttribute] = useState<'severity' | 'priority' | null>(null)
+  const bugAttributeMenuRef = useRef<HTMLDivElement>(null)
 
   // Comment input
   const [newComment, setNewComment] = useState('')
   const [isSendingComment, setIsSendingComment] = useState(false)
+  const [isLoadingMoreComments, setIsLoadingMoreComments] = useState(false)
+  const [commentError, setCommentError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!openBugAttribute) return
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!bugAttributeMenuRef.current?.contains(event.target as Node)) setOpenBugAttribute(null)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenBugAttribute(null)
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [openBugAttribute])
 
   const handleStepTransition = async (targetStatus: BugStatus) => {
     if (isUpdatingStatus || targetStatus === bug.status) return
@@ -43,21 +68,11 @@ export function BugDetailView({
       // A status response contains no task discussion/attachment collections.
       const updated = { ...bug, status: saved.status, updatedAt: saved.updatedAt }
       setBug(updated)
-      setSelectedStatus(updated.status)
       setStatusError(null)
       onBugUpdated(updated)
     } catch (err) {
-      setSelectedStatus(bug.status)
       setStatusError(err instanceof Error ? err.message : 'Không thể đổi trạng thái Bug.')
     } finally { setIsUpdatingStatus(false) }
-  }
-
-  const handleConfirmClose = async (payload: CloseBugPayload) => {
-    const updated = await bugService.closeBug(bug.id, payload)
-    setBug(updated)
-    setSelectedStatus(updated.status)
-    setStatusError(null)
-    onBugUpdated(updated)
   }
 
   const handleConfirmDelete = async () => {
@@ -72,17 +87,121 @@ export function BugDetailView({
     onBugUpdated(updated)
   }
 
+  const handleEdit = async (payload: UpdateBugPayload) => {
+    const updated = await bugService.updateBug(bug.id, payload)
+    const merged = { ...bug, ...updated, comments: bug.comments, attachments: bug.attachments }
+    setBug(merged)
+    onBugUpdated(merged)
+  }
+
+  const handleSeverityPriorityChange = async (changes: { severity?: BugSeverity; priority?: BugPriority }) => {
+    if (isUpdatingAttributes) return
+    setIsUpdatingAttributes(true)
+    setAttributeError(null)
+    try {
+      const updated = changes.priority && !changes.severity
+        ? await bugService.updateBugPriority(bug.id, changes.priority)
+        : await bugService.updateBug(bug.id, {
+            title: bug.title,
+            description: bug.description,
+            relatedTaskId: bug.relatedTaskId,
+            environment: bug.environment === 'Chưa có thông tin môi trường' ? '' : bug.environment,
+            dueDate: bug.dueDate || '',
+            severity: changes.severity ?? bug.severity,
+            priority: changes.priority ?? bug.priority,
+          })
+      const merged = { ...bug, ...updated, comments: bug.comments, attachments: bug.attachments }
+      setBug(merged)
+      onBugUpdated(merged)
+    } catch (err) {
+      setAttributeError(err instanceof Error ? err.message : 'Không thể cập nhật mức độ BUG.')
+    } finally {
+      setIsUpdatingAttributes(false)
+    }
+  }
+
+  const handleUploadAttachments = async (files: File[]) => {
+    if (!files.length) return
+    setIsUploadingAttachments(true)
+    setAttachmentError(null)
+    try {
+      const uploaded = await bugService.uploadAttachments(bug.id, files)
+      const updated = { ...bug, attachments: [...uploaded, ...bug.attachments] }
+      setBug(updated)
+      onBugUpdated(updated)
+    } catch (err) {
+      setAttachmentError(err instanceof Error ? err.message : 'Không tải được tệp lên BUG.')
+    } finally {
+      setIsUploadingAttachments(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  const handleDeleteAttachment = async (attachmentId?: number) => {
+    if (!attachmentId) return
+    setAttachmentError(null)
+    try {
+      await bugService.deleteAttachment(attachmentId)
+      const updated = { ...bug, attachments: bug.attachments.filter(file => file.fileId !== attachmentId) }
+      setBug(updated)
+      onBugUpdated(updated)
+    } catch (err) {
+      setAttachmentError(err instanceof Error ? err.message : 'Không xóa được tệp đính kèm.')
+    }
+  }
+
+  const handleDownloadAttachment = async (attachmentId?: number, fileName?: string) => {
+    if (!attachmentId) return
+    try {
+      const blob = await bugService.downloadAttachment(attachmentId)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = fileName || 'bug-attachment'
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      setAttachmentError(err instanceof Error ? err.message : 'Không tải được tệp đính kèm.')
+    }
+  }
+
   const handleSendComment = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!newComment.trim()) return
     try {
       setIsSendingComment(true)
-      const updated = await bugService.addComment(bug.id, newComment.trim())
+      setCommentError(null)
+      const comment = await bugService.addComment(bug.id, newComment.trim())
+      const updated = { ...bug, comments: [comment, ...bug.comments], commentsTotal: (bug.commentsTotal ?? bug.comments.length) + 1 }
       setBug(updated)
       setNewComment('')
       onBugUpdated(updated)
+    } catch (err) {
+      setCommentError(err instanceof Error ? err.message : 'Không gửi được bình luận cho BUG.')
     } finally {
       setIsSendingComment(false)
+    }
+  }
+
+  const handleLoadMoreComments = async () => {
+    if (isLoadingMoreComments) return
+    setIsLoadingMoreComments(true)
+    setCommentError(null)
+    try {
+      const nextPage = Math.floor(bug.comments.length / 20) + 1
+      const result = await bugService.listBugComments(bug.id, nextPage)
+      const knownIds = new Set(bug.comments.map(comment => comment.id))
+      const updated = {
+        ...bug,
+        comments: [...bug.comments, ...result.items.filter(comment => !knownIds.has(comment.id))],
+        commentsTotal: result.total,
+      }
+      setBug(updated)
+      onBugUpdated(updated)
+    } catch (err) {
+      setCommentError(err instanceof Error ? err.message : 'Không tải thêm được bình luận.')
+    } finally {
+      setIsLoadingMoreComments(false)
     }
   }
 
@@ -96,12 +215,12 @@ export function BugDetailView({
       case 'major':
         return {
           label: 'Nặng (Major)',
-          classes: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-400',
+          classes: 'bg-warning-50 text-warning-700 border-warning-200 dark:bg-warning-900 dark:text-warning-400',
         }
       case 'minor':
         return {
           label: 'Vừa (Minor)',
-          classes: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950 dark:text-teal-400',
+          classes: 'bg-primary-50 text-primary-700 border-primary-200 dark:bg-primary-900 dark:text-primary-400',
         }
       default:
         return {
@@ -113,29 +232,23 @@ export function BugDetailView({
 
   const getStatusBadge = () => {
     switch (bug.status) {
-      case 'reopened':
+      case 'new':
         return {
-          label: 'Mở lại',
-          dotClass: 'bg-emerald-500',
-          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        }
-      case 'open':
-        return {
-          label: 'Đang mở',
-          dotClass: 'bg-emerald-500',
-          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          label: 'Mới (New)',
+          dotClass: 'bg-success-500',
+          badgeClass: 'bg-success-50 text-success-700 border-success-200',
         }
       case 'in_progress':
         return {
           label: 'Đang xử lý',
-          dotClass: 'bg-amber-500',
-          badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+          dotClass: 'bg-warning-500',
+          badgeClass: 'bg-warning-50 text-warning-700 border-warning-200',
         }
       case 'resolved':
         return {
           label: 'Đã sửa (Resolved)',
-          dotClass: 'bg-teal-500',
-          badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
+          dotClass: 'bg-primary-500',
+          badgeClass: 'bg-primary-50 text-primary-700 border-primary-200',
         }
       case 'closed':
         return {
@@ -163,23 +276,26 @@ export function BugDetailView({
             <span>Danh sách Lỗi & Bugs</span>
           </button>
           <span>/</span>
-          <span>{bug.sprintName || 'Chưa tải thông tin Sprint của Task'}</span>
+          <span>{bug.sprintName || (bug.relatedTaskId ? 'Chưa tải thông tin Sprint' : 'Không gắn Task')}</span>
           <span>/</span>
           <span className="font-semibold text-neutral-800 dark:text-neutral-200">{bug.code}</span>
         </div>
 
         <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setIsEditModalOpen(true)} className="px-3 py-1.5 rounded-lg bg-primary-600 text-whiteboard text-xs font-semibold hover:bg-primary-700 flex items-center gap-1.5">
+            <Icon name="edit" size={14} /><span>Chỉnh sửa BUG</span>
+          </button>
           <button
             type="button"
             onClick={() => alert(`Đã sao chép liên kết ${bug.code}`)}
-            className="px-3 py-1.5 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-whiteboard dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors flex items-center gap-1.5"
           >
             <Icon name="copy" size={14} />
             <span>Chia sẻ</span>
           </button>
           <button
             type="button"
-            className="px-3 py-1.5 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-whiteboard dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors flex items-center gap-1.5"
           >
             <Icon name="eye" size={14} />
             <span>Theo dõi (4)</span>
@@ -187,131 +303,15 @@ export function BugDetailView({
         </div>
       </div>
 
-      {/* Lifecycle Stepper Banner (S11-04) */}
-      <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs">
-        <div className="flex items-center justify-between text-xs pb-3 border-b border-neutral-100 dark:border-neutral-700/60 mb-4">
-          <div className="flex items-center gap-2 font-bold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider text-[11px]">
-            <span>VÒNG ĐỜI KHẮC PHỤC LỖI</span>
-            <span className="px-2 py-0.5 bg-primary-100 dark:bg-primary-900/60 text-primary-800 dark:text-primary-300 rounded-full font-semibold text-[10px] normal-case">
-              SCRUMBAN GUARD ACTIVE
-            </span>
-          </div>
-          <div className="text-neutral-400 text-[11px]">
-            Chọn trạng thái mong muốn và lưu thay đổi.
-          </div>
-        </div>
-
-        {/* 4-step Horizontal Flow */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 relative">
-          {/* Step 1: Mở (Open) */}
-          <div
-            className={`p-3 rounded-xl border transition-all ${
-              bug.status === 'open'
-                ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30'
-                : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50/40 dark:bg-neutral-800/40'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
-                1. Mở (Open)
-              </span>
-              <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]">
-                <Icon name="check" size={12} />
-              </div>
-            </div>
-            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-              09:12 - 24/10
-            </div>
-          </div>
-
-          {/* Step 2: Đang xử lý (In Progress) */}
-          <div
-            className={`p-3 rounded-xl border transition-all ${
-              bug.status === 'in_progress'
-                ? 'border-primary-500 bg-primary-50/50 dark:bg-primary-950/30 ring-1 ring-primary-500'
-                : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50/40 dark:bg-neutral-800/40'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
-                2. Đang xử lý
-              </span>
-              {bug.status === 'in_progress' ? (
-                <div className="w-2.5 h-2.5 rounded-full bg-primary-600 animate-pulse" />
-              ) : (
-                <div className="w-5 h-5 rounded-full border border-neutral-300 dark:border-neutral-600" />
-              )}
-            </div>
-            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-              {bug.assignee ? `${bug.assignee.name} (3h 45m)` : 'Chưa gán'}
-            </div>
-          </div>
-
-          {/* Step 3: Đã sửa (Resolved) */}
-          <div
-            className={`p-3 rounded-xl border transition-all ${
-              bug.status === 'resolved'
-                ? 'border-teal-500 bg-teal-50/50 dark:bg-teal-950/30 ring-1 ring-teal-500'
-                : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50/40 dark:bg-neutral-800/40'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
-                3. Đã sửa (Resolved)
-              </span>
-              <div className="w-5 h-5 rounded-full text-neutral-400 flex items-center justify-center">
-                <Icon name="shield" size={14} />
-              </div>
-            </div>
-            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-              Chờ QA kiểm định
-            </div>
-          </div>
-
-          {/* Step 4: Đóng (Closed) */}
-          <div
-            className={`p-3 rounded-xl border transition-all ${
-              bug.status === 'closed'
-                ? 'border-neutral-400 bg-neutral-100 dark:bg-neutral-700'
-                : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50/40 dark:bg-neutral-800/40'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
-                4. Đóng (Closed)
-              </span>
-              <div className="w-5 h-5 rounded-full text-neutral-400 flex items-center justify-center">
-                <Icon name="lock" size={13} />
-              </div>
-            </div>
-            <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-              Hoàn thành chu kỳ
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-3 pt-3 border-t border-neutral-100 dark:border-neutral-700/60 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
-          <div className="flex items-center gap-1.5">
-            <Icon name="refresh" size={13} className="text-primary-600" />
-            <span>
-              <strong>Vòng lặp tái hiện (Re-open Loop):</strong> Nếu QA phát hiện lỗi còn tồn tại sau
-              khi kiểm thử.
-            </span>
-          </div>
-          <div className="font-mono text-[10px] text-neutral-400">
-            [Đã sửa / Đóng] ──&gt; Mở lại (Re-open) ──&gt; [Mở]
-          </div>
-        </div>
-      </div>
-
       <ProfileToast isVisible={Boolean(statusError)} variant="error" message="Không thể đổi trạng thái Bug" description={statusError || ''} onClose={() => setStatusError(null)} />
+      <ProfileToast isVisible={Boolean(attributeError)} variant="error" message="Không thể cập nhật BUG" description={attributeError || ''} onClose={() => setAttributeError(null)} />
 
       {/* Main 2-Column Content Layout (S11-03) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column (2/3): Content, Steps, Environment, Attachments, Comments */}
         <div className="lg:col-span-2 space-y-5">
           {/* Title Header Card */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-3">
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-danger-50 text-danger-700 border border-danger-200 dark:bg-danger-950 dark:text-danger-300">
                 {bug.code}
@@ -349,15 +349,15 @@ export function BugDetailView({
           </div>
 
           {/* Steps to Reproduce Card */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4">
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-700">
               <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                 <Icon name="file-text" size={17} className="text-primary-600" />
-                Mô tả & Các bước tái hiện
+                Các bước thực hiện
               </h3>
               <button
                 type="button"
-                onClick={() => alert('Chế độ chỉnh sửa mô tả đã kích hoạt')}
+                onClick={() => setIsEditModalOpen(true)}
                 className="text-xs font-medium text-neutral-500 hover:text-primary-600 flex items-center gap-1"
               >
                 <Icon name="edit" size={14} />
@@ -365,31 +365,17 @@ export function BugDetailView({
               </button>
             </div>
 
-            <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-              {bug.description}
-            </p>
-
-            {bug.stepsToReproduce && (
-              <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 rounded-xl">
-                <div className="text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-2">
-                  Các bước tái hiện (Steps to Reproduce):
-                </div>
-                <pre className="font-mono text-xs text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap leading-relaxed">
-                  {bug.stepsToReproduce}
-                </pre>
-              </div>
-            )}
+            <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-wrap">{bug.description}</p>
 
             {/* Expected vs Actual Side-by-Side Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/20 text-xs">
-                <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300 mb-1.5">
+            {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="p-3.5 rounded-xl border border-success-200 dark:border-success-800/60 bg-success-50/50 dark:bg-success-900/20 text-xs">
+                <div className="flex items-center gap-1.5 font-bold text-success-800 dark:text-success-300 mb-1.5">
                   <Icon name="check-circle" size={15} />
                   Kết quả mong đợi
                 </div>
-                <p className="text-emerald-900/90 dark:text-emerald-200/90 leading-relaxed text-[11px]">
-                  {bug.expectedResult ||
-                    'Hệ thống xử lý Optimistic UI khóa trạng thái tạm thời, giữ nguyên trạng thái hợp lệ.'}
+                <p className="text-success-900/90 dark:text-success-200/90 leading-relaxed text-[11px]">
+                  {bug.expectedResult || 'Chưa có dữ liệu kết quả mong đợi.'}
                 </p>
               </div>
 
@@ -399,11 +385,10 @@ export function BugDetailView({
                   Kết quả thực tế
                 </div>
                 <p className="text-danger-900/90 dark:text-danger-200/90 leading-relaxed text-[11px]">
-                  {bug.actualResult ||
-                    'Cả hai client bị drop session WebSocket, thẻ bị kẹt ở trạng thái lơ lửng.'}
+                  {bug.actualResult || 'Chưa có dữ liệu kết quả thực tế.'}
                 </p>
               </div>
-            </div>
+            </div> */}
 
             {/* Stacktrace if available */}
             {bug.stackTrace && (
@@ -420,7 +405,7 @@ export function BugDetailView({
           </div>
 
           {/* Environment Section */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-3">
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                 <Icon name="sliders" size={17} className="text-primary-600" />
@@ -441,34 +426,32 @@ export function BugDetailView({
               <div className="p-3 bg-neutral-50 dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-700/60 text-xs">
                 <span className="text-neutral-400 block text-[11px] mb-0.5">Cụm máy chủ</span>
                 <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-                  {bug.infrastructure?.cluster || 'Kubernetes v1.28'}
+                  {bug.infrastructure?.cluster || 'Chưa có dữ liệu'}
                 </span>
               </div>
               <div className="p-3 bg-neutral-50 dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-700/60 text-xs">
                 <span className="text-neutral-400 block text-[11px] mb-0.5">Pub/Sub Cache</span>
                 <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-                  {bug.infrastructure?.cache || 'Redis 7.2 Sentinel'}
+                  {bug.infrastructure?.cache || 'Chưa có dữ liệu'}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Attachments Section */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-3">
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                 <Icon name="paperclip" size={17} className="text-primary-600" />
                 Tệp đính kèm ({bug.attachments.length})
               </h3>
-              <button
-                type="button"
-                onClick={() => alert('Mở hộp thoại tải lên tệp')}
-                className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1"
-              >
+              <input ref={fileInputRef} type="file" multiple accept=".pdf,.txt,.png,.jpg,.jpeg,.zip,.docx,.xlsx,.pptx" className="sr-only" onChange={event => void handleUploadAttachments(Array.from(event.target.files || []))} />
+              <button type="button" disabled={isUploadingAttachments} onClick={() => fileInputRef.current?.click()} className="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1 disabled:opacity-60">
                 <Icon name="plus" size={14} />
-                Thêm tệp
+                {isUploadingAttachments ? 'Đang tải...' : 'Thêm tệp'}
               </button>
             </div>
+            {attachmentError && <p role="alert" className="text-xs text-error-700">{attachmentError}</p>}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {bug.attachments.map((att) => (
@@ -484,36 +467,39 @@ export function BugDetailView({
                       <div className="font-medium text-neutral-800 dark:text-neutral-200 truncate">
                         {att.name}
                       </div>
-                      <div className="text-[11px] text-neutral-400 mt-0.5">
-                        {att.size} • {att.type === 'image' ? 'Ảnh chụp màn hình' : 'Log truy vết'}
+                    <div className="text-[11px] text-neutral-400 mt-0.5">
+                        {att.size} • {att.uploadedAt}
                       </div>
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => alert(`Tải xuống tệp: ${att.name}`)}
+                    onClick={() => void handleDownloadAttachment(att.fileId, att.name)}
                     className="p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-700 shrink-0"
                     title="Tải xuống"
                   >
                     <Icon name="download" size={15} />
                   </button>
+                  {att.canDelete && <button type="button" onClick={() => void handleDeleteAttachment(att.fileId)} className="p-1.5 text-neutral-400 hover:text-error-600 rounded-md hover:bg-error-50 dark:hover:bg-error-950/30 shrink-0" title="Xóa tệp"><Icon name="trash" size={15} /></button>}
                 </div>
               ))}
             </div>
           </div>
 
           {/* Comments & Discussion */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4">
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-700">
               <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                 <Icon name="message-square" size={17} className="text-primary-600" />
-                Bình luận & Thảo luận ({bug.comments.length})
+                Bình luận BUG ({bug.commentsTotal ?? bug.comments.length})
               </h3>
               <span className="text-xs text-neutral-400">Sắp xếp: Mới nhất</span>
             </div>
+            {commentError && <p role="alert" className="rounded-lg border border-error-200 bg-error-50 px-3 py-2 text-xs text-error-700 dark:border-error-900 dark:bg-error-950/40 dark:text-error-200">{commentError}</p>}
 
             {/* Comments List */}
             <div className="space-y-3">
+              {bug.comments.length === 0 && <p className="py-4 text-center text-xs text-neutral-500">Chưa có bình luận cho BUG này.</p>}
               {bug.comments.map((comment) => (
                 <div
                   key={comment.id}
@@ -539,12 +525,18 @@ export function BugDetailView({
                 </div>
               ))}
             </div>
+            {bug.comments.length < (bug.commentsTotal ?? bug.comments.length) && (
+              <button type="button" onClick={() => void handleLoadMoreComments()} disabled={isLoadingMoreComments} className="w-full py-2 text-xs font-semibold text-primary-600 hover:underline disabled:opacity-60">
+                {isLoadingMoreComments ? 'Đang tải bình luận...' : `Tải thêm bình luận (${bug.commentsTotal! - bug.comments.length})`}
+              </button>
+            )}
 
             {/* Comment Box */}
             <form onSubmit={handleSendComment} className="pt-2">
-              <div className="border border-neutral-300 dark:border-neutral-700 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-500 bg-white dark:bg-neutral-900">
+              <div className="border border-neutral-300 dark:border-neutral-700 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary-500 bg-whiteboard dark:bg-neutral-900">
                 <textarea
                   rows={3}
+                  maxLength={5000}
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder="Viết phản hồi hoặc bình luận giải pháp..."
@@ -565,7 +557,7 @@ export function BugDetailView({
                   <button
                     type="submit"
                     disabled={!newComment.trim() || isSendingComment}
-                    className="px-4 py-1.5 text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
+                    className="px-4 py-1.5 text-xs font-semibold text-whiteboard bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
                   >
                     <Icon name="send" size={13} />
                     <span>{isSendingComment ? 'Đang gửi...' : 'Gửi phản hồi'}</span>
@@ -578,127 +570,28 @@ export function BugDetailView({
 
         {/* Right Column (1/3): Properties, Workflow Transition, Actions */}
         <div className="space-y-5">
-          {/* Workflow & Status Card (S11-04) */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-3.5">
-            <div className="flex items-center justify-between pb-2.5 border-b border-neutral-100 dark:border-neutral-700">
-              <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
-                <Icon name="shield" size={15} className="text-primary-600" />
-                Quy trình & Trạng thái
-              </span>
-              <span className="text-[10px] px-2 py-0.5 bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300 rounded font-semibold">
-                Quy chuẩn ScrumBan
-              </span>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 mb-1">
-                Trạng thái Bug
-              </label>
-              <select
-                aria-label="Trạng thái Bug" disabled={isUpdatingStatus} value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value as BugStatus)}
-                className="w-full text-xs font-semibold rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+          {/* Status */}
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs">
+            <label htmlFor="bug-detail-status" className="mb-2 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Trạng thái BUG</label>
+            <div className="relative">
+              <DropdownSelect
+                id="bug-detail-status"
+                aria-label="Trạng thái Bug"
+                disabled={isUpdatingStatus}
+                value={bug.status}
+                onChange={(event) => void handleStepTransition(event.target.value as BugStatus)}
+                className="w-full appearance-none rounded-lg border border-neutral-300 bg-whiteboard px-3 py-2 pr-9 text-xs font-semibold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 disabled:opacity-60"
               >
-                <option value="open">🟢 Mở (Open)</option>
-                <option value="reopened">Mở lại (Reopened)</option>
-                <option value="in_progress">🟠 Đang xử lý (In Progress)</option>
-                <option value="resolved">🔵 Đã sửa (Resolved)</option>
-                <option value="closed">🔒 Đóng (Closed)</option>
-              </select>
+                <option value="new">Mới (New)</option>
+                <option value="in_progress">Đang xử lý (In Progress)</option>
+                <option value="resolved">Đã sửa (Resolved)</option>
+                <option value="closed">Đóng (Closed)</option>
+              </DropdownSelect>
+              <Icon name="chevron-down" size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500" />
             </div>
-
-            <div className="p-2.5 bg-neutral-50 dark:bg-neutral-900/60 rounded-lg text-[11px] text-neutral-600 dark:text-neutral-400 leading-relaxed flex items-start gap-1.5">
-              <Icon name="info" size={14} className="text-primary-600 shrink-0 mt-0.5" />
-              <span>
-                Có thể chọn trực tiếp trạng thái. Thay đổi chỉ hiển thị sau khi máy chủ lưu thành công.
-              </span>
-            </div>
-
-            {/* Quick Action Options */}
-            <div className="space-y-1.5 pt-1 text-xs">
-              <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-                CHỌN TRẠNG THÁI KẾ TIẾP:
-              </div>
-
-              {/* In Progress */}
-              <button
-                type="button"
-                onClick={() => handleStepTransition('in_progress')}
-                className={`w-full text-left p-2.5 rounded-lg border transition-all flex items-center justify-between ${
-                  bug.status === 'in_progress'
-                    ? 'border-emerald-500 bg-emerald-50/60 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200 font-semibold'
-                    : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Icon name="check" size={13} />
-                    <span>Đang xử lý</span>
-                  </div>
-                  <div className="text-[10px] text-neutral-400 font-normal">
-                    {bug.status === 'in_progress' ? 'Trạng thái hiện tại của nhiệm vụ' : 'Chuyển sang phân tích & sửa code'}
-                  </div>
-                </div>
-                {bug.status === 'in_progress' && (
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-bold">
-                    Hiện tại
-                  </span>
-                )}
-              </button>
-
-              {/* Resolved */}
-              <button
-                type="button"
-                onClick={() => handleStepTransition('resolved')}
-                className={`w-full text-left p-2.5 rounded-lg border transition-all flex items-center justify-between ${
-                  bug.status === 'resolved'
-                    ? 'border-teal-500 bg-teal-50/60 text-teal-900 dark:bg-teal-950/40 dark:text-teal-200 font-semibold'
-                    : 'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Icon name="arrow-right" size={13} />
-                    <span>Đã sửa (Resolved)</span>
-                  </div>
-                  <div className="text-[10px] text-neutral-400 font-normal">
-                    Đã khắc phục xong, chuyển sang cho QA kiểm thử & xác nhận
-                  </div>
-                </div>
-              </button>
-
-              {/* Closed */}
-              <button
-                type="button"
-                onClick={() => handleStepTransition('closed')}
-                className={`w-full text-left p-2.5 rounded-lg border transition-all flex items-center justify-between ${
-                  'border-neutral-200 dark:border-neutral-700 hover:border-neutral-300'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <Icon name="lock" size={13} />
-                    <span>Đóng (Closed)</span>
-                  </div>
-                  <div className="text-[10px] text-neutral-400 font-normal">
-                    Chuyển trực tiếp sang trạng thái Đóng.
-                  </div>
-                </div>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleStepTransition(selectedStatus)}
-              className="w-full py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold text-xs rounded-lg shadow-xs transition-colors flex items-center justify-center gap-1.5 mt-2"
-            >
-              <span>Xác nhận chuyển bước</span>
-              <Icon name="arrow-right" size={14} />
-            </button>
           </div>
-
           {/* Properties Card (S11-03) */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-3.5 text-xs">
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-3.5 text-xs">
             <h3 className="font-bold text-neutral-900 dark:text-neutral-100 pb-2 border-b border-neutral-100 dark:border-neutral-700">
               Thuộc tính Bug
             </h3>
@@ -745,46 +638,50 @@ export function BugDetailView({
             </div>
 
             {/* Severity & Priority */}
-            <div className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-700/60">
+            <div ref={bugAttributeMenuRef} className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-700/60">
               <div className="flex items-center justify-between">
                 <span className="text-neutral-400 text-[11px]">Mức độ nghiêm trọng</span>
-                <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${bug.severity === 'blocker' ? 'bg-danger-500' : 'bg-amber-500'}`} />
-                  {sev.label}
-                </span>
+                <div className="relative">
+                  <button type="button" aria-label="Thay đổi mức độ nghiêm trọng" aria-haspopup="listbox" aria-expanded={openBugAttribute === 'severity'} disabled={isUpdatingAttributes} onClick={() => setOpenBugAttribute(current => current === 'severity' ? null : 'severity')} className="max-w-[160px] truncate bg-transparent p-0 text-right text-xs font-semibold text-neutral-800 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-neutral-200 disabled:opacity-60">
+                    {sev.label}
+                  </button>
+                  {openBugAttribute === 'severity' && <div role="listbox" aria-label="Chọn mức độ nghiêm trọng" className="absolute right-0 top-full z-20 mt-1 min-w-44 overflow-hidden rounded-lg border border-neutral-200 bg-whiteboard py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+                    {([{ value: 'blocker', label: 'Chặn (Blocker)' }, { value: 'major', label: 'Nặng (Major)' }, { value: 'minor', label: 'Vừa (Minor)' }, { value: 'trivial', label: 'Nhẹ (Trivial)' }] as const).map(option => <button key={option.value} type="button" role="option" aria-selected={bug.severity === option.value} onClick={() => { setOpenBugAttribute(null); void handleSeverityPriorityChange({ severity: option.value }) }} className={`block w-full px-3 py-2 text-left text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 ${bug.severity === option.value ? 'bg-primary-50 text-primary-800 dark:bg-neutral-800 dark:text-primary-300' : 'text-neutral-700 dark:text-neutral-200'}`}>{option.label}</button>)}
+                  </div>}
+                </div>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-neutral-400 text-[11px]">Mức độ ưu tiên</span>
-                <span className="font-semibold text-danger-600 flex items-center gap-1">
-                  <Icon name="flag" size={13} />
-                  Cao (P1)
-                </span>
+                <div className="relative">
+                  <button type="button" aria-label="Thay đổi mức độ ưu tiên" aria-haspopup="listbox" aria-expanded={openBugAttribute === 'priority'} disabled={isUpdatingAttributes} onClick={() => setOpenBugAttribute(current => current === 'priority' ? null : 'priority')} className="max-w-[160px] truncate bg-transparent p-0 text-right text-xs font-semibold text-neutral-800 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-neutral-200 disabled:opacity-60">
+                    {({ p1: 'Khẩn cấp (P1)', p2: 'Cao (P2)', p3: 'Trung bình', p4: 'Thấp (P4)' })[bug.priority]}
+                  </button>
+                  {openBugAttribute === 'priority' && <div role="listbox" aria-label="Chọn mức độ ưu tiên" className="absolute right-0 top-full z-20 mt-1 min-w-44 overflow-hidden rounded-lg border border-neutral-200 bg-whiteboard py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+                    {([{ value: 'p1', label: 'Khẩn cấp (P1)' }, { value: 'p2', label: 'Cao (P2)' }, { value: 'p3', label: 'Trung bình' }, { value: 'p4', label: 'Thấp (P4)' }] as const).map(option => <button key={option.value} type="button" role="option" aria-selected={bug.priority === option.value} onClick={() => { setOpenBugAttribute(null); void handleSeverityPriorityChange({ priority: option.value }) }} className={`block w-full px-3 py-2 text-left text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 ${bug.priority === option.value ? 'bg-primary-50 text-primary-800 dark:bg-neutral-800 dark:text-primary-300' : 'text-neutral-700 dark:text-neutral-200'}`}>{option.label}</button>)}
+                  </div>}
+                </div>
               </div>
+              {isUpdatingAttributes && <span role="status" className="text-[11px] text-neutral-500">Đang lưu thay đổi…</span>}
             </div>
 
             {/* Relations */}
             <div className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-700/60">
               <div>
                 <span className="text-neutral-400 text-[11px] block mb-0.5">Task liên quan</span>
-                <a
-                  href="#task"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    alert(`Mở thông tin nhiệm vụ ${bug.relatedTaskCode || '#TASK-239'}`)
-                  }}
-                  className="font-semibold text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1"
-                >
-                  <Icon name="kanban" size={13} />
-                  <span>{bug.relatedTaskCode || '#TASK-239'}: {bug.relatedTaskTitle || 'WebSocket Sync Engine'}</span>
-                </a>
+                {bug.relatedTaskId ? (
+                  <span className="font-semibold text-primary-600 dark:text-primary-400 flex items-center gap-1">
+                    <Icon name="kanban" size={13} />
+                    <span>{bug.relatedTaskCode}: {bug.relatedTaskTitle}</span>
+                  </span>
+                ) : <span className="text-neutral-500 dark:text-neutral-400">Không gắn Task</span>}
               </div>
 
               <div>
                 <span className="text-neutral-400 text-[11px] block mb-0.5">Sprint liên kết</span>
                 <span className="font-medium text-neutral-800 dark:text-neutral-200 flex items-center gap-1">
                   <Icon name="sprint" size={13} className="text-neutral-400" />
-                  {bug.sprintName || 'Chưa có thông tin Sprint'}
+                  {bug.sprintName || (bug.relatedTaskId ? 'Chưa có thông tin Sprint' : 'Không áp dụng khi BUG chưa gắn Task')}
                 </span>
               </div>
             </div>
@@ -793,28 +690,28 @@ export function BugDetailView({
             <div className="grid grid-cols-2 gap-2 pt-1 border-t border-neutral-100 dark:border-neutral-700/60">
               <div>
                 <span className="text-neutral-400 text-[11px] block">Ngày phát hiện</span>
-                <span className="font-medium text-neutral-800 dark:text-neutral-200">26/10/2024</span>
+                <span className="font-medium text-neutral-800 dark:text-neutral-200">{bug.createdAt}</span>
               </div>
               <div>
                 <span className="text-neutral-400 text-[11px] block">Hạn chót xử lý</span>
-                <span className="font-medium text-danger-600">27/10/2024</span>
+                <span className="font-medium text-neutral-800 dark:text-neutral-200">{bug.dueDate || 'Chưa đặt hạn'}</span>
               </div>
             </div>
           </div>
 
           {/* Quick Actions Card */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-2 text-xs">
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-4 shadow-2xs space-y-2 text-xs">
             <h3 className="font-bold text-neutral-900 dark:text-neutral-100 pb-2 border-b border-neutral-100 dark:border-neutral-700">
               Thao tác xử lý
             </h3>
 
             <button
               type="button"
-              onClick={() => setIsCloseModalOpen(true)}
-              className="w-full py-2 px-3 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5"
+              onClick={() => void handleStepTransition('closed')}
+              className="w-full py-2 px-3 border border-success-300 dark:border-success-800 text-success-700 dark:text-success-400 bg-success-50/50 dark:bg-success-900/30 hover:bg-success-100 dark:hover:bg-success-900/50 rounded-lg font-semibold transition-colors flex items-center justify-center gap-1.5"
             >
               <Icon name="check" size={15} />
-              <span>Đóng Bug (Resolve)</span>
+              <span>Đóng BUG</span>
             </button>
 
             <button
@@ -839,19 +736,13 @@ export function BugDetailView({
       </div>
 
       {/* Modals */}
-      <CloseBugModal
-        isOpen={isCloseModalOpen}
-        bug={bug}
-        onClose={() => setIsCloseModalOpen(false)}
-        onConfirm={handleConfirmClose}
-      />
-
       <DeleteBugModal
         isOpen={isDeleteModalOpen}
         bug={bug}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleConfirmDelete}
       />
+      <EditBugModal isOpen={isEditModalOpen} bug={bug} onClose={() => setIsEditModalOpen(false)} onSubmit={handleEdit} />
     </div>
   )
 }

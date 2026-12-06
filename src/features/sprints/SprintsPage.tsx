@@ -1,4 +1,6 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQuickCreate } from '@/hooks/useQuickCreate'
 import type { Sprint, CreateSprintPayload, UpdateSprintPayload } from './types'
 import { sprintService } from './services/sprintService'
@@ -14,6 +16,8 @@ import { ProgressBar } from '@/components/ui/ProgressBar'
 import { Icon } from '@/components/ui/Icon'
 
 export function SprintsPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedSprintId = searchParams.get('id')
   const [sprints, setSprints] = useState<Sprint[]>([])
   const [activeSprint, setActiveSprint] = useState<Sprint | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -54,6 +58,12 @@ export function SprintsPage() {
   useEffect(() => {
     loadSprints()
   }, [])
+
+  useEffect(() => {
+    if (!requestedSprintId) return
+    const requestedSprint = sprints.find(sprint => sprint.id === requestedSprintId)
+    if (requestedSprint) setSelectedSprintForDetail(requestedSprint)
+  }, [requestedSprintId, sprints])
 
   // CRUD Handlers
   const handleCreateSprint = async (payload: CreateSprintPayload) => {
@@ -126,6 +136,21 @@ export function SprintsPage() {
   const plannedSprints = filteredSprints.filter((s) => s.status === 'planned' || s.status === 'draft')
   const closedSprints = filteredSprints.filter((s) => s.status === 'closed')
 
+  // Closed Sprint progress is returned by the API, including the Story Points
+  // completed at close. Use the three most recently ended Sprints for velocity.
+  const recentClosedSprints = sprints.filter((s) => s.status === 'closed')
+    .sort((a, b) => {
+      const parseDate = (value: string) => {
+        const [day, month, year] = value.split('/').map(Number)
+        return year && month && day ? new Date(year, month - 1, day).getTime() : 0
+      }
+      return parseDate(b.endDate) - parseDate(a.endDate)
+    })
+    .slice(0, 3)
+  const averageVelocity = recentClosedSprints.length
+    ? recentClosedSprints.reduce((sum, sprint) => sum + sprint.completedSP, 0) / recentClosedSprints.length
+    : null
+
   // Next planned sprints available for closing roll-over
   const availableNextSprints = sprints.filter((s) => s.status === 'planned')
 
@@ -169,6 +194,7 @@ export function SprintsPage() {
           sprint={selectedSprintForDetail}
           onBack={() => {
             setSelectedSprintForDetail(null)
+            setSearchParams({})
             loadSprints()
           }}
           onEditSprint={setEditingSprint}
@@ -213,8 +239,8 @@ export function SprintsPage() {
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       {/* Toast alert */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 rounded-xl bg-neutral-900 text-white px-4 py-3 text-xs shadow-lg flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2">
-          <Icon name="check-circle" size={16} className="text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 rounded-xl bg-neutral-900 text-whiteboard px-4 py-3 text-xs shadow-lg flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2">
+          <Icon name="check-circle" size={16} className="text-success-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -222,10 +248,10 @@ export function SprintsPage() {
       {/* Page Header (S7-01) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary-light dark:text-text-primary-dark">
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
             Quản lý Sprint
           </h1>
-          <p className="mt-1 text-xs text-text-secondary-light dark:text-text-secondary-dark">
+          <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
             Lập kế hoạch, theo dõi chu kỳ phát triển Scrum và quản lý năng lực nhóm
           </p>
         </div>
@@ -242,55 +268,60 @@ export function SprintsPage() {
 
       {/* KPI Overview Cards (S7-01) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-border-light bg-white p-4 shadow-2xs dark:border-border-dark dark:bg-neutral-800">
+        <div className="rounded-xl border border-neutral-200 bg-whiteboard p-4 shadow-2xs dark:border-neutral-700 dark:bg-neutral-800">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-text-secondary-light dark:text-text-secondary-dark">Sprint đang chạy</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs text-neutral-600 dark:text-neutral-300">Sprint đang chạy</span>
+            <span className="w-2 h-2 rounded-full bg-success-500 animate-pulse" />
           </div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-text-primary-light dark:text-text-primary-dark">
+            <span className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
               {activeSprint ? activeSprint.code : 'Chưa có'}
             </span>
             <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">
               {activeSprint?.daysLeft || 'Hết hạn'}
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-text-secondary-light dark:text-text-secondary-dark">
+          <p className="mt-1 text-[11px] text-neutral-600 dark:text-neutral-300">
             {activeSprint ? `Đạt ${activeSprint.progressPercent}% (${activeSprint.completedSP}/${activeSprint.totalSP} SP)` : 'Không có Sprint nào chạy'}
           </p>
         </div>
 
-        <div className="rounded-xl border border-border-light bg-white p-4 shadow-2xs dark:border-border-dark dark:bg-neutral-800">
-          <span className="text-xs text-text-secondary-light dark:text-text-secondary-dark">Vận tốc trung bình (Velocity)</span>
+        <div className="rounded-xl border border-neutral-200 bg-whiteboard p-4 shadow-2xs dark:border-neutral-700 dark:bg-neutral-800">
+          <span className="text-xs text-neutral-600 dark:text-neutral-300">Vận tốc trung bình (Velocity)</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-text-primary-light dark:text-text-primary-dark">21.5 SP</span>
-            <span className="text-xs font-semibold text-emerald-600">+12%</span>
+            <span className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
+              {averageVelocity === null ? '—' : `${Number(averageVelocity.toFixed(1))} SP`}
+            </span>
           </div>
-          <p className="mt-1 text-[11px] text-text-secondary-light dark:text-text-secondary-dark">Đo lường qua 3 Sprint gần nhất</p>
+          <p className="mt-1 text-[11px] text-neutral-600 dark:text-neutral-300">
+            {recentClosedSprints.length
+              ? `Trung bình ${recentClosedSprints.length} Sprint đã đóng gần nhất`
+              : 'Chưa có Sprint đã đóng để tính'}
+          </p>
         </div>
 
-        <div className="rounded-xl border border-border-light bg-white p-4 shadow-2xs dark:border-border-dark dark:bg-neutral-800">
-          <span className="text-xs text-text-secondary-light dark:text-text-secondary-dark">Cam kết Sprint hiện tại</span>
+        <div className="rounded-xl border border-neutral-200 bg-whiteboard p-4 shadow-2xs dark:border-neutral-700 dark:bg-neutral-800">
+          <span className="text-xs text-neutral-600 dark:text-neutral-300">Cam kết Sprint hiện tại</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-text-primary-light dark:text-text-primary-dark">
+            <span className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
               {activeSprint ? `${activeSprint.totalItemsCount} thẻ` : '0 thẻ'}
             </span>
-            <span className="text-xs font-semibold text-text-secondary-light">
+            <span className="text-xs font-semibold text-neutral-600">
               {activeSprint?.completedItemsCount} đã xong
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-text-secondary-light dark:text-text-secondary-dark">
+          <p className="mt-1 text-[11px] text-neutral-600 dark:text-neutral-300">
             {activeSprint ? `Còn lại ${activeSprint.remainingItemsCount} thẻ chưa hoàn tất` : 'Sẵn sàng lên kế hoạch'}
           </p>
         </div>
 
-        <div className="rounded-xl border border-border-light bg-white p-4 shadow-2xs dark:border-border-dark dark:bg-neutral-800">
-          <span className="text-xs text-text-secondary-light dark:text-text-secondary-dark">Tổng chu kỳ phát triển</span>
+        <div className="rounded-xl border border-neutral-200 bg-whiteboard p-4 shadow-2xs dark:border-neutral-700 dark:bg-neutral-800">
+          <span className="text-xs text-neutral-600 dark:text-neutral-300">Tổng chu kỳ phát triển</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-xl font-bold text-text-primary-light dark:text-text-primary-dark">{sprints.length} Sprint</span>
-            <span className="text-xs font-semibold text-blue-600">{plannedSprints.length} kế hoạch</span>
+            <span className="text-xl font-bold text-neutral-900 dark:text-neutral-100">{sprints.length} Sprint</span>
+            <span className="text-xs font-semibold text-info-600">{plannedSprints.length} kế hoạch</span>
           </div>
-          <p className="mt-1 text-[11px] text-text-secondary-light dark:text-text-secondary-dark">1 đang chạy • {closedSprints.length} đã đóng</p>
+          <p className="mt-1 text-[11px] text-neutral-600 dark:text-neutral-300">1 đang chạy • {closedSprints.length} đã đóng</p>
         </div>
       </div>
 
@@ -300,62 +331,62 @@ export function SprintsPage() {
           <Icon
             name="search"
             size={14}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary-light dark:text-text-secondary-dark"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 dark:text-neutral-300"
           />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm Sprint theo tên, mã hoặc mục tiêu..."
-            className="w-full text-xs rounded-lg border border-border-light bg-white pl-8 pr-3 py-2 text-text-primary-light placeholder:text-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-border-dark dark:bg-neutral-800 dark:text-text-primary-dark"
+            className="w-full text-xs rounded-lg border border-neutral-200 bg-whiteboard pl-8 pr-3 py-2 text-neutral-900 placeholder:text-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
           />
         </div>
 
         <div className="flex items-center gap-3">
-          <select
+          <DropdownSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border-light bg-white px-3 py-2 text-text-primary-light dark:border-border-dark dark:bg-neutral-800 dark:text-text-primary-dark"
+            className="text-xs rounded-lg border border-neutral-200 bg-whiteboard px-3 py-2 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
           >
             <option value="all">Tất cả trạng thái</option>
             <option value="active">Đang chạy</option>
             <option value="planned">Đã lên kế hoạch</option>
             <option value="closed">Đã đóng</option>
-          </select>
+          </DropdownSelect>
         </div>
       </div>
 
       {/* Grouped Sprint Sections (S7-01) */}
       {isLoading ? (
-        <div className="py-16 text-center text-xs text-text-secondary-light">Đang tải danh sách Sprint...</div>
+        <div className="py-16 text-center text-xs text-neutral-600">Đang tải danh sách Sprint...</div>
       ) : (
         <div className="space-y-8">
           {/* Section 1: Active Sprint (Đang chạy) */}
           {(statusFilter === 'all' || statusFilter === 'active') && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <h2 className="text-sm font-bold text-text-primary-light dark:text-text-primary-dark uppercase tracking-wider">
+                <span className="w-2.5 h-2.5 rounded-full bg-success-500 animate-pulse" />
+                <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 uppercase tracking-wider">
                   Sprint đang chạy ({activeSprints.length})
                 </h2>
               </div>
 
               {activeSprints.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border-light p-8 text-center text-xs text-text-secondary-light dark:border-border-dark">
+                <div className="rounded-xl border border-dashed border-neutral-200 p-8 text-center text-xs text-neutral-600 dark:border-neutral-700">
                   Hiện không có Sprint nào đang chạy. Bạn có thể chọn một Sprint đã lên kế hoạch để bắt đầu.
                 </div>
               ) : (
                 activeSprints.map((sprint) => (
                   <div
                     key={sprint.id}
-                    className="rounded-xl border border-primary-200 bg-white p-5 shadow-xs dark:border-primary-900/40 dark:bg-neutral-800 space-y-4 hover:border-primary-400 transition-all"
+                    className="rounded-xl border border-primary-200 bg-whiteboard p-5 shadow-xs dark:border-primary-900/40 dark:bg-neutral-800 space-y-4 hover:border-primary-400 transition-all"
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       <div className="space-y-1.5 flex-1">
                         <div className="flex items-center gap-2.5">
                           <h3
                             onClick={() => setSelectedSprintForDetail(sprint)}
-                            className="text-base font-bold text-text-primary-light hover:text-primary-600 cursor-pointer dark:text-text-primary-dark dark:hover:text-primary-400"
+                            className="text-base font-bold text-neutral-900 hover:text-primary-600 cursor-pointer dark:text-neutral-100 dark:hover:text-primary-400"
                           >
                             {sprint.name}
                           </h3>
@@ -363,16 +394,16 @@ export function SprintsPage() {
                           {sprint.releaseVersion && <Badge variant="neutral">{sprint.releaseVersion}</Badge>}
                         </div>
 
-                        <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark line-clamp-1">
-                          <span className="font-semibold text-text-primary-light dark:text-text-primary-dark">Mục tiêu:</span> {sprint.goal}
+                        <p className="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-1">
+                          <span className="font-semibold text-neutral-900 dark:text-neutral-100">Mục tiêu:</span> {sprint.goal}
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-text-secondary-light dark:text-text-secondary-dark pt-1">
+                        <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-600 dark:text-neutral-300 pt-1">
                           <span className="flex items-center gap-1.5">
                             <Icon name="calendar" size={14} />
                             {sprint.startDate} — {sprint.endDate}
                           </span>
-                          <span className="flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="flex items-center gap-1.5 font-semibold text-success-600 dark:text-success-400">
                             <Icon name="clock" size={14} />
                             {sprint.daysLeft}
                           </span>
@@ -386,13 +417,13 @@ export function SprintsPage() {
                       {/* Progress and actions */}
                       <div className="w-full lg:w-72 space-y-2">
                         <div className="flex justify-between text-xs">
-                          <span className="text-text-secondary-light">Tiến độ</span>
-                          <span className="font-bold text-emerald-600">
+                          <span className="text-neutral-600">Tiến độ</span>
+                          <span className="font-bold text-success-600">
                             {sprint.progressPercent}% ({sprint.completedSP}/{sprint.totalSP} SP)
                           </span>
                         </div>
                         <ProgressBar value={sprint.progressPercent} variant="primary" />
-                        <div className="flex justify-between text-[11px] text-text-secondary-light">
+                        <div className="flex justify-between text-[11px] text-neutral-600">
                           <span>{sprint.completedItemsCount}/{sprint.totalItemsCount} thẻ đã xong</span>
                           <span>Còn lại: {sprint.remainingItemsCount}</span>
                         </div>
@@ -400,7 +431,7 @@ export function SprintsPage() {
                     </div>
 
                     {/* Action bar */}
-                    <div className="flex items-center justify-between pt-3 border-t border-border-light dark:border-border-dark text-xs">
+                    <div className="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-neutral-700 text-xs">
                       <div className="flex items-center gap-2">
                         <Button
                           type="button"
@@ -434,7 +465,7 @@ export function SprintsPage() {
                         <button
                           type="button"
                           onClick={() => setEditingSprint(sprint)}
-                          className="p-1.5 text-text-secondary-light hover:text-text-primary-light rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                          className="p-1.5 text-neutral-600 hover:text-neutral-900 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700"
                           title="Chỉnh sửa Sprint"
                         >
                           <Icon name="edit" size={15} />
@@ -451,14 +482,14 @@ export function SprintsPage() {
           {(statusFilter === 'all' || statusFilter === 'planned') && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-                <h2 className="text-sm font-bold text-text-primary-light dark:text-text-primary-dark uppercase tracking-wider">
+                <span className="w-2.5 h-2.5 rounded-full bg-info-500" />
+                <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 uppercase tracking-wider">
                   Sprint đã lên kế hoạch ({plannedSprints.length})
                 </h2>
               </div>
 
               {plannedSprints.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border-light p-6 text-center text-xs text-text-secondary-light dark:border-border-dark">
+                <div className="rounded-xl border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-600 dark:border-neutral-700">
                   Không có Sprint nào trong danh sách kế hoạch tiếp theo.
                 </div>
               ) : (
@@ -470,23 +501,23 @@ export function SprintsPage() {
                     return (
                       <div
                         key={sprint.id}
-                        className="rounded-xl border border-border-light bg-white p-4 shadow-2xs dark:border-border-dark dark:bg-neutral-800 space-y-3 hover:border-neutral-300 transition-colors"
+                        className="rounded-xl border border-neutral-200 bg-whiteboard p-4 shadow-2xs dark:border-neutral-700 dark:bg-neutral-800 space-y-3 hover:border-neutral-300 transition-colors"
                       >
                         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                           <div className="space-y-1 flex-1">
                             <div className="flex items-center gap-2">
                               <h3
                                 onClick={() => setSelectedSprintForPlanning(sprint)}
-                                className="text-sm font-bold text-text-primary-light hover:text-primary-600 cursor-pointer dark:text-text-primary-dark"
+                                className="text-sm font-bold text-neutral-900 hover:text-primary-600 cursor-pointer dark:text-neutral-100"
                               >
                                 {sprint.name}
                               </h3>
                               <Badge variant="neutral">Kế hoạch</Badge>
                             </div>
-                            <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark line-clamp-1">
+                            <p className="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-1">
                               Mục tiêu: {sprint.goal}
                             </p>
-                            <div className="flex items-center gap-4 text-xs text-text-secondary-light dark:text-text-secondary-dark pt-0.5">
+                            <div className="flex items-center gap-4 text-xs text-neutral-600 dark:text-neutral-300 pt-0.5">
                               <span className="flex items-center gap-1.5">
                                 <Icon name="calendar" size={13} />
                                 {sprint.startDate} — {sprint.endDate}
@@ -494,7 +525,7 @@ export function SprintsPage() {
                               <span>•</span>
                               <span>{sprint.membersCount} thành viên</span>
                               <span>•</span>
-                              <span className="font-semibold text-text-primary-light dark:text-text-primary-dark">
+                              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                                 {sprint.items.length} thẻ ({sprint.totalSP} SP)
                               </span>
                             </div>
@@ -503,7 +534,7 @@ export function SprintsPage() {
                           {/* Capacity gauge */}
                           <div className="w-full lg:w-56 space-y-1 text-xs">
                             <div className="flex justify-between">
-                              <span className="text-text-secondary-light">Năng lực</span>
+                              <span className="text-neutral-600">Năng lực</span>
                               <span className="font-bold text-primary-600">
                                 {sprint.totalSP} / {sprint.capacitySP} SP ({capacityPercent}%)
                               </span>
@@ -513,7 +544,7 @@ export function SprintsPage() {
                         </div>
 
                         {/* Actions */}
-                        <div className="flex items-center justify-between pt-2.5 border-t border-border-light/70 dark:border-border-dark/70 text-xs">
+                        <div className="flex items-center justify-between pt-2.5 border-t border-neutral-200/70 dark:border-neutral-700/70 text-xs">
                           <Button
                             type="button"
                             variant="secondary"
@@ -536,7 +567,7 @@ export function SprintsPage() {
                             <button
                               type="button"
                               onClick={() => setEditingSprint(sprint)}
-                              className="p-1.5 text-text-secondary-light hover:text-text-primary-light rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                              className="p-1.5 text-neutral-600 hover:text-neutral-900 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-700"
                               title="Chỉnh sửa Sprint"
                             >
                               <Icon name="edit" size={15} />
@@ -544,7 +575,7 @@ export function SprintsPage() {
                             <button
                               type="button"
                               onClick={() => setDeletingSprint(sprint)}
-                              className="p-1.5 text-red-500 hover:text-red-700 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40"
+                              className="p-1.5 text-danger-500 hover:text-danger-700 rounded-md hover:bg-danger-50 dark:hover:bg-danger-900/40"
                               title="Xóa Sprint"
                             >
                               <Icon name="trash" size={15} />
@@ -564,7 +595,7 @@ export function SprintsPage() {
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-neutral-400" />
-                <h2 className="text-sm font-bold text-text-secondary-light dark:text-text-secondary-dark uppercase tracking-wider">
+                <h2 className="text-sm font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider">
                   Sprint đã hoàn thành / Đã đóng ({closedSprints.length})
                 </h2>
               </div>
@@ -572,27 +603,27 @@ export function SprintsPage() {
               {closedSprints.map((sprint) => (
                 <div
                   key={sprint.id}
-                  className="rounded-xl border border-border-light bg-neutral-50/50 p-4 shadow-2xs dark:border-border-dark dark:bg-neutral-900/30 space-y-3 opacity-90"
+                  className="rounded-xl border border-neutral-200 bg-neutral-50/50 p-4 shadow-2xs dark:border-neutral-700 dark:bg-neutral-900/30 space-y-3 opacity-90"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <h3
                           onClick={() => setSelectedSprintForDetail(sprint)}
-                          className="text-sm font-bold text-text-primary-light hover:text-primary-600 cursor-pointer dark:text-text-primary-dark"
+                          className="text-sm font-bold text-neutral-900 hover:text-primary-600 cursor-pointer dark:text-neutral-100"
                         >
                           {sprint.name}
                         </h3>
                         <Badge variant="neutral">Đã đóng</Badge>
                         {sprint.releaseVersion && <Badge variant="neutral">{sprint.releaseVersion}</Badge>}
                       </div>
-                      <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark">
+                      <p className="text-xs text-neutral-600 dark:text-neutral-300">
                         Mục tiêu: {sprint.goal}
                       </p>
-                      <div className="flex items-center gap-4 text-xs text-text-secondary-light pt-0.5">
+                      <div className="flex items-center gap-4 text-xs text-neutral-600 pt-0.5">
                         <span>{sprint.startDate} — {sprint.endDate}</span>
                         <span>•</span>
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="font-semibold text-success-600 dark:text-success-400">
                           Hoàn tất 100% ({sprint.completedSP}/{sprint.totalSP} SP)
                         </span>
                         <span>•</span>
@@ -612,7 +643,7 @@ export function SprintsPage() {
                       <button
                         type="button"
                         onClick={() => setDeletingSprint(sprint)}
-                        className="p-1.5 text-text-secondary-light hover:text-red-600 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40"
+                        className="p-1.5 text-neutral-600 hover:text-danger-600 rounded-md hover:bg-danger-50 dark:hover:bg-danger-900/40"
                         title="Xóa Sprint"
                       >
                         <Icon name="trash" size={15} />

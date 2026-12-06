@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useProjectName } from '@/features/projects/useProjectName'
 import { Avatar } from '@/components/ui/Avatar'
 import { DateInput } from '@/components/ui/DateInput'
@@ -103,15 +104,15 @@ export function ActivityTimelinePage() {
     switch (type) {
       case 'task_complete':
       case 'epic_link':
-        return 'bg-emerald-500'
+        return 'bg-success-500'
       case 'mention_comment':
         return 'bg-sky-500'
       case 'wip_warning':
-        return 'bg-amber-500'
+        return 'bg-warning-500'
       case 'bug_report':
         return 'bg-neutral-600'
       case 'system_alert':
-        return 'bg-rose-500'
+        return 'bg-danger-500'
       default:
         return 'bg-primary-500'
     }
@@ -156,14 +157,14 @@ export function ActivityTimelinePage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-whiteboard dark:bg-neutral-900 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-xs text-xs">
         {/* User filter */}
         <div className="relative">
-          <select
+          <DropdownSelect
             value={actorFilter}
             onChange={(e) => setActorFilter(e.target.value)}
             className="w-full pl-8 pr-7 py-2 bg-paper-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-300 appearance-none focus:outline-none focus:ring-1 focus:ring-primary-500 cursor-pointer"
           >
             <option value="all">Người thực hiện: Tất cả thành viên</option>
             {Array.from(new Set((currentResult?.items ?? []).map(item => item.actor.name))).map(name => <option key={name} value={name}>{name}</option>)}
-          </select>
+          </DropdownSelect>
           <span className="absolute left-2.5 top-2.5 text-neutral-400 pointer-events-none">
             <Icon name="user" size={14} />
           </span>
@@ -174,7 +175,7 @@ export function ActivityTimelinePage() {
 
         {/* Action filter */}
         <div className="relative">
-          <select
+          <DropdownSelect
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
             className="w-full pl-8 pr-7 py-2 bg-paper-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-300 appearance-none focus:outline-none focus:ring-1 focus:ring-primary-500 cursor-pointer"
@@ -186,7 +187,7 @@ export function ActivityTimelinePage() {
             <option value="bug_report">Báo cáo lỗi</option>
             <option value="epic_link">Liên kết Epic</option>
             <option value="other">Hoạt động khác</option>
-          </select>
+          </DropdownSelect>
           <span className="absolute left-2.5 top-2.5 text-neutral-400 pointer-events-none">
             <Icon name="filter" size={14} />
           </span>
@@ -314,9 +315,9 @@ export function ActivityTimelinePage() {
                           <span
                             className={cn(
                               'inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold ml-1 mr-1',
-                              item.badge.variant === 'success' && 'bg-emerald-50 text-emerald-700',
+                              item.badge.variant === 'success' && 'bg-success-50 text-success-700',
                               item.badge.variant === 'danger' && 'bg-danger-50 text-danger-700',
-                              item.badge.variant === 'warning' && 'bg-amber-50 text-amber-700',
+                              item.badge.variant === 'warning' && 'bg-warning-50 text-warning-700',
                             )}
                           >
                             ● {item.badge.text}
@@ -341,7 +342,7 @@ export function ActivityTimelinePage() {
 
                       {/* Warning banner */}
                       {item.warningBanner && (
-                        <div className="mt-2.5 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2">
+                        <div className="mt-2.5 p-2.5 rounded-lg bg-warning-50 dark:bg-warning-900/30 border border-warning-200 dark:border-warning-900 text-warning-800 dark:text-warning-300 text-xs flex items-center gap-2">
                           <Icon name="alert-triangle" size={16} className="shrink-0" />
                           <span>{item.warningBanner}</span>
                         </div>
@@ -405,15 +406,15 @@ export function ActivityTimelinePage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-neutral-600 dark:text-neutral-400">Tác vụ hoàn tất</span>
-                <span className="font-bold text-emerald-600 font-mono">{stats.tasksCompleted}</span>
+                <span className="font-bold text-success-600 font-mono">{stats.tasksCompleted}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-neutral-600 dark:text-neutral-400">Lỗi phát hiện mới</span>
-                <span className="font-bold text-rose-600 font-mono">{stats.newBugs}</span>
+                <span className="font-bold text-danger-600 font-mono">{stats.newBugs}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-neutral-600 dark:text-neutral-400">Lần chạm ngưỡng WIP</span>
-                <span className="font-bold text-amber-600 font-mono">{stats.wipViolations ?? '—'}</span>
+                <span className="font-bold text-warning-700 font-mono">{stats.wipViolations ?? '—'}</span>
               </div>
             </div>
           </div>
@@ -425,7 +426,7 @@ export function ActivityTimelinePage() {
             </h3>
             <div className="space-y-2 text-xs text-neutral-700 dark:text-neutral-300">
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-success-500 shrink-0" />
                 <span>Cập nhật tác vụ, Epic, hoàn thành</span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -433,7 +434,7 @@ export function ActivityTimelinePage() {
                 <span>Bình luận, trao đổi, phản hồi</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-warning-500 shrink-0" />
                 <span>Di chuyển trạng thái, cảnh báo WIP</span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -441,7 +442,7 @@ export function ActivityTimelinePage() {
                 <span>Báo cáo lỗi, thay đổi tài liệu</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-danger-500 shrink-0" />
                 <span>Cảnh báo quá hạn, sự cố khẩn cấp</span>
               </div>
             </div>

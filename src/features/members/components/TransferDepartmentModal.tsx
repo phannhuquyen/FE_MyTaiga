@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { useState, useId } from 'react'
 import { Icon } from '@/components/ui'
@@ -101,7 +102,7 @@ export function TransferDepartmentModal({
               </label>
               <span className="text-xs text-danger-600 font-medium">Bắt buộc</span>
             </div>
-            <select
+            <DropdownSelect
               id={deptSelectId}
               value={selectedDeptId}
               onChange={(e) => setSelectedDeptId(e.target.value)}
@@ -112,7 +113,7 @@ export function TransferDepartmentModal({
                   {d.name} ({d.code})
                 </option>
               ))}
-            </select>
+            </DropdownSelect>
             <p className="text-xs text-neutral-500 mt-1.5 leading-normal">
               Thành viên sẽ được điều chỉnh phân quyền và nhận thông báo công việc tương ứng trong
               backlog Sprint.

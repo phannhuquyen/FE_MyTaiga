@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState, useEffect, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { useProjectContext } from '@/features/projects/projectContext'
@@ -113,7 +114,7 @@ export default function FlowMetricsPage() {
             <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
               Chỉ số luồng (Flow Metrics)
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-50 text-success-800 border border-success-200 dark:bg-success-900/60 dark:text-success-300 flex items-center gap-1">
               <Icon name="shield" size={13} />
               Dành cho Quản lý (Manager Only)
             </span>
@@ -124,7 +125,7 @@ export default function FlowMetricsPage() {
               type="button"
               onClick={handleExport}
               disabled={isExporting || metricsResult?.scope !== metricsScope}
-              className="px-3.5 py-2 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3.5 py-2 bg-whiteboard dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5 disabled:opacity-50"
             >
               <Icon name="download" size={14} />
               <span>{isExporting ? 'Đang xuất Excel...' : 'Xuất báo cáo Excel'}</span>
@@ -132,7 +133,7 @@ export default function FlowMetricsPage() {
             <button
               type="button"
               onClick={() => setIsConfigModalOpen(true)}
-              className="px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-whiteboard rounded-lg text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Icon name="sliders" size={14} />
               <span>+ Cấu hình ngưỡng cảnh báo luồng</span>
@@ -144,26 +145,26 @@ export default function FlowMetricsPage() {
       {exportError && <p role="alert" className="text-sm text-danger-700">{exportError}</p>}
 
       {/* Filter Row (S10-01) */}
-      <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-3.5 shadow-2xs space-y-3">
+      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-3.5 shadow-2xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-3">
             {/* Sprint selector */}
             <div className="flex items-center gap-2">
               <span className="text-neutral-500 font-medium">Sprint:</span>
-              <select
+              <DropdownSelect
                 value={selectedSprint}
                 onChange={(e) => setSelectedSprint(e.target.value)}
                 className="font-semibold rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 px-3 py-1.5 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
               >
                 <option value="all">Tất cả Sprint</option>
                 {sprints.map(sprint => <option key={sprint.sprintId} value={String(sprint.sprintId)}>{sprint.sprintName}</option>)}
-              </select>
+              </DropdownSelect>
             </div>
 
             {/* Date range */}
             <div className="flex items-center gap-2">
               <span className="text-neutral-500 font-medium">Khoảng ngày Throughput:</span>
-              <select
+              <DropdownSelect
                 value={selectedRange}
                 onChange={(e) => setSelectedRange(e.target.value)}
                 className="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 px-3 py-1.5 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
@@ -171,13 +172,13 @@ export default function FlowMetricsPage() {
                 <option value="current">14 ngày gần nhất (UTC)</option>
                 <option value="last7">7 ngày gần nhất (UTC)</option>
                 <option value="last30">30 ngày gần nhất</option>
-              </select>
+              </DropdownSelect>
             </div>
 
             {/* Category / Epic */}
             <div className="flex items-center gap-2">
               <span className="text-neutral-500 font-medium">Phân loại / Epic:</span>
-              <select
+              <DropdownSelect
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 px-3 py-1.5 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
@@ -185,13 +186,13 @@ export default function FlowMetricsPage() {
                 <option value="all">Tất cả hạng mục</option>
                 <option disabled>BE chưa hỗ trợ lọc Epic</option>
 
-              </select>
+              </DropdownSelect>
             </div>
           </div>
 
           {/* Sync indicator */}
           <div className="flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-success-500" />
             <span>Dữ liệu thời gian thực được đồng bộ lúc {metricsData.lastSyncTime}</span>
           </div>
         </div>
@@ -214,7 +215,7 @@ export default function FlowMetricsPage() {
           <FlowMetricKpiCards data={metricsData} />
 
           {/* Chart View with Tabs (S10-01, S10-03, S10-04) */}
-          <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-2xl p-5 shadow-2xs space-y-6">
+          <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-2xl p-5 shadow-2xs space-y-6">
             {/* Tabs Header */}
             <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 dark:border-neutral-700 pb-3">
               {[
@@ -231,7 +232,7 @@ export default function FlowMetricsPage() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                       isActive
-                        ? 'bg-primary-600 text-white shadow-xs'
+                        ? 'bg-primary-600 text-whiteboard shadow-xs'
                         : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-700'
                     }`}
                   >

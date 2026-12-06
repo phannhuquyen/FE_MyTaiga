@@ -72,14 +72,14 @@ export function DeleteEpicModal({
     >
       <div className="space-y-4">
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 text-body-sm rounded-md">
-            <Icon name="alert-circle" size={18} className="shrink-0 text-red-600" />
+          <div className="flex items-center gap-2 p-3 bg-danger-50 border border-danger-200 text-danger-700 text-body-sm rounded-md">
+            <Icon name="alert-circle" size={18} className="shrink-0 text-danger-600" />
             <span>{error}</span>
           </div>
         )}
 
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0 text-red-600">
+          <div className="w-10 h-10 rounded-full bg-danger-100 flex items-center justify-center shrink-0 text-danger-600">
             <Icon name="alert-triangle" size={20} />
           </div>
           <div>
@@ -94,12 +94,12 @@ export function DeleteEpicModal({
         </div>
 
         {/* Safety Callout Box (S6-06) */}
-        <div className="p-3.5 bg-amber-50/80 border border-amber-200 rounded-lg text-body-sm text-amber-800 space-y-1">
-          <div className="flex items-center gap-1.5 font-semibold text-amber-900">
+        <div className="p-3.5 bg-warning-50/80 border border-warning-200 rounded-lg text-body-sm text-warning-800 space-y-1">
+          <div className="flex items-center gap-1.5 font-semibold text-warning-900">
             <Icon name="info" size={16} />
             <span>Tác động tới các hạng mục liên quan:</span>
           </div>
-          <p className="text-caption text-amber-800 leading-relaxed">
+          <p className="text-caption text-warning-800 leading-relaxed">
             Các Backlog Items ({epic.pbisCount || 0} PBI) và Nhiệm vụ kỹ thuật ({epic.tasksCount || 0} Task) liên kết với Epic này sẽ <strong>KHÔNG</strong> bị xóa. Chúng sẽ được bảo toàn và chuyển về trạng thái <strong>Chưa phân loại Epic</strong>.
           </p>
         </div>

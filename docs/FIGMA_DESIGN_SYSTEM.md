@@ -1,41 +1,112 @@
-# Figma Design System — Verified Extraction
+# Figma Design System — Current Frontend Tokens
 
-> Nguồn sự thật: `design/system/color-primitives.png` và `design/system/typography.png`. Ngày xác minh: 18.10.2026.
+> Typography và bảng màu cũ từng được ghi nhận từ `design/system/typography.png` và `design/system/color-primitives.png` (18.10.2026). Palette Burnt Orange & Warm Ivory trong tài liệu này được áp theo đề xuất người dùng, chưa được đối chiếu với Figma.
 
 ## 1. Nguồn thiết kế và trạng thái xác minh
 - **File Figma**: [Taiga Figma File](https://www.figma.com/design/346BHJzesYMdj4s0bKgapj/Taiga?node-id=0-1&t=zXR9ufXUUJHfmwNu-1)
 - **Design System references**:
-  - `design/system/color-primitives.png` (Color ramps 0–900, 11 họ màu + whiteboard)
+  - `design/system/color-primitives.png` (Color ramps 0–900, 10 family màu + whiteboard (mô tả ramp cũ))
   - `design/system/typography.png` (10 text styles, Inter font)
-- **Trạng thái trích xuất**: 100% các giá trị màu và typography đã được trích xuất trực tiếp, đối chiếu và triển khai vào `src/styles/main.css`. Không có giá trị nào bị mờ hay mơ hồ.
+- **Trạng thái**: các giá trị typography/design system cũ đã được ghi nhận trước đây; palette màu hiện hành được đồng bộ với `src/styles/main.css`, chưa xác minh lại với Figma.
 
 ---
 
 ## 2. Hệ thống màu sắc (Color Tokens)
 
-### Quy ước đặt tên và phân cấp shade
-- **Thang đo**: 0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900
-- **0**: Màu sáng nhất (`#FFFFFF`)
-- **500**: Màu gốc của hệ thống / Guide
-- **900**: Màu đậm nhất
-- **CSS Variable**: `--color-<family>-<shade>`
-- **Tailwind class**: `bg-<family>-<shade>`, `text-<family>-<shade>`, `border-<family>-<shade>`, v.v.
+> Nguồn thực thi duy nhất: `src/styles/main.css` trong khối `@theme`. Bảng và quy tắc tài liệu này phải khớp với CSS. Figma chưa được xác minh trong nhiệm vụ này.
 
-### Bảng giá trị màu nguyên thủy (Color Primitives)
+### Ramp primitives hiện hành
 
-| Họ màu | Vai trò nguyên thủy / Ghi chú | Shade 0 | Shade 50 | Shade 100 | Shade 200 | Shade 300 | Shade 400 | Shade 500 (Gốc) | Shade 600 | Shade 700 | Shade 800 | Shade 900 |
+- CSS variable: `--color-<family>-<shade>`; shade 0–900. Shade 0 của mọi ramp là trắng.
+- Giữ nguyên tên family/shade để các utility Tailwind hiện có tiếp tục hoạt động.
+
+| Family | Vai trò | 0 | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **whiteboard** | Nền bảng, card và panel | `#FFFFFF` | — | — | — | — | — | `#FFFFFF` | — | — | — | — |
-| **primary** | Tương tác chính (màu gốc FE `#076859`) | `#FFFFFF` | `#F4FFFA` | `#CFF9EF` | `#A2F2DF` | `#86D5C2` | `#2F8172` | `#076859` | `#005045` | `#003E35` | `#002F28` | `#00201B` |
-| **secondary** | Màu phụ · neutral ấm của FE | `#FFFFFF` | `#F9F7F6` | `#E7E1DE` | `#E4DFDB` | `#CBC5C2` | `#918B88` | `#615E5B` | `#494644` | `#3A3735` | `#2B2927` | `#1D1B19` |
-| **tertiary** | Điểm nhấn đất nung của FE | `#FFFFFF` | `#FFF7F4` | `#FFDAD2` | `#FFB4A3` | `#D58B7A` | `#A96150` | `#8C4939` | `#723526` | `#5B281B` | `#48190E` | `#3A0B02` |
-| **neutral** | Nền, viền, chữ và sidebar theo Guide | `#FFFFFF` | `#F6F6F6` | `#EFEFED` | `#DDDCDA` | `#C5C2BE` | `#A8A39C` | `#7A746B` | `#615E5B` | `#494644` | `#34322E` | `#22201E` |
-| **paper** | Bề mặt giấy ấm của UI FE | `#FFFFFF` | `#FEF8F2` | `#F8F3EC` | `#F5F0EA` | `#F2EDE7` | `#EDE7E1` | `#E7E2DB` | `#DED9D3` | `#B7B1AA` | `#6F6961` | `#32302C` |
-| **success** | Thành công / Hoàn thành · Guide | `#FFFFFF` | `#F7FBFA` | `#E9F2F0` | `#B8D8D1` | `#A9CDC5` | `#75AEA3` | `#3F8F7F` | `#357C6E` | `#2B685C` | `#235047` | `#183630` |
-| **danger** | Nguy hiểm / Xóa · Guide | `#FFFFFF` | `#FDF8F8` | `#F9ECEB` | `#E6B3AF` | `#E4B1AE` | `#D5827D` | `#C4524A` | `#A94740` | `#8D3B35` | `#6E2E29` | `#4A1F1C` |
-| **warning** | Cảnh báo / Chờ duyệt · Guide | `#FFFFFF` | `#FDFAF7` | `#F9F3EA` | `#E8CF9F` | `#E5CAA0` | `#D5AB66` | `#C58A2B` | `#A97725` | `#8E631F` | `#6E4D18` | `#4B3410` |
-| **info** | Thông tin / Đang thực hiện · Guide | `#FFFFFF` | `#F8FAFB` | `#EBF2F7` | `#AFC8DD` | `#AEC4D7` | `#7DA0BF` | `#4A7BA6` | `#406A8F` | `#355978` | `#29455D` | `#1C2F3F` |
-| **error** | Báo lỗi biểu mẫu · màu gốc FE | `#FFFFFF` | `#FCF6F6` | `#FFDAD6` | `#EEC6C6` | `#E09898` | `#CD5A5A` | `#BA1A1A` | `#A01616` | `#93000A` | `#680F0F` | `#470A0A` |
+| `whiteboard` | Bề mặt trắng | `#ffffff` | — | — | — | — | — | — | — | — | — | — |
+| `primary` | Cam cháy: hành động/link/focus | `#ffffff` | `#fff6ed` | `#ffe8d1` | `#ffd0a2` | `#ffb066` | `#f78a33` | `#e0650f` | `#bf4d08` | `#9a3c0a` | `#7b3110` | `#632b11` |
+| `secondary` | Espresso: phụ/sidebar | `#ffffff` | `#f7f4f1` | `#ebe5df` | `#d6ccc2` | `#b8a99a` | `#8f7e6f` | `#6b5b4e` | `#54463b` | `#3f342b` | `#2b221c` | `#1a1410` |
+| `tertiary` | Mulberry: accent phụ | `#ffffff` | `#faf5f8` | `#f3e7ee` | `#e5ccdb` | `#cfa3be` | `#a8668c` | `#864770` | `#6c3859` | `#562c47` | `#422237` | `#2f1827` |
+| `neutral` | Warm stone: chữ/viền | `#ffffff` | `#faf9f7` | `#f4f2ef` | `#e7e4df` | `#d3cec7` | `#a8a198` | `#7b746b` | `#5f5951` | `#47423c` | `#2f2b27` | `#1c1916` |
+| `paper` | Ivory: surface/nền | `#ffffff` | `#fffdfa` | `#fdf9f3` | `#faf4eb` | `#f5ede0` | `#eee3d2` | `#e4d7c2` | `#d4c4aa` | `#b3a184` | `#6f624e` | `#342d23` |
+| `success` | Emerald: hoàn thành | `#ffffff` | `#f0fbf5` | `#d9f4e4` | `#b3e8ca` | `#82d6a8` | `#4dbe82` | `#25a065` | `#1b8553` | `#166a44` | `#135437` | `#0f412c` |
+| `danger` | Crimson: nguy hiểm/xóa | `#ffffff` | `#fef2f3` | `#fde3e5` | `#fbc9ce` | `#f6a0a9` | `#ee6b7a` | `#de3f55` | `#c22a41` | `#a02036` | `#831d31` | `#6e1c2e` |
+| `warning` | Amber: cảnh báo | `#ffffff` | `#fffbeb` | `#fef3c7` | `#fde58a` | `#fbd24e` | `#f5bb1b` | `#db9a06` | `#b87a04` | `#925d07` | `#78490c` | `#633c0e` |
+| `info` | Blue: thông tin | `#ffffff` | `#f0f7ff` | `#ddebfd` | `#bcd7fa` | `#8dbbf4` | `#5a9bea` | `#2f7ddb` | `#2162b8` | `#1c4f94` | `#1b4177` | `#1a375f` |
+| `error` | Red: lỗi form | `#ffffff` | `#fff4f2` | `#ffe1dc` | `#ffc3b9` | `#ff9a8a` | `#f4695a` | `#d92d20` | `#b42318` | `#912018` | `#7a271a` | `#55160c` |
+
+### Palette màu dữ liệu
+
+Epic và phòng ban dùng chung `src/lib/dataColorPalette.ts` để chọn màu nhận diện. Các giá trị hex trong file tương ứng lần lượt với `primary-600`, `info-600`, `tertiary-600`, `success-600`, `warning-700`, `danger-600` và `secondary-600`. Giá trị đầu tiên (`primary-600`) là mặc định. Màu Epic đã lưu từ trước vẫn giữ nguyên; màu phòng ban được lưu ở FE theo project vì API hiện không có trường màu phòng ban.
+
+### Semantic mapping
+
+| Vai trò | Token/quy tắc |
+|---|---|
+| Nền trang | `paper-100` (`#fdf9f3`) |
+| Card/panel/modal/input | `whiteboard` |
+| Panel phụ/table header | `paper-200` |
+| Skeleton | `paper-300` → `paper-400` |
+| Viền mặc định / nhấn | `neutral-200` / `neutral-300` |
+| Chữ tiêu đề / thân / phụ | `neutral-900` / `neutral-800` / `neutral-600` |
+| Placeholder/disabled | `neutral-500` |
+| Nút chính | `primary-600`, chữ trắng; hover `primary-700`, active `primary-800` |
+| Nút phụ | `whiteboard`, border `neutral-300`, chữ `neutral-800`; hover `paper-200` |
+| Nút nguy hiểm | `danger-600`, chữ trắng; hover `danger-700` |
+| Link/tab | `primary-700`; hover `primary-800`; tab underline `primary-600` |
+| Focus | `primary-500` ring 2px, offset 2px; trên nền tối `primary-300` |
+| Selected | `primary-50` nền, `primary-600` viền trái, `neutral-900` chữ |
+| WIP warning | `warning-50` nền, `warning-300` viền, `warning-700` chữ |
+| Checkbox/radio/switch bật | `primary-600` với dấu tick trắng |
+| Input lỗi | `error-500` viền, `error-600` chữ và icon |
+| Sidebar | `secondary-900` nền; `paper-100` chữ; `secondary-300` chữ phụ; hover `secondary-800`; active `secondary-700` + vạch `primary-400` |
+| Header | Surface sáng `whiteboard`; bóng espresso |
+| Trạng thái | Màu theo family + icon hoặc nhãn chữ; không truyền tải trạng thái bằng màu đơn lẻ |
+| Màu dữ liệu | Epic/phòng ban dùng lựa chọn trong `src/lib/dataColorPalette.ts`, lấy từ sắc đậm của semantic ramps; giữ màu Epic đã lưu trước đó |
+
+Primary button dùng `primary-600` thay `primary-500` để chữ trắng đạt AA theo đề xuất. Warning dùng `warning-700` trên `warning-50`.
+
+### Khả năng tiếp cận và contrast cần kiểm tra
+
+Chữ nhỏ cần contrast ít nhất 4.5:1; icon/viền UI cần ít nhất 3:1. Không dùng `primary-500` làm màu chữ nhỏ trên nền sáng. Không dùng màu làm tín hiệu duy nhất cho success/danger/warning/info/error, WIP, deadline hoặc selected. Các tỷ lệ do đề xuất cung cấp là xấp xỉ và phải được tính lại sau khi triển khai.
+
+| Cặp được đề xuất | Tỷ lệ xấp xỉ | Mục đích |
+|---|---:|---|
+| Trắng / `primary-600` | 4.9:1 | Chữ nút chính |
+| Trắng / `primary-700` | 6.9:1 | Hover/active |
+| Trắng / `primary-500` | 3.5:1 | Không dùng cho chữ nhỏ |
+| `primary-700` / `primary-50` | ≥6:1 | Link/tab |
+| `neutral-800` / `paper-100` | ≥12:1 | Chữ chính |
+| `neutral-600` / trắng hoặc `paper-100` | ~6.5:1 | Chữ phụ |
+| `neutral-500` / trắng | ~4.6:1 | Placeholder/hint |
+| `warning-700` / `warning-50` | ~5.4:1 | Chữ cảnh báo |
+| `error-500` / trắng | ~4.8:1 | Lỗi form |
+
+### Màu biểu đồ
+
+| Thứ tự | Token | Hex |
+|---:|---|---|
+| 1 | `primary-500` | `#e0650f` |
+| 2 | `info-500` | `#2f7ddb` |
+| 3 | `tertiary-500` | `#864770` |
+| 4 | `success-500` | `#25a065` |
+| 5 | `warning-500` | `#db9a06` |
+| 6 | `danger-500` | `#de3f55` |
+| 7 | `neutral-500` | `#7b746b` |
+| 8 | `secondary-400` | `#8f7e6f` |
+
+Lưới `neutral-200`, nhãn trục `neutral-600`, đường trục `neutral-300`. Burndown: lý tưởng `neutral-500` nét đứt; thực tế `primary-500`; vùng trễ `danger-500`. Component và export dùng chung `chartColors`.
+
+### Dùng token trong code
+
+```tsx
+<button className="bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-whiteboard">Lưu</button>
+<a className="text-primary-700 hover:text-primary-800">Liên kết</a>
+<span className="bg-warning-50 text-warning-700 border border-warning-300">Cảnh báo</span>
+```
+
+```css
+.customCard { background: var(--color-whiteboard); border: 1px solid var(--color-neutral-200); color: var(--color-neutral-800); }
+```
 
 ---
 
@@ -66,13 +137,13 @@
 ### Trong JSX với Tailwind CSS v4
 ```tsx
 // 1. Áp dụng Typography:
-<h1 className="text-headline-lg text-primary-500">Quản lý dự án</h1>
+<h1 className="text-headline-lg text-neutral-900">Quản lý dự án</h1>
 <p className="text-body-default text-neutral-600">Mô tả dự án và tiến độ công việc</p>
 <span className="text-label-uppercase text-neutral-400">TRẠNG THÁI</span>
 
 // 2. Áp dụng Màu sắc:
 <div className="bg-whiteboard border border-neutral-200 p-4 rounded">
-  <button className="bg-primary-500 hover:bg-primary-600 text-whiteboard px-4 py-2 rounded">
+  <button className="bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-whiteboard px-4 py-2 rounded">
     Lưu thay đổi
   </button>
   <span className="bg-success-50 text-success-700 px-2 py-1 rounded text-label-default">
@@ -96,17 +167,17 @@ Nếu viết style phức tạp trong `.module.scss`:
 ## 5. Phân biệt Màu nguyên thủy (Primitives) & Vai trò nghiệp vụ (Semantic Roles)
 - **Primitives**: Các ramp màu cụ thể (`primary-500`, `neutral-200`, `danger-500`...).
 - **Semantic Mapping**:
-  - Nền trang / Background chính: `bg-whiteboard` hoặc `bg-neutral-50`
-  - Bề mặt làm việc / Card / Paper: `bg-paper-100`, `bg-whiteboard`
+  - Nền trang / Background chính: `bg-paper-100`
+  - Bề mặt làm việc / Card / Paper: `bg-whiteboard`; panel phụ `bg-paper-200`
   - Viền phân cách / Borders: `border-neutral-200`
-  - Chữ chính: `text-neutral-800`, `text-neutral-900`
-  - Chữ thứ cấp / phụ: `text-neutral-600`, `text-neutral-500`
-  - Nút chính: `bg-primary-500`, text `whiteboard`, hover `bg-primary-600`
-  - Cảnh báo giới hạn WIP: `text-warning-600`, `bg-warning-50`
+  - Chữ chính: `text-neutral-900`, `text-neutral-800`
+  - Chữ thứ cấp / phụ: `text-neutral-600`; placeholder/disabled `text-neutral-500`
+  - Nút chính: `bg-primary-600`, text `whiteboard`, hover `bg-primary-700`, active `bg-primary-800`
+  - Cảnh báo giới hạn WIP: `text-warning-700`, `bg-warning-50`, border `warning-300`, kèm icon/nhãn
   - Lỗi biểu mẫu: `text-error-500`, border `border-error-500`
 
 ---
 
-## 6. Trạng thái các giá trị nguồn (Source Resolution)
-- **Tổng số mã màu đã trích xuất**: 122 mã màu (11 ramp × 11 shades + whiteboard).
-- **Trạng thái trích xuất**: 100% rõ ràng, không có giá trị nào bị mờ hay phải phỏng đoán.
+## 6. Trạng thái xác minh nguồn màu
+
+Bảng màu hiện hành phản ánh `src/styles/main.css` và đề xuất tone mới; Figma chưa được xác minh trong nhiệm vụ này. Không khẳng định các giá trị palette mới là trích xuất từ Figma.

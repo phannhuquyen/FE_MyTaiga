@@ -68,8 +68,8 @@ export default function ResetPasswordPage() {
         </p>
 
         {error && (
-          <div className="mt-4 p-3 bg-danger-50 border border-danger-200 rounded text-body-sm text-danger-700 flex items-center gap-2">
-            <Icon name="alert-circle" size={16} className="text-danger-500 shrink-0" />
+          <div className="mt-4 p-3 bg-error-50 border border-error-200 rounded text-body-sm text-error-700 flex items-center gap-2">
+            <Icon name="alert-circle" size={16} className="text-error-500 shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -186,7 +186,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={isLoading || !isAllValid}
-              className="w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 disabled:opacity-50 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+              className="w-full bg-primary-600 hover:bg-primary-700 active:bg-primary-800 disabled:opacity-50 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>

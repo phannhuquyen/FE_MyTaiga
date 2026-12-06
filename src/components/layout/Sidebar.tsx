@@ -75,7 +75,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       {/* Mobile backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-neutral-900/60 lg:hidden backdrop-blur-xs"
+          className="fixed inset-0 z-40 bg-secondary-900/60 lg:hidden backdrop-blur-xs"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -84,16 +84,16 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       {/* Sidebar container */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-64 bg-neutral-900 text-neutral-300 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 border-r border-neutral-800',
+          'fixed inset-y-0 left-0 z-50 w-64 bg-secondary-900 text-paper-100 flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 border-r border-secondary-800',
           isOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
         {/* ── Header ── */}
         {activeProjectId ? (
           /* Tier-2 header: project name + back button */
-          <div className="flex items-center justify-between p-4 border-b border-neutral-800">
+          <div className="flex items-center justify-between p-4 border-b border-secondary-800">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded bg-primary-500 flex items-center justify-center text-whiteboard shrink-0 font-bold text-sm tracking-wider shadow-sm">
+              <div className="w-8 h-8 rounded bg-primary-600 flex items-center justify-center text-whiteboard shrink-0 font-bold text-sm tracking-wider shadow-sm">
                 <span className="flex items-center gap-0.5">
                   <span className="w-1.5 h-4 bg-whiteboard rounded-xs" />
                   <span className="w-1.5 h-2.5 bg-whiteboard/70 rounded-xs" />
@@ -103,7 +103,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                 <div className="text-body-medium font-semibold text-whiteboard truncate" title={activeProject?.name ?? 'Dự án'}>
                   {activeProject?.name ?? `Dự án #${activeProjectId}`}
                 </div>
-                <div className="text-[11px] text-neutral-400 flex items-center gap-1">
+                <div className="text-[11px] text-secondary-300 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-success-500 shrink-0" />
                   <span>{activeProject?.statusText ?? 'Đang hoạt động'}</span>
                 </div>
@@ -115,7 +115,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                 navigate('/projects')
                 onClose?.()
               }}
-              className="text-neutral-400 hover:text-neutral-200 p-1 rounded transition-colors cursor-pointer"
+              className="text-secondary-300 hover:text-paper-100 p-1 rounded transition-colors cursor-pointer"
               title="Quay lại danh sách dự án"
             >
               <Icon name="chevrons-up-down" size={16} />
@@ -123,8 +123,8 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           </div>
         ) : (
           /* Tier-1 header: app brand */
-          <div className="flex items-center gap-3 p-4 border-b border-neutral-800">
-            <div className="w-8 h-8 rounded bg-primary-500 flex items-center justify-center text-whiteboard shrink-0 font-bold text-sm tracking-wider shadow-sm">
+          <div className="flex items-center gap-3 p-4 border-b border-secondary-800">
+            <div className="w-8 h-8 rounded bg-primary-600 flex items-center justify-center text-whiteboard shrink-0 font-bold text-sm tracking-wider shadow-sm">
               <span className="flex items-center gap-0.5">
                 <span className="w-1.5 h-4 bg-whiteboard rounded-xs" />
                 <span className="w-1.5 h-2.5 bg-whiteboard/70 rounded-xs" />
@@ -134,7 +134,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               <div className="text-body-medium font-semibold text-whiteboard truncate">
                 MyTaiga
               </div>
-              <div className="text-[11px] text-neutral-400">Không gian làm việc</div>
+              <div className="text-[11px] text-secondary-300">Không gian làm việc</div>
             </div>
           </div>
         )}
@@ -149,7 +149,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                 <button
                   type="button"
                   onClick={() => { navigate('/projects'); onClose?.() }}
-                  className="flex items-center gap-2 px-3 py-1.5 w-full text-neutral-400 hover:text-neutral-200 text-body-sm transition-colors cursor-pointer rounded hover:bg-neutral-800/50"
+                  className="flex items-center gap-2 px-3 py-1.5 w-full text-neutral-400 hover:text-paper-100 text-body-sm transition-colors cursor-pointer rounded hover:bg-secondary-800"
                 >
                   <Icon name="chevron-left" size={14} />
                   <span>Dự án của tôi</span>
@@ -171,8 +171,8 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                         className={cn(
                           'flex items-center gap-3 px-3 py-2 rounded text-body-medium transition-colors cursor-pointer',
                           isActive
-                            ? 'bg-neutral-800 text-whiteboard font-semibold'
-                            : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50',
+                            ? 'bg-secondary-700 text-paper-100 font-semibold border-l-[3px] border-primary-400'
+                            : 'text-secondary-300 hover:text-paper-100 hover:bg-secondary-800',
                         )}
                       >
                         <span className={cn('shrink-0', isActive ? 'text-primary-400' : 'text-neutral-400')}>
@@ -207,8 +207,8 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                         className={cn(
                           'flex items-center gap-3 px-3 py-2 rounded text-body-medium transition-colors cursor-pointer',
                           isActive
-                            ? 'bg-neutral-800 text-whiteboard font-semibold'
-                            : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50',
+                            ? 'bg-secondary-700 text-paper-100 font-semibold border-l-[3px] border-primary-400'
+                            : 'text-neutral-400 hover:text-paper-100 hover:bg-secondary-800',
                         )}
                       >
                         <span className={cn('shrink-0', isActive ? 'text-primary-400' : 'text-neutral-400')}>
@@ -234,11 +234,11 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                       className={cn(
                         'flex items-center gap-3 px-3 py-2 rounded text-body-medium transition-colors cursor-pointer',
                         location.pathname.startsWith('/admin')
-                          ? 'bg-neutral-800 text-emerald-400 font-semibold'
+                          ? 'bg-secondary-700 text-primary-300 font-semibold border-l-[3px] border-primary-400'
                           : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50',
                       )}
                     >
-                      <span className={cn('shrink-0', location.pathname.startsWith('/admin') ? 'text-emerald-400' : 'text-neutral-400')}>
+                      <span className={cn('shrink-0', location.pathname.startsWith('/admin') ? 'text-success-400' : 'text-neutral-400')}>
                         <Icon name="shield" size={16} />
                       </span>
                       <span className="truncate">Quản trị Hệ thống (Admin)</span>
@@ -259,7 +259,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                     className={cn(
                       'flex items-center gap-3 px-3 py-2 rounded text-body-medium transition-colors cursor-pointer',
                       location.pathname === '/icons'
-                        ? 'bg-neutral-800 text-whiteboard font-semibold'
+                        ? 'bg-secondary-700 text-paper-100 font-semibold'
                         : 'text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800/50',
                     )}
                   >
@@ -283,10 +283,10 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             title="Xem hồ sơ cá nhân"
           >
             <div className="relative">
-              <div className="w-8 h-8 rounded-full bg-neutral-700 text-whiteboard flex items-center justify-center text-xs font-semibold group-hover:ring-2 group-hover:ring-primary-500 transition-all">
+              <div className="w-8 h-8 rounded-full bg-secondary-700 text-paper-100 flex items-center justify-center text-xs font-semibold group-hover:ring-2 group-hover:ring-primary-500 transition-all">
                 <Avatar src={user?.avatar} name={user?.name} fallback={user?.avatarCode || 'MQ'} />
               </div>
-              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-success-500 ring-2 ring-neutral-900" />
+              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-success-500 ring-2 ring-secondary-900" />
             </div>
             <div className="min-w-0">
               <div className="text-body-sm font-semibold text-whiteboard truncate group-hover:text-primary-400 transition-colors">

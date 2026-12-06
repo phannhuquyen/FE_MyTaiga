@@ -6,6 +6,8 @@ import { LinkTaskModal } from './LinkTaskModal'
 import { LinkPbiModal } from './LinkPbiModal'
 import { EditEpicModal } from './EditEpicModal'
 import { DeleteEpicModal } from './DeleteEpicModal'
+import { PBIDetailDrawer } from '@/features/backlog/components/PBIDetailDrawer'
+import { backlogService } from '@/features/backlog/services/backlogService'
 import type { Epic, UpdateEpicPayload } from '../types'
 import type { PBI } from '@/features/backlog/types'
 
@@ -24,6 +26,7 @@ export function EpicDetailView({
 }: EpicDetailViewProps) {
   const [epic, setEpic] = useState<Epic | null>(null)
   const [pbis, setPbis] = useState<PBI[]>([])
+  const [selectedPbi, setSelectedPbi] = useState<PBI | null>(null)
   const [activeTab, setActiveTab] = useState<'pbis' | 'tasks' | 'progress'>('pbis')
   const [isLoading, setIsLoading] = useState(true)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
@@ -96,6 +99,12 @@ export function EpicDetailView({
     onEpicUpdated?.()
   }
 
+  const handleOpenPbi = async (pbi: PBI) => {
+    setSelectedPbi(pbi)
+    const details = await backlogService.getPBIById(pbi.id)
+    if (details) setSelectedPbi(details)
+  }
+
   if (isLoading && !epic) {
     return (
       <div className="p-8 text-center text-body-sm text-neutral-500">
@@ -119,7 +128,7 @@ export function EpicDetailView({
     <div className="space-y-6">
       {/* Toast feedback */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-neutral-900 text-white rounded-lg shadow-lg text-body-sm transition-all">
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-neutral-900 text-whiteboard rounded-lg shadow-lg text-body-sm transition-all">
           <Icon name="check-circle" size={18} className="text-primary-400" />
           <span>{toastMessage}</span>
         </div>
@@ -142,7 +151,7 @@ export function EpicDetailView({
       </div>
 
       {/* Epic Header Card (S6-02) */}
-      <div className="bg-white border border-neutral-200 rounded-lg shadow-xs p-6 space-y-4">
+      <div className="bg-whiteboard border border-neutral-200 rounded-lg shadow-xs p-6 space-y-4">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <span
@@ -291,7 +300,7 @@ export function EpicDetailView({
 
       {/* Tab 1: PBI List (S6-02) */}
       {activeTab === 'pbis' && (
-        <div className="bg-white border border-neutral-200 rounded-lg shadow-xs overflow-hidden">
+        <div className="bg-whiteboard border border-neutral-200 rounded-lg shadow-xs overflow-hidden">
           <div className="px-5 py-3 border-b border-neutral-200 flex items-center justify-between">
             <h3 className="text-body-sm font-semibold text-neutral-900">
               Các Backlog Item thuộc Epic này ({pbis.length})
@@ -331,10 +340,14 @@ export function EpicDetailView({
                   pbis.map((pbi) => (
                     <tr key={pbi.id} className="hover:bg-neutral-50/70 transition-colors">
                       <td className="px-5 py-3.5 font-mono text-caption font-semibold text-neutral-800">
-                        {pbi.code}
+                        <button type="button" onClick={() => void handleOpenPbi(pbi)} className="text-primary-700 hover:text-primary-900 hover:underline cursor-pointer" aria-label={`Mở chi tiết ${pbi.code}`}>
+                          {pbi.code}
+                        </button>
                       </td>
                       <td className="px-5 py-3.5 font-medium text-neutral-900 max-w-xs truncate">
-                        {pbi.title}
+                        <button type="button" onClick={() => void handleOpenPbi(pbi)} className="text-left hover:text-primary-700 hover:underline cursor-pointer truncate max-w-full" aria-label={`Mở chi tiết PBI ${pbi.title}`}>
+                          {pbi.title}
+                        </button>
                       </td>
                       <td className="px-5 py-3.5">
                         <Badge
@@ -398,7 +411,7 @@ export function EpicDetailView({
                         <button
                           type="button"
                           onClick={() => handleUnlinkPbi(pbi.id, pbi.code)}
-                          className="text-red-600 hover:text-red-800 font-medium text-caption px-2 py-1 rounded hover:bg-red-50 transition-colors cursor-pointer"
+                          className="text-danger-600 hover:text-danger-800 font-medium text-caption px-2 py-1 rounded hover:bg-danger-50 transition-colors cursor-pointer"
                           title="Gỡ khỏi Epic"
                         >
                           Gỡ
@@ -415,7 +428,7 @@ export function EpicDetailView({
 
       {/* Tab 2: Technical Tasks */}
       {activeTab === 'tasks' && (
-        <div className="bg-white border border-neutral-200 rounded-lg shadow-xs overflow-hidden">
+        <div className="bg-whiteboard border border-neutral-200 rounded-lg shadow-xs overflow-hidden">
           <div className="px-5 py-3 border-b border-neutral-200 flex items-center justify-between">
             <h3 className="text-body-sm font-semibold text-neutral-900">
               Nhiệm vụ kỹ thuật ({epic.tasks?.length || 0})
@@ -524,6 +537,17 @@ export function EpicDetailView({
         epic={epic}
         onClose={() => setIsDeleteOpen(false)}
         onConfirm={handleDelete}
+      />
+
+      <PBIDetailDrawer
+        pbi={selectedPbi}
+        isOpen={Boolean(selectedPbi)}
+        onClose={() => setSelectedPbi(null)}
+        onUpdate={async () => undefined}
+        onDeleteRequest={() => undefined}
+        onToggleLock={async () => undefined}
+        sprints={[]}
+        isReadOnly
       />
 
       <LinkTaskModal

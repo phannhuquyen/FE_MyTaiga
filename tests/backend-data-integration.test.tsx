@@ -200,7 +200,7 @@ it('reads all board pages according to per-column hasMore flags', async () => {
   expect(board).toHaveBeenLastCalledWith(1, { page: 2, pageSize: 100, keyword: undefined })
 })
 it('Bug filters pass real assignee IDs and filter unassigned across all rows', async () => {
-  const base = { taskId: 5, title: 'Bug', severity: 'MAJOR', priority: 'HIGH', status: 'OPEN', reporterId: 42, createdAt: '2026-11-01' }
+  const base = { taskId: 5, title: 'Bug', severity: 'MAJOR', priority: 'HIGH', status: 'NEW', reporterId: 42, createdAt: '2026-11-01' }
   const list = vi.spyOn(api.bugs, 'list').mockResolvedValue(paged([{ ...base, bugId: 1, assigneeId: 99 }]))
   expect((await bugService.getBugs({ assigneeId: '99' }, 1)).items[0].assignee?.id).toBe('99')
   expect(list).toHaveBeenLastCalledWith(1, expect.objectContaining({ assigneeId: 99 }))

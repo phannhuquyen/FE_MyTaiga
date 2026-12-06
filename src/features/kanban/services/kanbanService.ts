@@ -28,14 +28,14 @@ const DEFAULT_COLUMNS: KanbanColumnConfig[] = [
     id: 'review',
     title: 'Đang kiểm tra',
     subtitleEn: 'Testing / Review',
-    colorDot: 'bg-amber-500',
+    colorDot: 'bg-warning-500',
     wipLimit: 2,
   },
   {
     id: 'done',
     title: 'Hoàn thành',
     subtitleEn: 'Done',
-    colorDot: 'bg-emerald-500',
+    colorDot: 'bg-success-500',
     wipLimit: null,
   },
 ]
@@ -125,7 +125,7 @@ export const kanbanService = {
               id: colId,
               title: col.columnName === 'TODO' ? 'Cần làm' : col.columnName === 'IN_PROGRESS' ? 'Đang làm' : col.columnName === 'IN_REVIEW' ? 'Đang kiểm tra' : col.columnName === 'DONE' ? 'Hoàn thành' : col.columnName,
               subtitleEn: col.columnName,
-              colorDot: colId === 'todo' ? 'bg-neutral-400' : colId === 'in_progress' ? 'bg-primary-500' : colId === 'review' ? 'bg-amber-500' : 'bg-emerald-500',
+              colorDot: colId === 'todo' ? 'bg-neutral-400' : colId === 'in_progress' ? 'bg-primary-500' : colId === 'review' ? 'bg-warning-500' : 'bg-success-500',
               wipLimit: col.wipLimit,
             }
           })

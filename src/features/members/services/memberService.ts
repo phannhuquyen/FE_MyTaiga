@@ -5,6 +5,7 @@ import {
 } from '@/services/api'
 import { allPages } from '@/lib/allPages'
 import { projectService } from '@/features/projects/services/projectService'
+import { DATA_COLOR_PALETTE } from '@/lib/dataColorPalette'
 import type {
   Candidate,
   CreateDepartmentPayload,
@@ -16,10 +17,29 @@ import type {
   UpdateDepartmentPayload,
 } from '../types'
 
-const PALETTE = ['#076859', '#276749', '#7c3aed', '#d97706', '#2563eb', '#dc2626', '#0891b2']
+// data color: shared department palette; saved FE overrides take precedence.
+const PALETTE = DATA_COLOR_PALETTE.map(color => color.value)
+
+function getDepartmentColorOverrides(projectId: number): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(`mytaiga:department-colors:${projectId}`) || '{}') as Record<string, string>
+  } catch {
+    return {}
+  }
+}
+
+function saveDepartmentColor(projectId: number, departmentId: number, color: string) {
+  try {
+    const overrides = getDepartmentColorOverrides(projectId)
+    overrides[String(departmentId)] = color
+    localStorage.setItem(`mytaiga:department-colors:${projectId}`, JSON.stringify(overrides))
+  } catch {
+    // Keep the color in this session's cache when browser storage is unavailable.
+  }
+}
 
 function getColorForId(id: number): string {
-  return PALETTE[id % PALETTE.length]
+  return PALETTE[Math.max(0, id - 1) % PALETTE.length]
 }
 
 function formatDate(iso?: string | null): string {
@@ -29,14 +49,14 @@ function formatDate(iso?: string | null): string {
   return iso
 }
 
-function mapBeDepartmentToFe(d: DepartmentData): Department {
+function mapBeDepartmentToFe(d: DepartmentData, projectId: number): Department {
   return {
     id: String(d.departmentId),
     code: `DEP-${d.departmentId}`,
     name: d.departmentName,
     description: d.description || '',
     memberCount: d.memberCount,
-    color: getColorForId(d.departmentId),
+    color: getDepartmentColorOverrides(projectId)[String(d.departmentId)] || getColorForId(d.departmentId),
     sprintLoad: 75,
   }
 }
@@ -86,7 +106,7 @@ export const memberService = {
 
     try {
       const rows = await allPages(page => api.projectDepartments.list(projectId, page, 100))
-      cachedDepartments = rows.map(mapBeDepartmentToFe)
+      cachedDepartments = rows.map(row => mapBeDepartmentToFe(row, projectId))
       return cachedDepartments
     } catch (error) {
       console.warn(`⚠️ [MemberService] Lỗi khi lấy danh sách phòng ban dự án ${projectId}:`, error)
@@ -268,8 +288,12 @@ export const memberService = {
       name: res.data.departmentName,
       description: res.data.description || '',
       memberCount: 0,
-      color: getColorForId(res.data.departmentId),
+      color: payload.color || getColorForId(res.data.departmentId),
       sprintLoad: 0,
+    }
+    if (payload.color) {
+      newDept.color = payload.color
+      saveDepartmentColor(projectId, res.data.departmentId, payload.color)
     }
     cachedDepartments = [...cachedDepartments, newDept]
     return newDept
@@ -291,7 +315,7 @@ export const memberService = {
       name: res.data.departmentName,
       description: res.data.description || '',
       memberCount: 0,
-      color: getColorForId(res.data.departmentId),
+      color: getDepartmentColorOverrides(projectId)[String(res.data.departmentId)] || getColorForId(res.data.departmentId),
       sprintLoad: 0,
     }
     cachedDepartments = cachedDepartments.map((d) => (d.id === id ? updated : d))

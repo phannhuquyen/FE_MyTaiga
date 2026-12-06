@@ -226,7 +226,7 @@ export function TaskDetailPanel({
           <button
             type="submit"
             disabled={pending || !task.commentTaskId || !commentInput.trim()}
-            className="p-1.5 bg-primary-500 hover:bg-primary-600 disabled:opacity-40 text-whiteboard rounded transition-colors cursor-pointer shrink-0"
+            className="p-1.5 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 disabled:opacity-40 text-whiteboard rounded transition-colors cursor-pointer shrink-0"
             title="Gửi phản hồi"
           >
             <Icon name="send" size={16} className="transform rotate-90" />

@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { useState, type FormEvent } from 'react'
 import { Icon } from '@/components/ui'
@@ -200,7 +201,7 @@ export function ProfileCard({
                     autoFocus
                   />
                   {nameError ? (
-                    <p className="text-body-xs text-danger-500 mt-1.5 flex items-center gap-1">
+                    <p className="text-body-xs text-error-500 mt-1.5 flex items-center gap-1">
                       <Icon name="alert-circle" size={13} />
                       <span>{nameError}</span>
                     </p>
@@ -222,7 +223,7 @@ export function ProfileCard({
                   <button
                     type="submit"
                     disabled={isSavingName}
-                    className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-600 text-whiteboard text-body-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-whiteboard text-body-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Icon name="check" size={14} />
                     <span>{isSavingName ? 'Đang lưu...' : 'Lưu thay đổi'}</span>
@@ -307,8 +308,8 @@ export function ProfileCard({
                     <span>CHỈNH SỬA THÔNG TIN LIÊN HỆ</span>
                   </div>
                   {contactError && (
-                    <div className="flex items-center gap-1 text-body-xs font-semibold text-danger-600">
-                      <span className="w-1.5 h-1.5 rounded-full bg-danger-500" />
+                    <div className="flex items-center gap-1 text-body-xs font-semibold text-error-600">
+                      <span className="w-1.5 h-1.5 rounded-full bg-error-500" />
                       <span>Yêu cầu sửa lỗi</span>
                     </div>
                   )}
@@ -318,7 +319,7 @@ export function ProfileCard({
                 <div>
                   <div className="flex items-center justify-between text-body-xs mb-1.5">
                     <label htmlFor="emailInput" className="font-semibold text-neutral-800">
-                      Email công việc <span className="text-danger-500">*</span>
+                      Email công việc <span className="text-error-500">*</span>
                     </label>
                     <span className="text-neutral-400">Bắt buộc xác thực nội bộ</span>
                   </div>
@@ -333,19 +334,19 @@ export function ProfileCard({
                       }}
                       className={`w-full px-3.5 py-2 rounded-lg border text-body-medium focus:outline-none transition-colors ${
                         contactError
-                          ? 'border-danger-500 text-danger-900 bg-danger-50/20 focus:ring-2 focus:ring-danger-500/20'
+                          ? 'border-error-500 text-error-900 bg-error-50/20 focus:ring-2 focus:ring-error-500/20'
                           : 'border-neutral-300 text-neutral-900 bg-whiteboard focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20'
                       }`}
                       placeholder="name@company.com"
                     />
                     {contactError && (
-                      <span className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-danger-500">
+                      <span className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-error-500">
                         <Icon name="alert-circle" size={18} />
                       </span>
                     )}
                   </div>
                   {contactError ? (
-                    <p className="text-body-xs text-danger-600 mt-1.5 flex items-center gap-1.5 font-medium">
+                    <p className="text-body-xs text-error-600 mt-1.5 flex items-center gap-1.5 font-medium">
                       <span>⚠</span>
                       <span>{contactError}</span>
                     </p>
@@ -398,7 +399,7 @@ export function ProfileCard({
                   <button
                     type="submit"
                     disabled={isSavingContact}
-                    className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-600 text-whiteboard text-body-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-whiteboard text-body-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Icon name="check" size={14} />
                     <span>{isSavingContact ? 'Đang lưu...' : 'Lưu thay đổi'}</span>
@@ -490,7 +491,7 @@ export function ProfileCard({
                     <label className="block text-body-xs font-medium text-neutral-600 mb-1">
                       Múi giờ
                     </label>
-                    <select
+                    <DropdownSelect
                       value={selectedTimezone}
                       onChange={(e) => setSelectedTimezone(e.target.value)}
                       className="w-full px-3 py-1.5 rounded-lg border border-neutral-300 text-body-sm bg-whiteboard focus:outline-none focus:border-primary-500"
@@ -499,20 +500,20 @@ export function ProfileCard({
                       <option value="GMT+8 (Asia/Singapore)">GMT+8 (Asia/Singapore)</option>
                       <option value="GMT+9 (Asia/Tokyo)">GMT+9 (Asia/Tokyo)</option>
                       <option value="GMT+0 (UTC)">GMT+0 (UTC)</option>
-                    </select>
+                    </DropdownSelect>
                   </div>
                   <div>
                     <label className="block text-body-xs font-medium text-neutral-600 mb-1">
                       Ngôn ngữ hiển thị
                     </label>
-                    <select
+                    <DropdownSelect
                       value={selectedLanguage}
                       onChange={(e) => setSelectedLanguage(e.target.value)}
                       className="w-full px-3 py-1.5 rounded-lg border border-neutral-300 text-body-sm bg-whiteboard focus:outline-none focus:border-primary-500"
                     >
                       <option value="Tiếng Việt">Tiếng Việt</option>
                       <option value="English">English</option>
-                    </select>
+                    </DropdownSelect>
                   </div>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
@@ -526,7 +527,7 @@ export function ProfileCard({
                   <button
                     type="button"
                     onClick={() => setIsEditingLocale(false)}
-                    className="px-3 py-1 rounded-md bg-primary-500 hover:bg-primary-600 text-whiteboard text-body-xs font-semibold"
+                    className="px-3 py-1 rounded-md bg-primary-600 hover:bg-primary-700 text-whiteboard text-body-xs font-semibold"
                   >
                     Áp dụng
                   </button>
@@ -550,7 +551,7 @@ export function ProfileCard({
             type="button"
             onClick={handleSyncSession}
             disabled={isSyncing}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-whiteboard rounded-lg text-body-sm font-semibold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-whiteboard rounded-lg text-body-sm font-semibold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0 disabled:opacity-50"
           >
             <Icon name="refresh" size={15} className={isSyncing ? 'animate-spin' : ''} />
             <span>{isSyncing ? 'Đang đồng bộ...' : 'Lưu phiên'}</span>

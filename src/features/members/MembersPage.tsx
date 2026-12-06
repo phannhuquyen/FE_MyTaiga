@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useProjectContext } from '@/features/projects/projectContext'
 import { Avatar } from '@/components/ui/Avatar'
 import { useState, useEffect, useMemo, useId } from 'react'
@@ -321,7 +322,7 @@ export default function MembersPage() {
             onClick={handleToggleDemoEmpty}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
               isDemoEmpty
-                ? 'bg-amber-100 text-amber-900 border-amber-300'
+                ? 'bg-warning-100 text-warning-900 border-warning-300'
                 : 'bg-whiteboard text-neutral-700 border-neutral-300 hover:bg-neutral-50'
             }`}
             title="Bật/tắt trạng thái rỗng mẫu (S4-12)"
@@ -470,7 +471,7 @@ export default function MembersPage() {
 
               {/* Department Dropdown */}
               <div className="sm:w-52">
-                <select
+                <DropdownSelect
                   id={deptSelectId}
                   value={selectedDeptId}
                   onChange={(e) => handleSelectDept(e.target.value)}
@@ -482,12 +483,12 @@ export default function MembersPage() {
                       {d.name}
                     </option>
                   ))}
-                </select>
+                </DropdownSelect>
               </div>
 
               {/* Role Dropdown */}
               <div className="sm:w-44">
-                <select
+                <DropdownSelect
                   id={roleSelectId}
                   value={selectedRole}
                   onChange={(e) => handleSelectRole(e.target.value)}
@@ -497,7 +498,7 @@ export default function MembersPage() {
                   <option value="manager">Quản lý (Manager)</option>
                   <option value="member">Thành viên (Member)</option>
                   <option value="lead">Trưởng nhóm (Lead)</option>
-                </select>
+                </DropdownSelect>
               </div>
 
               {/* Reset / Refresh Button */}

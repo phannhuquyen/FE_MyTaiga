@@ -26,7 +26,7 @@ it('notification defaults to seven seconds, and can be closed immediately', () =
   unmount()
 })
 it('FE permits a direct choice between all Bug statuses', () => {
-  expect(bugService.validateStatusTransition('open', 'closed').allowed).toBe(true)
+  expect(bugService.validateStatusTransition('new', 'closed').allowed).toBe(true)
   expect(bugService.validateStatusTransition('closed', 'resolved').allowed).toBe(true)
 })
 it('notification automatically closes at seven seconds', () => {
@@ -45,10 +45,10 @@ it('autoClose can be disabled while manual close remains available', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Đóng thông báo' }))
   expect(close).toHaveBeenCalledOnce()
 })
-it('preserves REOPENED from the server and submits it without converting to OPEN', async () => {
-  const saved = { bugId: 1, taskId: 1, reporterId: 7, assigneeId: null, title: 'QA', description: 'QA', severity: 'MINOR', priority: 'LOW', status: 'REOPENED', createdAt: '2026-11-01T00:00:00Z' }
+it('maps the unified NEW status to and from the API', async () => {
+  const saved = { bugId: 1, projectId: 1, taskId: 1, reporterId: 7, assigneeId: null, title: 'QA', description: 'QA', severity: 'MINOR', priority: 'LOW', status: 'NEW', createdAt: '2026-11-01T00:00:00Z' }
   const change = vi.spyOn(api.bugs, 'changeStatus').mockResolvedValue({ success: true, data: saved } as never)
-  const updated = await bugService.updateBugStatus('1', 'reopened')
-  expect(change).toHaveBeenCalledWith(1, { status: 'REOPENED' })
-  expect(updated.status).toBe('reopened')
+  const updated = await bugService.updateBugStatus('1', 'new')
+  expect(change).toHaveBeenCalledWith(1, { status: 'NEW' })
+  expect(updated.status).toBe('new')
 })

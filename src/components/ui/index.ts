@@ -7,6 +7,7 @@ export {
 } from './Button'
 export { Modal, type ModalProps } from './Modal'
 export { ProgressBar, type ProgressBarProps } from './ProgressBar'
+export { DropdownSelect, type DropdownSelectProps } from './DropdownSelect'
 export {
   Icon,
   type IconCategory,

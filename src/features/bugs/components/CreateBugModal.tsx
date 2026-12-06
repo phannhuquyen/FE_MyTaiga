@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '@/services/api'
@@ -14,12 +15,13 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
   const { projectId } = useParams()
   const [tasks, setTasks] = useState<{ taskId: number; title: string }[]>([])
   const [title, setTitle] = useState('')
-  const [steps, setSteps] = useState('')
+  const [description, setDescription] = useState('')
   const [environment, setEnvironment] = useState('')
+  const [dueDate, setDueDate] = useState('')
   const [severity, setSeverity] = useState<BugSeverity>('blocker')
   const [priority, setPriority] = useState<BugPriority>('p1')
   const [relatedTaskId, setRelatedTaskId] = useState('')
-  const [attachedFiles, setAttachedFiles] = useState<Array<{ name: string; size: string }>>([])
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
@@ -39,21 +41,23 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
       setError('Tiêu đề bug là bắt buộc')
       return
     }
-    if (!tasks.some(task => String(task.taskId) === relatedTaskId)) {
+    if (relatedTaskId && !tasks.some(task => String(task.taskId) === relatedTaskId)) {
       setError('Vui lòng chọn Task thật trong dự án. Tạo Task ở Kanban nếu chưa có.'); return
     }
+    if (!description.trim()) { setError('Các bước thực hiện là bắt buộc.'); return }
 
     try {
       setIsSubmitting(true)
       setError(null)
       await onSubmit({
         title: title.trim(),
-        description: steps.trim() || title.trim(),
-        stepsToReproduce: steps,
+        description: description.trim(),
         environment,
+        dueDate,
         severity,
         priority,
         relatedTaskId: relatedTaskId || undefined,
+        attachments: attachedFiles,
       })
       onClose()
     } catch (err) {
@@ -63,24 +67,13 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
     }
   }
 
-  const handleRemoveFile = (fileName: string) => {
-    setAttachedFiles((prev) => prev.filter((f) => f.name !== fileName))
-  }
-
-  const handleSimulateAddFile = () => {
-    setAttachedFiles((prev) => [
-      ...prev,
-      { name: `crash_dump_${Date.now().toString().slice(-4)}.log`, size: '1.2 MB' },
-    ])
-  }
-
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="xl">
       <form onSubmit={handleSubmit} className="p-6">
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-neutral-200 dark:border-neutral-700">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-danger-50 dark:bg-danger-950 flex items-center justify-center text-danger-600">
+            <div className="w-10 h-10 rounded-xl bg-error-50 dark:bg-error-950 flex items-center justify-center text-error-600">
               <Icon name="bug" size={24} />
             </div>
             <div>
@@ -102,7 +95,7 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
         </div>
 
         {error && (
-          <div className="mt-4 p-3 bg-danger-50 border border-danger-200 text-danger-700 rounded-lg text-sm">
+          <div className="mt-4 p-3 bg-error-50 border border-error-200 text-error-700 rounded-lg text-sm">
             {error}
           </div>
         )}
@@ -112,58 +105,52 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Task liên quan
+                Task liên quan <span className="font-normal text-neutral-400">(không bắt buộc)</span>
               </label>
-              <span className="text-xs text-neutral-400">Bắt buộc theo API</span>
+              <span className="text-xs text-neutral-400">Có thể bỏ trống</span>
             </div>
             <div className="relative">
-              <select
+              <DropdownSelect
                 aria-label="Task liên quan"
                 value={relatedTaskId}
                 onChange={(e) => setRelatedTaskId(e.target.value)}
-                className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
-                <option value="">-- Chọn Task của dự án --</option>
+                <option value="">-- Không gắn Task --</option>
                 {tasks.map(task => <option key={task.taskId} value={task.taskId}>TASK-{task.taskId}: {task.title}</option>)}
-              </select>
+              </DropdownSelect>
             </div>
           </div>
 
           {/* Title */}
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Tiêu đề bug <span className="text-danger-500">*</span>
+              Tiêu đề bug <span className="text-error-500">*</span>
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="VD: Nút kéo thả thẻ Kanban bị giật lag khi cuộn nhanh"
-              className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
               required
             />
           </div>
 
-          {/* Description & Steps */}
+          {/* Bug description */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Mô tả & Các bước tái hiện
-              </label>
+              <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">Các bước thực hiện <span className="text-error-500">*</span></label>
               <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-800 rounded px-1.5 py-0.5 text-xs text-neutral-600 dark:text-neutral-300">
-                <span className="font-bold px-1 cursor-pointer">B</span>
-                <span className="italic px-1 cursor-pointer">I</span>
-                <span className="font-mono px-1 cursor-pointer">&lt;/&gt;</span>
-                <span className="px-1 cursor-pointer">≡</span>
+                <span className="font-bold px-1 cursor-pointer">B</span><span className="italic px-1 cursor-pointer">I</span><span className="font-mono px-1 cursor-pointer">&lt;/&gt;</span><span className="px-1 cursor-pointer">≡</span>
               </div>
             </div>
-            <textarea
-              rows={4}
-              value={steps}
-              onChange={(e) => setSteps(e.target.value)}
-              placeholder="1. Mở trang...&#10;2. Thực hiện thao tác...&#10;3. Quan sát lỗi..."
-              className="w-full font-mono text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-3 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500 leading-relaxed"
-            />
+            <textarea rows={6} value={description} onChange={event => setDescription(event.target.value)} required maxLength={10000} placeholder="Mô tả các bước thực hiện và nội dung BUG..." className="w-full rounded-lg border border-neutral-300 bg-whiteboard p-3 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200" />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Hạn xử lý (không bắt buộc)</label>
+            <input type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} className="w-full rounded-lg border border-neutral-300 bg-whiteboard px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200" />
           </div>
 
           {/* Environment */}
@@ -176,7 +163,7 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
               value={environment}
               onChange={(e) => setEnvironment(e.target.value)}
               placeholder="VD: Production - Chrome 129 / macOS Sonoma 14.5"
-              className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
@@ -186,45 +173,46 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Mức độ (Severity)
               </label>
-              <select
+              <DropdownSelect
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as BugSeverity)}
-                className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="blocker">🔴 Chặn (Blocker)</option>
                 <option value="major">🟠 Nặng (Major)</option>
                 <option value="minor">🟢 Vừa (Minor)</option>
                 <option value="trivial">⚪ Nhẹ (Trivial)</option>
-              </select>
+              </DropdownSelect>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Mức độ ưu tiên (Priority)
               </label>
-              <select
+              <DropdownSelect
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as BugPriority)}
-                className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="p1">🚩 Khẩn cấp (P1)</option>
                 <option value="p2">🚩 Cao (P2)</option>
                 <option value="p3">🏳️ Trung bình (P3)</option>
                 <option value="p4">🏳️ Thấp (P4)</option>
-              </select>
+              </DropdownSelect>
             </div>
           </div>
 
           {/* Attachments */}
           <div>
-            <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Tệp đính kèm & Bản ghi log (demo, chưa tải lên máy chủ)
+            <label htmlFor="bug-create-files" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
+              Tệp đính kèm
             </label>
+            <input id="bug-create-files" type="file" multiple accept=".pdf,.txt,.png,.jpg,.jpeg,.zip,.docx,.xlsx,.pptx" className="sr-only" onChange={event => { setAttachedFiles(files => [...files, ...Array.from(event.target.files || [])]); event.currentTarget.value = '' }} />
             <div
-              onClick={handleSimulateAddFile}
+              onClick={() => document.getElementById('bug-create-files')?.click()}
               className="border-2 border-dashed border-neutral-300 dark:border-neutral-700 hover:border-primary-500 rounded-xl p-5 text-center cursor-pointer transition-colors bg-neutral-50/50 dark:bg-neutral-800/40"
             >
-              <div className="w-9 h-9 rounded-full bg-white dark:bg-neutral-700 shadow-xs flex items-center justify-center mx-auto mb-2 text-primary-600">
+              <div className="w-9 h-9 rounded-full bg-whiteboard dark:bg-neutral-700 shadow-xs flex items-center justify-center mx-auto mb-2 text-primary-600">
                 <Icon name="upload" size={18} />
               </div>
               <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
@@ -232,24 +220,24 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
                 thả vào đây
               </p>
               <p className="text-[11px] text-neutral-400 mt-0.5">
-                PNG, JPG, MP4 hoặc LOG (Tối đa 15MB mỗi tệp)
+                PDF, TXT, PNG, JPG, ZIP, DOCX, XLSX hoặc PPTX. Giới hạn theo cấu hình máy chủ.
               </p>
             </div>
 
             {attachedFiles.length > 0 && (
               <div className="mt-2.5 flex flex-wrap gap-2">
-                {attachedFiles.map((file) => (
+                {attachedFiles.map((file, index) => (
                   <div
-                    key={file.name}
+                    key={`${file.name}-${index}`}
                     className="inline-flex items-center gap-1.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg px-2.5 py-1 text-xs text-neutral-700 dark:text-neutral-300"
                   >
                     <Icon name="paperclip" size={13} className="text-neutral-400" />
                     <span className="font-medium truncate max-w-[200px]">{file.name}</span>
-                    <span className="text-neutral-400 text-[11px]">({file.size})</span>
+                    <span className="text-neutral-400 text-[11px]">({(file.size / 1024).toFixed(1)} KB)</span>
                     <button
                       type="button"
-                      onClick={() => handleRemoveFile(file.name)}
-                      className="text-neutral-400 hover:text-danger-500 ml-1 p-0.5"
+                      onClick={() => setAttachedFiles(files => files.filter((_, fileIndex) => fileIndex !== index))}
+                      className="text-neutral-400 hover:text-error-500 ml-1 p-0.5"
                     >
                       <Icon name="close" size={12} />
                     </button>
@@ -272,7 +260,7 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
+            className="px-5 py-2 text-sm font-semibold text-whiteboard bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Icon name="plus" size={16} />
             {isSubmitting ? 'Đang gửi...' : 'Gửi báo cáo Bug'}

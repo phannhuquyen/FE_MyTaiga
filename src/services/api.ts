@@ -166,6 +166,8 @@ export interface ProjectData {
   status: 'ACTIVE' | 'CLOSED' | 'DELETED'
   createdBy: number
   projectRole: 'MANAGER' | 'MEMBER' | null
+  canManageProject?: boolean
+  canReopenProject?: boolean
   createdAt: string
   updatedAt: string | null
 }
@@ -701,33 +703,38 @@ export interface BugData extends TaskExtra {
   taskTitle?: string | null
   taskCode?: string | null
   bugId: number
-  taskId: number
+  projectId: number
+  taskId: number | null
   reporterId: number
   assigneeId: number | null
   title: string
   description: string
   environment: string | null
+  dueDate: string | null
   severity: 'TRIVIAL' | 'MINOR' | 'MAJOR' | 'BLOCKER'
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
-  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED' | 'REOPENED'
+  status: 'NEW' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
   createdAt: string
   updatedAt: string | null
   resolvedAt: string | null
 }
 
 export interface BugCreatePayload {
-  taskId: number
+  taskId?: number
   title: string
   description: string
   environment?: string | null
+  dueDate?: string | null
   severity: 'TRIVIAL' | 'MINOR' | 'MAJOR' | 'BLOCKER'
   priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
 }
 
 export interface BugUpdatePayload {
+  taskId: number | null
   title: string
   description: string
   environment?: string | null
+  dueDate: string | null
   severity: 'TRIVIAL' | 'MINOR' | 'MAJOR' | 'BLOCKER'
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
 }
@@ -741,15 +748,42 @@ export interface BugPriorityPayload {
 }
 
 export interface BugStatusPayload {
-  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED' | 'REOPENED'
+  status: 'NEW' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'
 }
 
 export interface BugDetailData {
   bug: BugData
-  task: { taskId: number; title: string; status: string; sprintId: number | null }
+  task: { taskId: number; title: string; status: string; sprintId: number | null } | null
+  bugComments: { total: number; items: BugCommentData[] }
   taskComments: { total: number; items: { commentId: number; userId: number; content: string; createdAt: string; updatedAt: string | null }[] }
   taskAttachments: { total: number; items: { attachmentId: number; fileName: string; fileSize: number; uploadedBy: number; uploadedAt: string }[] }
+  bugAttachments: { total: number; items: BugAttachmentData[] }
   history: { total: number; items: { activityLogId: number; userId: number; action: string; description: string; createdAt: string }[] }
+}
+
+export interface BugAttachmentData {
+  bugAttachmentId: number
+  bugId: number
+  fileName: string
+  fileSize: number
+  uploadedBy: number
+  uploadedAt: string
+  url?: string | null
+  previewUrl?: string
+  downloadUrl?: string
+}
+
+export interface BugCommentData {
+  bugCommentId: number
+  bugId: number
+  userId: number
+  authorName: string
+  authorAvatarCode: string
+  authorRole: string
+  isEditable: boolean
+  content: string
+  createdAt: string
+  updatedAt: string | null
 }
 
 export interface ListBugsQuery {
@@ -1085,6 +1119,11 @@ export const api = {
 
     close: async (projectId: number): Promise<ApiResponse<ProjectData>> => {
       const res = await httpClient.patch<ApiResponse<ProjectData>>(`/projects/${projectId}/close`)
+      return res.data
+    },
+
+    reopen: async (projectId: number): Promise<ApiResponse<ProjectData>> => {
+      const res = await httpClient.patch<ApiResponse<ProjectData>>(`/projects/${projectId}/reopen`)
       return res.data
     },
 
@@ -1451,8 +1490,13 @@ export const api = {
       return res.data
     },
 
-    create: async (payload: BugCreatePayload): Promise<ApiResponse<BugData>> => {
+    create: async (payload: BugCreatePayload & { taskId: number }): Promise<ApiResponse<BugData>> => {
       const res = await httpClient.post<ApiResponse<BugData>>('/bugs', payload)
+      return res.data
+    },
+
+    createForProject: async (projectId: number, payload: BugCreatePayload): Promise<ApiResponse<BugData>> => {
+      const res = await httpClient.post<ApiResponse<BugData>>(`/projects/${projectId}/bugs`, payload)
       return res.data
     },
 
@@ -1466,8 +1510,38 @@ export const api = {
       return res.data
     },
 
+    listComments: async (bugId: number, page = 1, pageSize = 20): Promise<ApiResponse<PaginatedData<BugCommentData>>> => {
+      const res = await httpClient.get<ApiResponse<PaginatedData<BugCommentData>>>(`/bugs/${bugId}/comments`, { params: { page, pageSize } })
+      return res.data
+    },
+
+    createComment: async (bugId: number, payload: CommentPayload): Promise<ApiResponse<BugCommentData>> => {
+      const res = await httpClient.post<ApiResponse<BugCommentData>>(`/bugs/${bugId}/comments`, payload)
+      return res.data
+    },
+
     update: async (bugId: number, payload: BugUpdatePayload): Promise<ApiResponse<BugData>> => {
       const res = await httpClient.put<ApiResponse<BugData>>(`/bugs/${bugId}`, payload)
+      return res.data
+    },
+
+    uploadAttachments: async (bugId: number, files: File[]): Promise<ApiResponse<{ items: BugAttachmentData[] }>> => {
+      const formData = new FormData()
+      files.forEach(file => formData.append('files', file))
+      const res = await httpClient.post<ApiResponse<{ items: BugAttachmentData[] }>>(`/bugs/${bugId}/attachments`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      return res.data
+    },
+
+    deleteAttachment: async (attachmentId: number): Promise<ApiResponse<null>> => {
+      const res = await httpClient.delete<ApiResponse<null>>(`/bug-attachments/${attachmentId}`)
+      return res.data
+    },
+
+    downloadAttachment: async (attachmentId: number, preview = false): Promise<Blob> => {
+      const mode = preview ? 'preview' : 'download'
+      const res = await httpClient.get<Blob>(`/bug-attachments/${attachmentId}/${mode}`, { responseType: 'blob' })
       return res.data
     },
 
@@ -1742,6 +1816,66 @@ export interface GuideChatResponse {
 export const guideApi = {
   async chat(payload: GuideChatRequest, signal?: AbortSignal): Promise<GuideChatResponse> {
     const response = await httpClient.post<GuideChatResponse>('/api/guide/chat', payload, {
+      baseURL: '', timeout: 60000, signal,
+    })
+    return response.data
+  },
+}
+
+// AI Backlog Refiner: Node analysis endpoint; existing .NET endpoints save approved drafts.
+export interface RefinerDraft {
+  title: string
+  description: string
+  acceptanceCriteria: string[]
+  assumptions: string[]
+  questions: string[]
+  outOfScope: string[]
+}
+export interface RefinerRequest {
+  projectId: number
+  mode: 'generate' | 'review'
+  requirement: string
+  pbiId?: number
+  engine?: 'gemini' | 'local-rules'
+}
+export interface RefinerHealth {
+  service: 'refiner'
+  backendReachable: boolean
+  aiConfigured: boolean
+}
+export interface RefinerProblem {
+  code: string
+  message: string
+  retryable: boolean
+  requestId?: string
+  retryAfterSeconds?: number
+}
+export interface RefinerSource {
+  pbiId: number
+  epicId: number
+  title: string
+  description: string | null
+  updatedAt: string | null
+}
+export interface RefinerResponse {
+  provider: 'gemini' | 'local-rules'
+  notice: string
+  summary: string
+  issues: { severity: 'warning' | 'info'; message: string; suggestion: string }[]
+  drafts: RefinerDraft[]
+  source: RefinerSource | null
+  requestId?: string
+}
+export const refinerApi = {
+  async health(signal?: AbortSignal): Promise<RefinerHealth> {
+    const response = await httpClient.get<RefinerHealth>('/api/refiner/health', { baseURL: '', timeout: 6000, signal })
+    if (response.data?.service !== 'refiner' || typeof response.data.backendReachable !== 'boolean' || typeof response.data.aiConfigured !== 'boolean') {
+      throw new Error('Dịch vụ Refiner chưa trả trạng thái hợp lệ.')
+    }
+    return response.data
+  },
+  async analyze(payload: RefinerRequest, signal?: AbortSignal): Promise<RefinerResponse> {
+    const response = await httpClient.post<RefinerResponse>('/api/refiner/analyze', payload, {
       baseURL: '', timeout: 60000, signal,
     })
     return response.data

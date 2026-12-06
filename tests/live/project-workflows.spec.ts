@@ -252,7 +252,7 @@ test('Project So 1: Sprint planning persists the real Backlog link and user2 can
   const sprint = await call(page, 'sprints', 'get', created.sprintId)
   await page.goto('/projects/1/sprints'); await page.waitForLoadState('networkidle')
   await page.getByRole('heading', { name: sprint.sprintName, exact: true }).click()
-  const row = page.locator('div.flex.items-center.justify-between').filter({ has: page.getByText(`SB-${created.pbiId}`, { exact: true }) }).filter({ has: page.getByTitle('Đưa vào Sprint', { exact: true }) }).last()
+  const row = page.locator('div.flex.items-center.justify-between').filter({ has: page.getByText(`PBI-${created.pbiId}`, { exact: true }) }).filter({ has: page.getByTitle('Đưa vào Sprint', { exact: true }) }).last()
   const response = page.waitForResponse(r => r.url().endsWith(`/sprints/${created.sprintId}/backlog-items`) && r.request().method() === 'POST')
   await row.getByTitle('Đưa vào Sprint', { exact: true }).click()
   expect((await response).status()).toBe(200)

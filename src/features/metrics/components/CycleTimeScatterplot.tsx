@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { chartColors } from '@/lib/chartColors'
 import { Icon } from '@/components/ui'
 import type { CycleTimeScatterPoint, SlowestTaskItem } from '../types'
 
@@ -13,7 +14,7 @@ export function CycleTimeScatterplot({
   slowestTasks,
   averageDays = null,
 }: CycleTimeScatterplotProps) {
-  const [hoveredPointId, setHoveredPointId] = useState<string | null>('ct-9') // default highlight #SB-133
+  const [hoveredPointId, setHoveredPointId] = useState<string | null>('ct-9') // default highlight #TASK-133
 
   const chartHeight = 240
   const chartWidth = 740
@@ -47,7 +48,7 @@ export function CycleTimeScatterplot({
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-600 dark:text-neutral-400">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-primary-600 inline-block" />
             <span>Tác vụ hoàn thành (&le; 5d)</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -55,11 +56,11 @@ export function CycleTimeScatterplot({
             <span>Vượt ngưỡng FE (&gt; 5d)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-4 h-0.5 bg-emerald-600 inline-block" />
+            <span className="w-4 h-0.5 bg-success-600 inline-block" />
             <span>Trung bình ({averageDays === null ? 'Chưa có dữ liệu' : `${averageDays}d`})</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-4 h-0.5 border-t border-dashed border-amber-800 dark:border-amber-400 inline-block" />
+            <span className="w-4 h-0.5 border-t border-dashed border-warning-800 dark:border-warning-400 inline-block" />
             <span>Phân vị 85% SLA (5.0d)</span>
           </div>
         </div>
@@ -103,7 +104,7 @@ export function CycleTimeScatterplot({
             y1={slaY}
             x2={chartWidth - paddingRight}
             y2={slaY}
-            stroke="#991b1b"
+            stroke={chartColors.danger700}
             strokeDasharray="4 3"
             strokeWidth="1.5"
           />
@@ -122,14 +123,14 @@ export function CycleTimeScatterplot({
             y1={avgY}
             x2={chartWidth - paddingRight}
             y2={avgY}
-            stroke="#059669"
+            stroke={chartColors.success}
             strokeWidth="2"
           />
           <text
             x={chartWidth - paddingRight}
             y={avgY - 6}
             textAnchor="end"
-            className="text-[9px] font-bold fill-emerald-700 dark:fill-emerald-400"
+            className="text-[9px] font-bold fill-success-700 dark:fill-success-400"
           >
             TB: {averageDays ?? '—'} NGÀY
           </text>
@@ -154,7 +155,7 @@ export function CycleTimeScatterplot({
                     y1={cy}
                     x2={cx}
                     y2={paddingTop + innerHeight}
-                    stroke="#dc2626"
+                    stroke={chartColors.danger}
                     strokeDasharray="2 2"
                     strokeWidth="1"
                     opacity="0.3"
@@ -166,8 +167,8 @@ export function CycleTimeScatterplot({
                   cx={cx}
                   cy={cy}
                   r={isHovered ? 6 : isOutlier ? 5 : 4}
-                  fill={isOutlier ? '#dc2626' : '#0d9488'}
-                  stroke="#ffffff"
+                  fill={isOutlier ? chartColors.danger : chartColors.primary}
+                  stroke={chartColors.white}
                   strokeWidth="1.5"
                   className="transition-all"
                 />
@@ -190,7 +191,7 @@ export function CycleTimeScatterplot({
                     <text
                       x="10"
                       y="18"
-                      className="text-[10px] font-bold fill-white"
+                      className="text-[10px] font-bold fill-whiteboard"
                     >
                       {pt.isOutlier ? '🔴 DỊ BIỆT (OUTLIER) ' : ''}
                       {pt.taskCode}
@@ -205,7 +206,7 @@ export function CycleTimeScatterplot({
                     <text
                       x="10"
                       y="46"
-                      className="text-[9px] font-semibold fill-amber-300"
+                      className="text-[9px] font-semibold fill-warning-300"
                     >
                       Cycle Time: {pt.cycleTimeDays} ngày ({pt.assigneeName})
                     </text>
@@ -246,7 +247,7 @@ export function CycleTimeScatterplot({
           <span className="text-xs text-neutral-400">Xếp hạng theo độ trễ thời gian chu kỳ</span>
         </div>
 
-        <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl overflow-hidden shadow-2xs">
+        <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl overflow-hidden shadow-2xs">
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-50 dark:bg-neutral-900/60 text-neutral-500 font-semibold border-b border-neutral-200 dark:border-neutral-700">
               <tr>
@@ -303,7 +304,7 @@ export function CycleTimeScatterplot({
         {/* Manager Recommendation */}
         <div className="p-3 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 rounded-xl flex items-center justify-between text-xs text-neutral-700 dark:text-neutral-300">
           <div className="flex items-center gap-2">
-            <span className="text-emerald-600 font-bold">💡 Khuyến nghị quản lý:</span>
+            <span className="text-success-600 font-bold">💡 Khuyến nghị quản lý:</span>
             <span>
               Tác vụ vượt quá 5.0 ngày chiếm 16.6% trong sprint này, cần phân tích nguyên nhân nghẽn
               mã tại buổi Retro.

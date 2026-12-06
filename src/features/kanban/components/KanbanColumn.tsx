@@ -85,9 +85,9 @@ export function KanbanColumn({
             <span
               className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${
                 isOverWIP
-                  ? 'bg-danger-600 text-white animate-pulse'
+                  ? 'bg-danger-600 text-whiteboard animate-pulse'
                   : isAtWIP
-                  ? 'bg-amber-100 text-amber-800'
+                  ? 'bg-warning-100 text-warning-800'
                   : 'bg-neutral-200 text-neutral-700'
               }`}
             >

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { chartColors } from '@/lib/chartColors'
 import { Icon } from '@/components/ui'
 import type { WipRunPoint } from '../types'
 
@@ -53,7 +54,7 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
 
         <div className="flex items-center gap-4 text-xs text-neutral-600 dark:text-neutral-400">
           <div className="flex items-center gap-1.5">
-            <span className="w-4 h-0.5 bg-teal-700 dark:bg-teal-400 inline-block" />
+            <span className="w-4 h-0.5 bg-primary-700 dark:bg-primary-400 inline-block" />
             <span>WIP thực tế (hàng ngày)</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -104,7 +105,7 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
             y1={limitY}
             x2={chartWidth - paddingRight}
             y2={limitY}
-            stroke="#737373"
+            stroke={chartColors.neutral}
             strokeDasharray="4 3"
             strokeWidth="1.5"
           />
@@ -121,7 +122,7 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
           <polyline
             points={pointsString}
             fill="none"
-            stroke="#0d9488"
+            stroke={chartColors.primary}
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -142,7 +143,7 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
                     y1={paddingTop}
                     x2={cx}
                     y2={paddingTop + innerHeight}
-                    stroke="#0d9488"
+                    stroke={chartColors.primary}
                     strokeDasharray="2 2"
                     strokeWidth="1"
                     opacity="0.4"
@@ -154,8 +155,8 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
                   cx={cx}
                   cy={cy}
                   r={isHovered ? 5.5 : 3.5}
-                  fill="#ffffff"
-                  stroke="#0f766e"
+                  fill={chartColors.white}
+                  stroke={chartColors.primary600}
                   strokeWidth={isHovered ? 2.5 : 2}
                   className="transition-all"
                 />
@@ -175,7 +176,7 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
                       x="0"
                       y="-8"
                       textAnchor="middle"
-                      className="text-[10px] font-semibold fill-white"
+                      className="text-[10px] font-semibold fill-whiteboard"
                     >
                       {d.date}: {d.actualWip} thẻ
                     </text>
@@ -200,8 +201,8 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
       </div>
 
       {/* Assessment footer callout (S10-01) */}
-      <div className="p-3 bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-xl flex items-center gap-2.5 text-xs text-emerald-900 dark:text-emerald-200">
-        <Icon name="check-circle" size={16} className="text-emerald-600 shrink-0" />
+      <div className="p-3 bg-success-50/60 dark:bg-success-900/30 border border-success-200 dark:border-success-800/60 rounded-xl flex items-center gap-2.5 text-xs text-success-900 dark:text-success-200">
+        <Icon name="check-circle" size={16} className="text-success-600 shrink-0" />
         <div>
           <strong>Đánh giá điều phối:</strong> BE chưa cung cấp lịch sử WIP để đánh giá xu hướng và nút thắt trong kỳ.
         </div>

@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { useState, useId } from 'react'
 import { Icon } from '@/components/ui'
@@ -246,7 +247,7 @@ export function AddMemberModal({
             <label htmlFor={deptSelectId} className="block text-body-sm font-medium text-neutral-800 mb-1.5">
               Phòng ban phân bổ
             </label>
-            <select
+            <DropdownSelect
               id={deptSelectId}
               value={departmentId}
               onChange={(e) => setDepartmentId(e.target.value)}
@@ -258,7 +259,7 @@ export function AddMemberModal({
                   {dept.name} ({dept.code})
                 </option>
               ))}
-            </select>
+            </DropdownSelect>
           </div>
 
           {/* Role Radio Cards */}

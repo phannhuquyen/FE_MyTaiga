@@ -48,7 +48,7 @@ export function AdminPage() {
   }
 
   return (
-    <div className="min-h-full bg-neutral-950 text-neutral-200">
+    <div className="min-h-full bg-neutral-900 text-neutral-200">
       {/* Top Navigation Tabs Header */}
       <div className="bg-neutral-900 border-b border-neutral-800 px-4 sm:px-8">
         <div className="flex items-center gap-8 -mb-px">
@@ -58,7 +58,7 @@ export function AdminPage() {
             className={cn(
               'py-4 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2',
               activeTab === 'users'
-                ? 'border-emerald-500 text-emerald-400'
+                ? 'border-success-500 text-success-400'
                 : 'border-transparent text-neutral-400 hover:text-neutral-100',
             )}
           >
@@ -72,7 +72,7 @@ export function AdminPage() {
             className={cn(
               'py-4 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2',
               activeTab === 'permissions'
-                ? 'border-emerald-500 text-emerald-400'
+                ? 'border-success-500 text-success-400'
                 : 'border-transparent text-neutral-400 hover:text-neutral-100',
             )}
           >
@@ -86,7 +86,7 @@ export function AdminPage() {
             className={cn(
               'py-4 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2',
               activeTab === 'settings'
-                ? 'border-emerald-500 text-emerald-400'
+                ? 'border-success-500 text-success-400'
                 : 'border-transparent text-neutral-400 hover:text-neutral-100',
             )}
           >
@@ -100,7 +100,7 @@ export function AdminPage() {
             className={cn(
               'py-4 text-xs font-bold border-b-2 transition-colors cursor-pointer flex items-center gap-2',
               activeTab === 'logs'
-                ? 'border-emerald-500 text-emerald-400'
+                ? 'border-success-500 text-success-400'
                 : 'border-transparent text-neutral-400 hover:text-neutral-100',
             )}
           >

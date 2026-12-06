@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useProjectContext } from '@/features/projects/projectContext'
 import { useState, useEffect, useCallback } from 'react'
 import { useQuickCreate } from '@/hooks/useQuickCreate'
@@ -8,6 +9,7 @@ import { useProjectMembers } from '@/features/projects/useProjectMembers'
 import { bugService } from './services/bugService'
 import { BugDetailView } from './components/BugDetailView'
 import { CreateBugModal } from './components/CreateBugModal'
+import { AssigneePickerPopover } from './components/AssigneePickerPopover'
 
 export default function BugsPage() {
   const project = useProjectContext()
@@ -16,7 +18,7 @@ export default function BugsPage() {
   const members = useProjectMembers(numericProjectId)
 
   const [searchParams, setSearchParams] = useSearchParams()
-  const bugIdParam = searchParams.get('id')
+  const bugIdParam = searchParams.get('id') ?? searchParams.get('code')
 
   // List state
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -41,6 +43,9 @@ export default function BugsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   useQuickCreate(setIsCreateModalOpen)
   const [isLoading, setIsLoading] = useState(false)
+  const [activeAssigneeBugId, setActiveAssigneeBugId] = useState<string | null>(null)
+  const [updatingBugId, setUpdatingBugId] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   // Fetch bugs
   const loadBugs = useCallback(async () => {
@@ -96,8 +101,30 @@ export default function BugsPage() {
   }
 
   const handleCreateBug = async (payload: CreateBugPayload) => {
-    await bugService.createBug(payload)
+    await bugService.createBug(payload, numericProjectId)
     await loadBugs()
+  }
+
+  const handleStatusChange = async (bug: BugItem, status: BugStatus) => {
+    if (status === bug.status) return
+    setUpdatingBugId(bug.id)
+    setActionError(null)
+    try {
+      const updated = await bugService.updateBugStatus(bug.id, status)
+      setBugs(items => items.map(item => item.id === updated.id ? { ...item, status: updated.status, updatedAt: updated.updatedAt } : item))
+      setSelectedBug(current => current?.id === updated.id ? { ...current, status: updated.status, updatedAt: updated.updatedAt } : current)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Không thể đổi trạng thái Bug.')
+    } finally {
+      setUpdatingBugId(null)
+    }
+  }
+
+  const handleAssigneeChange = async (bug: BugItem, assigneeId?: string) => {
+    setActionError(null)
+    const updated = await bugService.assignBug(bug.id, assigneeId)
+    setBugs(items => items.map(item => item.id === updated.id ? updated : item))
+    setSelectedBug(current => current?.id === updated.id ? { ...current, assignee: updated.assignee } : current)
   }
 
   const handleBugUpdated = (updated: BugItem) => {
@@ -139,9 +166,9 @@ export default function BugsPage() {
       case 'blocker':
         return <span className="w-2 h-2 rounded-full bg-danger-500 inline-block mr-1.5" />
       case 'major':
-        return <span className="w-2 h-2 rounded-full bg-amber-600 inline-block mr-1.5" />
+        return <span className="w-2 h-2 rounded-full bg-warning-600 inline-block mr-1.5" />
       case 'minor':
-        return <span className="w-2 h-2 rounded-full bg-teal-600 inline-block mr-1.5" />
+        return <span className="w-2 h-2 rounded-full bg-primary-600 inline-block mr-1.5" />
       default:
         return <span className="w-2 h-2 rounded-full bg-neutral-400 inline-block mr-1.5" />
     }
@@ -162,30 +189,14 @@ export default function BugsPage() {
 
   const getStatusDot = (status: BugStatus) => {
     switch (status) {
-      case 'open':
-      case 'reopened':
-        return <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1.5" />
+      case 'new':
+        return <span className="w-2 h-2 rounded-full bg-success-500 inline-block mr-1.5" />
       case 'in_progress':
-        return <span className="w-2 h-2 rounded-full bg-amber-700 inline-block mr-1.5" />
+        return <span className="w-2 h-2 rounded-full bg-warning-700 inline-block mr-1.5" />
       case 'resolved':
-        return <span className="w-2 h-2 rounded-full bg-teal-500 inline-block mr-1.5" />
+        return <span className="w-2 h-2 rounded-full bg-primary-500 inline-block mr-1.5" />
       case 'closed':
         return <span className="w-2 h-2 rounded-full bg-neutral-400 inline-block mr-1.5" />
-    }
-  }
-
-  const getStatusLabel = (status: BugStatus) => {
-    switch (status) {
-      case 'reopened':
-        return 'Mở lại'
-      case 'open':
-        return 'Mở'
-      case 'in_progress':
-        return 'Đang xử lý'
-      case 'resolved':
-        return 'Đã sửa'
-      case 'closed':
-        return 'Đóng'
     }
   }
 
@@ -205,6 +216,7 @@ export default function BugsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      {actionError && <p role="alert" className="rounded-lg border border-error-200 bg-error-50 px-3 py-2 text-sm text-error-700">{actionError}</p>}
       {loadError && <p role="alert" className="text-sm text-danger-700">{loadError}</p>}
       {/* Breadcrumb & Header (S11-01) */}
       <div>
@@ -232,7 +244,7 @@ export default function BugsPage() {
             <button
               type="button"
               onClick={handleExportCSV}
-              className="px-3.5 py-2 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5"
+              className="px-3.5 py-2 bg-whiteboard dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5"
             >
               <Icon name="download" size={14} />
               <span>Xuất dữ liệu</span>
@@ -240,7 +252,7 @@ export default function BugsPage() {
             <button
               type="button"
               onClick={() => setIsCreateModalOpen(true)}
-              className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-whiteboard rounded-lg text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Icon name="plus" size={15} />
               <span>Báo cáo Bug</span>
@@ -250,7 +262,7 @@ export default function BugsPage() {
       </div>
 
       {/* Filter Bar (S11-01) */}
-      <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-3.5 shadow-2xs space-y-3">
+      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-3.5 shadow-2xs space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             {/* Search */}
@@ -273,46 +285,45 @@ export default function BugsPage() {
             </div>
 
             {/* Status Filter */}
-            <select
+            <DropdownSelect
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value)
                 setCurrentPage(1)
               }}
-              className="text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              className="text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-900 px-3 py-1.5 text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary-500"
             >
               <option value="all">Trạng thái: Tất cả</option>
-              <option value="open">Mở</option>
-              <option value="reopened">Mở lại</option>
+              <option value="new">Mới (New)</option>
               <option value="in_progress">Đang xử lý</option>
               <option value="resolved">Đã sửa</option>
               <option value="closed">Đóng</option>
-            </select>
+            </DropdownSelect>
 
             {/* Severity Filter */}
-            <select
+            <DropdownSelect
               value={severityFilter}
               onChange={(e) => {
                 setSeverityFilter(e.target.value)
                 setCurrentPage(1)
               }}
-              className="text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              className="text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-900 px-3 py-1.5 text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary-500"
             >
               <option value="all">Mức độ: Tất cả</option>
               <option value="blocker">Chặn (Blocker)</option>
               <option value="major">Nặng (Major)</option>
               <option value="minor">Vừa (Minor)</option>
               <option value="trivial">Nhẹ (Trivial)</option>
-            </select>
+            </DropdownSelect>
 
             {/* Assignee Filter */}
-            <select
+            <DropdownSelect
               value={assigneeFilter}
               onChange={(e) => {
                 setAssigneeFilter(e.target.value)
                 setCurrentPage(1)
               }}
-              className="text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              className="text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-900 px-3 py-1.5 text-neutral-700 dark:text-neutral-300 focus:outline-none focus:ring-1 focus:ring-primary-500"
             >
               <option value="all">Người xử lý: Tất cả</option>
               {members.map((a) => (
@@ -321,7 +332,7 @@ export default function BugsPage() {
                 </option>
               ))}
               <option value="unassigned">Chưa gán</option>
-            </select>
+            </DropdownSelect>
 
             {/* Reset */}
             <button
@@ -341,11 +352,11 @@ export default function BugsPage() {
               <strong className="text-neutral-900 dark:text-neutral-100">{stats.blockerCount}</strong> Chặn
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-600" />
+              <span className="w-2 h-2 rounded-full bg-warning-600" />
               <strong className="text-neutral-900 dark:text-neutral-100">{stats.majorCount}</strong> Nặng
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-teal-600" />
+              <span className="w-2 h-2 rounded-full bg-primary-600" />
               <strong className="text-neutral-900 dark:text-neutral-100">{stats.mediumMinorCount}</strong> Vừa & Nhẹ
             </span>
           </div>
@@ -353,7 +364,7 @@ export default function BugsPage() {
       </div>
 
       {/* Table (S11-01) */}
-      <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl overflow-hidden shadow-2xs">
+      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-50 dark:bg-neutral-900/80 text-neutral-500 dark:text-neutral-400 font-semibold border-b border-neutral-200 dark:border-neutral-700">
@@ -412,27 +423,40 @@ export default function BugsPage() {
                     </td>
 
                     {/* Status */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center text-neutral-800 dark:text-neutral-200">
+                    <td className="py-3.5 px-4 whitespace-nowrap" onClick={event => event.stopPropagation()}>
+                      <div className="relative inline-flex items-center">
                         {getStatusDot(bug.status)}
-                        {getStatusLabel(bug.status)}
-                      </span>
+                        <DropdownSelect
+                          aria-label={`Trạng thái BUG ${bug.code}`}
+                          value={bug.status}
+                          disabled={updatingBugId === bug.id}
+                          onChange={event => void handleStatusChange(bug, event.target.value as BugStatus)}
+                          className="appearance-none cursor-pointer rounded-md bg-transparent py-1 pl-0.5 pr-6 text-xs font-medium text-neutral-800 hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:text-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-60"
+                        >
+                          <option value="new">Mới (New)</option>
+                          <option value="in_progress">Đang xử lý</option>
+                          <option value="resolved">Đã sửa</option>
+                          <option value="closed">Đóng</option>
+                        </DropdownSelect>
+                        <Icon name="chevron-down" size={13} className="pointer-events-none absolute right-1 text-neutral-500" />
+                      </div>
                     </td>
 
                     {/* Assignee */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="relative py-3.5 px-4 whitespace-nowrap" onClick={event => event.stopPropagation()}>
                       {bug.assignee ? (
-                        <div className="flex items-center gap-2">
-                          <div className="w-5 h-5 rounded-full bg-primary-100 text-primary-800 font-bold flex items-center justify-center text-[10px]">
-                            {bug.assignee.avatar || 'MQ'}
-                          </div>
-                          <span className="text-neutral-800 dark:text-neutral-200 font-medium">
-                            {bug.assignee.name}
-                          </span>
-                        </div>
+                        <button type="button" onClick={() => setActiveAssigneeBugId(activeAssigneeBugId === bug.id ? null : bug.id)} className="inline-flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-700">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-100 text-[10px] font-bold text-primary-800">{bug.assignee.avatar || 'U'}</span>
+                          <span className="max-w-28 truncate font-medium">{bug.assignee.name}</span>
+                          <Icon name="chevron-down" size={13} className="text-neutral-500" />
+                        </button>
                       ) : (
-                        <span className="text-neutral-400 italic">Chưa gán</span>
+                        <button type="button" onClick={() => setActiveAssigneeBugId(activeAssigneeBugId === bug.id ? null : bug.id)} className="inline-flex items-center gap-2 rounded-md px-1.5 py-1 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-700">
+                          <span className="italic">Chưa gán</span>
+                          <Icon name="chevron-down" size={13} className="text-neutral-500" />
+                        </button>
                       )}
+                      {activeAssigneeBugId === bug.id && <AssigneePickerPopover compact currentAssignee={bug.assignee} onClose={() => setActiveAssigneeBugId(null)} onSelect={assigneeId => handleAssigneeChange(bug, assigneeId)} />}
                     </td>
 
                     {/* Created Date */}
@@ -476,7 +500,7 @@ export default function BugsPage() {
                   onClick={() => setCurrentPage(pageNum)}
                   className={`w-7 h-7 rounded-md font-semibold transition-colors ${
                     isActive
-                      ? 'bg-primary-600 text-white'
+                      ? 'bg-primary-600 text-whiteboard'
                       : 'border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
                   }`}
                 >

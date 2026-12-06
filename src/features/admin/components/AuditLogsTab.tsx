@@ -38,7 +38,7 @@ export function AuditLogsTab() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-neutral-100 flex items-center gap-2">
-            <Icon name="clock" size={20} className="text-emerald-500" />
+            <Icon name="clock" size={20} className="text-success-500" />
             <span>Nhật ký Kiểm toán Hệ thống (Audit Logs)</span>
           </h2>
           <p className="text-body-sm text-neutral-400 mt-0.5">
@@ -68,7 +68,7 @@ export function AuditLogsTab() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-neutral-800 bg-neutral-950/60 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
+              <tr className="border-b border-neutral-800 bg-neutral-900/60 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
                 <th className="py-3 px-4">Thời gian (UTC)</th>
                 <th className="py-3 px-4">Người thực hiện</th>
                 <th className="py-3 px-4">Hành động</th>
@@ -80,7 +80,7 @@ export function AuditLogsTab() {
               {isLoading ? (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-neutral-500">
-                    <Icon name="refresh" size={24} className="animate-spin mx-auto mb-2 text-emerald-500" />
+                    <Icon name="refresh" size={24} className="animate-spin mx-auto mb-2 text-success-500" />
                     <span>Đang tải nhật ký kiểm toán...</span>
                   </td>
                 </tr>
@@ -100,7 +100,7 @@ export function AuditLogsTab() {
                       User #{log.userId}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-800/50">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-success-900 text-success-400 border border-success-800/50">
                         {log.action}
                       </span>
                     </td>
@@ -119,7 +119,7 @@ export function AuditLogsTab() {
 
         {/* Pagination Footer */}
         {total > pageSize && (
-          <div className="p-4 border-t border-neutral-800 flex items-center justify-between text-body-sm text-neutral-400 bg-neutral-950/40">
+          <div className="p-4 border-t border-neutral-800 flex items-center justify-between text-body-sm text-neutral-400 bg-neutral-900/40">
             <div>
               Hiển thị <span className="font-semibold text-neutral-200">{(page - 1) * pageSize + 1}</span> -{' '}
               <span className="font-semibold text-neutral-200">{Math.min(page * pageSize, total)}</span> trong{' '}

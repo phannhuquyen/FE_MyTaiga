@@ -2,7 +2,7 @@ export type SprintStatus = 'active' | 'planned' | 'draft' | 'closed'
 
 export interface SprintWorkItem {
   id: string
-  code: string // e.g. "#SB-139"
+  code: string // e.g. "#PBI-139"
   title: string
   assigneeName?: string
   assigneeAvatar?: string

@@ -124,7 +124,7 @@ export function CloseBugModal({ isOpen, bug, onClose, onConfirm }: CloseBugModal
               value={resolutionNote}
               onChange={(e) => setResolutionNote(e.target.value)}
               placeholder="Ghi nhận phương pháp sửa lỗi, PR liên quan hoặc lý do đóng..."
-              className="w-full text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-2.5 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500 leading-relaxed"
+              className="w-full text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-800 p-2.5 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500 leading-relaxed"
             />
             <p className="text-[11px] text-neutral-400 mt-1 flex items-center gap-1">
               <Icon name="info" size={13} />
@@ -161,7 +161,7 @@ export function CloseBugModal({ isOpen, bug, onClose, onConfirm }: CloseBugModal
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 text-sm font-semibold text-whiteboard bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Icon name="check" size={16} />
               {isSubmitting ? 'Đang đóng...' : 'Xác nhận đóng Bug'}

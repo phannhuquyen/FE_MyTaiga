@@ -57,7 +57,7 @@ export function Header({
   return (
     <header
       className={cn(
-        'h-14 bg-whiteboard/95 backdrop-blur-md border-b border-primary-100 px-4 sm:px-6 flex items-center justify-between shrink-0 gap-4 shadow-[0_1px_12px_rgb(17_71_63/0.04)]',
+        'h-14 bg-whiteboard/95 backdrop-blur-md border-b border-primary-100 px-4 sm:px-6 flex items-center justify-between shrink-0 gap-4 shadow-[0_1px_12px_rgb(42_24_12/0.04)]',
         className,
       )}
     >
@@ -133,8 +133,8 @@ export function Header({
 
         {/* Admin Pill Badge (S14-01, S14-05, S14-06, S14-07) */}
         {isAdminRoute && (
-          <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 shadow-2xs shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
+          <div className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-danger-50 border border-danger-200 text-danger-700 shadow-2xs shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-danger-600" />
             <span>Admin: {user?.name ?? 'Quản trị viên'} (Quản trị viên)</span>
           </div>
         )}
@@ -144,7 +144,7 @@ export function Header({
           <button
             type="button"
             onClick={onQuickCreate}
-            className="inline-flex items-center gap-1 bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-whiteboard text-body-sm font-medium px-3 py-1.5 rounded transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 active:translate-y-0 shadow-sm hover:shadow-md hover:shadow-primary-500/20 cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-whiteboard text-body-sm font-medium px-3 py-1.5 rounded transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 active:translate-y-0 shadow-sm hover:shadow-md hover:shadow-primary-500/20 cursor-pointer shrink-0"
           >
             <Icon name="plus" size={16} />
             <span>Tạo</span>

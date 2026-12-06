@@ -170,7 +170,7 @@ function mapBeUserToAdminUser(beUser: AdminUserData, currentUserId?: string | nu
     projectAccess: beUser.systemRole === 'ADMIN' ? 'Toàn quyền (Tất cả dự án)' : 'Theo phân quyền dự án',
     department: 'Ban Kỹ thuật & Quản trị',
     avatarCode: initials,
-    bgColor: beUser.systemRole === 'ADMIN' ? 'bg-emerald-700' : 'bg-neutral-600',
+    bgColor: beUser.systemRole === 'ADMIN' ? 'bg-success-700' : 'bg-neutral-600',
     isSelf,
     isOwner: beUser.systemRole === 'ADMIN',
   }
@@ -299,7 +299,7 @@ class AdminService {
         projectAccess: 'Theo phân quyền dự án',
         department: payload.department || 'Kỹ thuật phần mềm (Engineering)',
         avatarCode: payload.name.slice(0, 2).toUpperCase(),
-        bgColor: 'bg-emerald-600',
+        bgColor: 'bg-success-600',
         isSelf: String(newUserId) === currentUserId,
       }
 

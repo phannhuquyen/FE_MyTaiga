@@ -33,3 +33,7 @@ Bộ khởi tạo ngữ cảnh cho agent code frontend React theo Figma, có tư
 - Dữ liệu demo tập trung trong mock files/services; component dùng `useState` hoặc custom hooks để tương tác.
 
 **Lưu ý Tailwind/SCSS:** Tailwind CSS v4 không được thiết kế để dùng như một preprocessor cùng Sass. Nếu repo chưa khởi tạo và bạn bắt buộc dùng Sass nhiều, agent cần nêu trade-off Tailwind v3 vs v4 trước khi cài. Nếu repo đã có version, không tự upgrade/downgrade. Không dùng `@apply` Tailwind trong SCSS; giữ Tailwind CSS và SCSS ở các file/đường xử lý riêng.
+
+## AI Backlog Refiner
+
+Mở dự án → Backlog → **AI Backlog Refiner** để tạo bản nháp từ yêu cầu hoặc rà soát PBI hiện có. Chạy `npm run dev:chatbot` cùng `npm run dev` và Backend .NET như trước. Hướng dẫn, giới hạn và bằng chứng kiểm thử: [AI_BACKLOG_REFINER.md](docs/AI_BACKLOG_REFINER.md).

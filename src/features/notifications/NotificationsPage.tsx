@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useProjectName } from '@/features/projects/useProjectName'
 import { Avatar } from '@/components/ui/Avatar'
 import { useState, useEffect, useMemo } from 'react'
@@ -63,26 +64,16 @@ export function NotificationsPage() {
     setActionError(ok ? null : 'Không thể đánh dấu tất cả đã đọc. Vui lòng thử lại.')
   }
 
-  const handleResetDemo = () => {
-    notificationService.resetDemoNotifications()
-    setCurrentPage(1)
-  }
-
-  const handleClearForEmptyDemo = () => {
-    notificationService.clearAllForEmptyDemo()
-    setCurrentPage(1)
-  }
-
   const getCategoryBadgeClass = (category: string) => {
     switch (category) {
       case 'mention':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+        return 'bg-success-50 text-success-700 border-success-200 dark:bg-success-900/40 dark:text-success-300 dark:border-success-800'
       case 'wip_alert':
-        return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
+        return 'bg-warning-50 text-warning-700 border-warning-200 dark:bg-warning-900/40 dark:text-warning-300 dark:border-warning-800'
       case 'attachment':
         return 'bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700'
       case 'bug':
-        return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'
+        return 'bg-danger-50 text-danger-700 border-danger-200 dark:bg-danger-900/40 dark:text-danger-300 dark:border-danger-800'
       case 'deadline':
         return 'bg-danger-50 text-danger-700 border-danger-200 dark:bg-danger-950/40 dark:text-danger-300 dark:border-danger-800'
       case 'sprint':
@@ -130,15 +121,6 @@ export function NotificationsPage() {
             <span>Đánh dấu tất cả là đã đọc</span>
           </button>
 
-          {/* Demo toggle: Reset / Empty */}
-          <button
-            type="button"
-            onClick={rawNotifications.length === 0 ? handleResetDemo : handleClearForEmptyDemo}
-            title={rawNotifications.length === 0 ? 'Khôi phục dữ liệu demo' : 'Giả lập trạng thái rỗng'}
-            className="p-2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
-          >
-            <Icon name="sliders" size={18} />
-          </button>
         </div>
       </div>
 
@@ -178,7 +160,7 @@ export function NotificationsPage() {
         >
           <span>Chưa đọc</span>
           {unreadCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[11px] bg-emerald-500 text-whiteboard font-bold">
+            <span className="px-1.5 py-0.2 rounded-full text-[11px] bg-success-500 text-whiteboard font-bold">
               {unreadCount}
             </span>
           )}
@@ -245,7 +227,7 @@ export function NotificationsPage() {
         {/* Project & Date Filters */}
         <div className="flex items-center gap-2 shrink-0">
           <div className="relative">
-            <select
+            <DropdownSelect
               value={projectFilter}
               disabled title="BE chưa cung cấp projectId cho thông báo"
               onChange={(e) => setProjectFilter(e.target.value)}
@@ -254,7 +236,7 @@ export function NotificationsPage() {
               <option value="all">Dự án: Tất cả</option>
               <option disabled>BE chưa hỗ trợ lọc dự án</option>
 
-            </select>
+            </DropdownSelect>
             <span className="absolute left-2.5 top-2.5 text-neutral-400 pointer-events-none">
               <Icon name="folder" size={14} />
             </span>
@@ -264,7 +246,7 @@ export function NotificationsPage() {
           </div>
 
           <div className="relative">
-            <select
+            <DropdownSelect
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value as '7d' | '14d' | '30d' | 'all')}
               className="text-xs appearance-none pl-7 pr-8 py-2 bg-paper-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-300 cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary-500"
@@ -273,7 +255,7 @@ export function NotificationsPage() {
               <option value="14d">Khoảng thời gian: 14 ngày qua</option>
               <option value="30d">Khoảng thời gian: 30 ngày qua</option>
               <option value="all">Tất cả thời gian</option>
-            </select>
+            </DropdownSelect>
             <span className="absolute left-2.5 top-2.5 text-neutral-400 pointer-events-none">
               <Icon name="calendar" size={14} />
             </span>
@@ -313,14 +295,6 @@ export function NotificationsPage() {
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleResetDemo}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary-700 hover:bg-primary-800 text-whiteboard text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
-            >
-              <Icon name="archive" size={16} />
-              <span>Xem tất cả thông báo đã lưu</span>
-            </button>
             <Link
               to={activeProjectId ? `/projects/${activeProjectId}/kanban` : '/projects'}
               className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 hover:underline inline-flex items-center gap-1 cursor-pointer"
@@ -331,7 +305,7 @@ export function NotificationsPage() {
           </div>
           <div className="pt-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-500">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="w-1.5 h-1.5 rounded-full bg-success-500" />
               Hệ thống đồng bộ tức thời: Hoạt động bình thường
             </span>
           </div>
@@ -386,7 +360,7 @@ export function NotificationsPage() {
                               <Icon name="sprint" size={16} />
                             </div>
                           ) : notif.category === 'bug' ? (
-                            <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300 flex items-center justify-center font-bold">
+                            <div className="w-8 h-8 rounded-lg bg-danger-50 text-danger-700 dark:bg-danger-900 dark:text-danger-300 flex items-center justify-center font-bold">
                               <Icon name="bug" size={16} />
                             </div>
                           ) : notif.category === 'attachment' ? (
@@ -560,7 +534,7 @@ export function NotificationsPage() {
                 <td className="py-3 px-3 text-right">
                   <button
                     type="button"
-                    onClick={() => navigate(activeProjectId ? `/projects/${activeProjectId}/kanban?taskId=task-218` : '/projects')}
+                    onClick={() => navigate(activeProjectId ? `/projects/${activeProjectId}/kanban?id=218` : '/projects')}
                     className="px-2.5 py-1 text-xs border border-neutral-300 dark:border-neutral-700 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer font-medium"
                   >
                     Điều chỉnh hạn
@@ -576,15 +550,15 @@ export function NotificationsPage() {
                 </td>
                 <td className="py-3 px-3">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-5 h-5 rounded-full bg-amber-600 text-whiteboard text-[10px] flex items-center justify-center font-bold">
+                    <span className="w-5 h-5 rounded-full bg-warning-600 text-whiteboard text-[10px] flex items-center justify-center font-bold">
                       TH
                     </span>
                     <span>Thanh Hà</span>
                   </div>
                 </td>
                 <td className="py-3 px-3">
-                  <span className="inline-flex items-center gap-1 text-amber-600 font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+                  <span className="inline-flex items-center gap-1 text-warning-700 font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-warning-600" />
                     Chờ duyệt
                   </span>
                 </td>

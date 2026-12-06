@@ -1,5 +1,7 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState, useId } from 'react'
 import { Icon } from '@/components/ui'
+import { DATA_COLOR_PALETTE } from '@/lib/dataColorPalette'
 import type { Member } from '../types'
 
 interface AddDepartmentModalProps {
@@ -14,13 +16,7 @@ interface AddDepartmentModalProps {
   }) => Promise<void>
 }
 
-const COLOR_OPTIONS = [
-  { value: '#076859', label: 'Teal Đậm' },
-  { value: '#9c4221', label: 'Rust Đỏ' },
-  { value: '#475569', label: 'Slate Xám' },
-  { value: '#262626', label: 'Dark Than' },
-]
-
+// data color: user-selected department palette; preserve saved values.
 export function AddDepartmentModal({
   isOpen,
   onClose,
@@ -30,7 +26,7 @@ export function AddDepartmentModal({
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [leadId, setLeadId] = useState('')
-  const [color, setColor] = useState(COLOR_OPTIONS[0].value)
+  const [color, setColor] = useState<string>(DATA_COLOR_PALETTE[0].value)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const nameInputId = useId()
@@ -152,7 +148,7 @@ export function AddDepartmentModal({
               </label>
               <span className="text-xs text-neutral-400">Tùy chọn</span>
             </div>
-            <select
+            <DropdownSelect
               id={leadSelectId}
               value={leadId}
               onChange={(e) => setLeadId(e.target.value)}
@@ -164,7 +160,7 @@ export function AddDepartmentModal({
                   {m.name} - {m.roleTitle} ({m.departmentName})
                 </option>
               ))}
-            </select>
+            </DropdownSelect>
             <p className="text-xs text-neutral-500 mt-1">
               Người chịu trách nhiệm phân luồng hạng mục công việc và ký duyệt release sprint.
             </p>
@@ -176,7 +172,7 @@ export function AddDepartmentModal({
               Nhãn màu nhận diện
             </label>
             <div className="flex items-center gap-3">
-              {COLOR_OPTIONS.map((c) => (
+              {DATA_COLOR_PALETTE.map((c) => (
                 <button
                   key={c.value}
                   type="button"

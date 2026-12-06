@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState, useId, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '@/services/api'
@@ -79,8 +80,8 @@ export function QuickCreateTaskModal({
         </div>
 
         {error && (
-          <div className="p-2.5 bg-danger-50 border border-danger-200 text-danger-700 text-xs rounded flex items-center gap-1.5">
-            <Icon name="alert-circle" size={14} className="shrink-0 text-danger-500" />
+          <div className="p-2.5 bg-error-50 border border-error-200 text-error-700 text-xs rounded flex items-center gap-1.5">
+            <Icon name="alert-circle" size={14} className="shrink-0 text-error-500" />
             <span>{error}</span>
           </div>
         )}
@@ -89,7 +90,7 @@ export function QuickCreateTaskModal({
         <div className="space-y-1">
           <div className="flex justify-between items-center text-xs font-semibold text-neutral-700">
             <label htmlFor="task-title">
-              Tiêu đề tác vụ <span className="text-danger-500">*</span>
+              Tiêu đề tác vụ <span className="text-error-500">*</span>
             </label>
             <span className="text-neutral-400 font-normal">Bắt buộc</span>
           </div>
@@ -116,11 +117,11 @@ export function QuickCreateTaskModal({
             Người thực hiện (Assignee)
           </label>
           <div className="relative">
-            <select
+            <DropdownSelect
               aria-label="Người thực hiện"
               value={assigneeId}
               onChange={(e) => setAssigneeId(e.target.value)}
-              className="w-full text-xs py-2 px-3 border border-neutral-300 rounded bg-white text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-8 cursor-pointer"
+              className="w-full text-xs py-2 px-3 border border-neutral-300 rounded bg-whiteboard text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-8 cursor-pointer"
             >
               <option value="">Chưa giao</option>
               {members.map((m) => (
@@ -128,7 +129,7 @@ export function QuickCreateTaskModal({
                   {m.fullName}
                 </option>
               ))}
-            </select>
+            </DropdownSelect>
             <Icon
               name="chevron-down"
               size={14}
@@ -145,7 +146,7 @@ export function QuickCreateTaskModal({
           <div className="grid grid-cols-4 gap-2">
             {[
               { id: 'urgent', label: 'Khẩn cấp', color: 'text-danger-600', dot: 'bg-danger-500' },
-              { id: 'high', label: 'Cao', color: 'text-amber-700', dot: 'bg-amber-600' },
+              { id: 'high', label: 'Cao', color: 'text-warning-700', dot: 'bg-warning-600' },
               { id: 'medium', label: 'Vừa', color: 'text-primary-600', dot: 'bg-primary-500' },
               { id: 'low', label: 'Thấp', color: 'text-neutral-500', dot: 'bg-neutral-400' },
             ].map((p) => {
@@ -158,7 +159,7 @@ export function QuickCreateTaskModal({
                   className={`flex items-center justify-center gap-1.5 py-2 px-2 text-xs rounded border transition-colors cursor-pointer ${
                     isSelected
                       ? 'border-neutral-800 bg-neutral-100 font-semibold text-neutral-900 shadow-xs'
-                      : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50'
+                      : 'border-neutral-200 bg-whiteboard text-neutral-600 hover:bg-neutral-50'
                   }`}
                 >
                   <span className={`w-2 h-2 rounded-full ${p.dot}`} />
@@ -193,16 +194,16 @@ export function QuickCreateTaskModal({
               Thêm vào cột
             </label>
             <div className="relative">
-              <select
+              <DropdownSelect
                 value={columnId}
                 onChange={(e) => setColumnId(e.target.value as KanbanColumnId)}
-                className="w-full text-xs py-2 px-3 border border-neutral-300 rounded bg-white text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-8 cursor-pointer"
+                className="w-full text-xs py-2 px-3 border border-neutral-300 rounded bg-whiteboard text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-8 cursor-pointer"
               >
                 <option value="todo">Cần làm (Mặc định)</option>
                 <option value="in_progress">Đang làm</option>
                 <option value="review">Đang kiểm tra</option>
                 <option value="done">Hoàn thành</option>
-              </select>
+              </DropdownSelect>
               <Icon
                 name="chevron-down"
                 size={14}

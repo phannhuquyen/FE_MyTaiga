@@ -119,8 +119,8 @@ export function LinkPbiModal({
         </p>
 
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 text-body-sm rounded-md">
-            <Icon name="alert-circle" size={18} className="shrink-0 text-red-600" />
+          <div className="flex items-center gap-2 p-3 bg-error-50 border border-error-200 text-error-700 text-body-sm rounded-md">
+            <Icon name="alert-circle" size={18} className="shrink-0 text-error-600" />
             <span>{error}</span>
           </div>
         )}
@@ -134,7 +134,7 @@ export function LinkPbiModal({
           <input
             type="text"
             placeholder="Tìm theo mã hoặc tiêu đề PBI..."
-            className="w-full pl-9 pr-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            className="w-full pl-9 pr-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

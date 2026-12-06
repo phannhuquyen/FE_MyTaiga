@@ -35,13 +35,18 @@ export function ProjectActionMenu({
   if (!isOpen) return null
 
   const isClosed = project.status === 'closed'
+  const canManageProject = project.canManageProject === true
+  const canEditProject = canManageProject && !isClosed
+  const canReopenProject = project.canReopenProject === true || canManageProject
+  const canToggleStatus = isClosed ? canReopenProject : canManageProject
 
   return (
     <div
       ref={menuRef}
       className="absolute right-0 top-8 z-30 w-52 bg-whiteboard rounded-xl shadow-xl border border-neutral-200 py-1.5 text-body-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150"
     >
-      {/* 1. Chỉnh sửa */}
+      {/* Project Managers can edit project settings. */}
+      {canEditProject && <>
       <button
         type="button"
         onClick={() => {
@@ -53,8 +58,10 @@ export function ProjectActionMenu({
         <Icon name="edit" size={15} className="text-neutral-500" />
         <span>Chỉnh sửa</span>
       </button>
+      </>}
 
-      {/* 2. Đóng dự án / Mở lại */}
+      {/* Managers can close; Managers and system admins can reopen. */}
+      {canToggleStatus && <>
       <button
         type="button"
         onClick={() => {
@@ -68,10 +75,12 @@ export function ProjectActionMenu({
           <span>{isClosed ? 'Mở lại dự án' : 'Đóng dự án'}</span>
         </div>
         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 border border-neutral-200">
-          Khóa
+          {isClosed ? 'Khôi phục' : 'Khóa'}
         </span>
       </button>
+      </>}
 
+      {canManageProject && <>
       {/* Divider */}
       <div className="h-px bg-neutral-200 my-1" />
 
@@ -87,6 +96,7 @@ export function ProjectActionMenu({
         <Icon name="trash" size={15} />
         <span>Xóa dự án</span>
       </button>
+      </>}
     </div>
   )
 }

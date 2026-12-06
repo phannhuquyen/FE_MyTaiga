@@ -84,7 +84,7 @@ export function RemoveMemberModal({
                     <span className="font-medium truncate pr-2">
                       {task.id}: {task.title}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-900 shrink-0">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-warning-100 text-warning-900 shrink-0">
                       {task.status}
                     </span>
                   </div>

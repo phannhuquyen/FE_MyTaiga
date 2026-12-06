@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 import { guides, selectGuides, guideLinks } from './knowledge.mjs'
+import { createRefinerHandler, refinerHealth } from './refiner.mjs'
 
 const envFile = fileURLToPath(new URL('./.env.local', import.meta.url))
 if (existsSync(envFile)) process.loadEnvFile(envFile)
@@ -17,12 +18,15 @@ export function createGuideServer(options = {}) {
   let active = 0
   let daily = { date: '', count: 0 }
   const send = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(body)) }
+  const refine = createRefinerHandler({ fetcher, apiUrl, key, model, send })
   return createServer(async (req, res) => {
     const path = req.url?.split('?')[0]
     if (req.headers.origin && !origins.includes(req.headers.origin)) return send(res, 403, { message: 'Nguồn truy cập không được phép.' })
     if (req.headers.origin) { res.setHeader('Access-Control-Allow-Origin', req.headers.origin); res.setHeader('Vary', 'Origin') }
     if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type' }); return res.end() }
     if (path === '/api/guide/health' && req.method === 'GET') return send(res, 200, { status: 'ok', provider: key ? 'gemini' : 'local-guide', model: key ? model : null })
+    if (path === '/api/refiner/health' && req.method === 'GET') return send(res, 200, await refinerHealth({ fetcher, apiUrl, key }))
+    if (path === '/api/refiner/analyze' && req.method === 'POST') return refine(req, res)
     if (path !== '/api/guide/chat' || req.method !== 'POST') return send(res, 404, { message: 'Không tìm thấy endpoint.' })
     const authorization = req.headers.authorization
     if (!authorization?.startsWith('Bearer ')) return send(res, 401, { message: 'Vui lòng đăng nhập để dùng trợ lý.' })

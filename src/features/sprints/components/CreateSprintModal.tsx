@@ -99,8 +99,8 @@ export function CreateSprintModal({
     >
       <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 text-body-sm rounded-md">
-            <Icon name="alert-circle" size={18} className="shrink-0 text-red-600" />
+          <div className="flex items-center gap-2 p-3 bg-error-50 border border-error-200 text-error-700 text-body-sm rounded-md">
+            <Icon name="alert-circle" size={18} className="shrink-0 text-error-600" />
             <span>{error}</span>
           </div>
         )}
@@ -108,11 +108,11 @@ export function CreateSprintModal({
         {/* Tên Sprint (S7-04) */}
         <div>
           <label className="block text-caption font-semibold text-neutral-700 mb-1">
-            Tên Sprint <span className="text-red-500">*</span>
+            Tên Sprint <span className="text-error-500">*</span>
           </label>
           <input
             type="text"
-            className="w-full px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            className="w-full px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -125,7 +125,7 @@ export function CreateSprintModal({
         <div>
           <div className="flex items-center justify-between mb-1">
             <label className="text-caption font-semibold text-neutral-700">
-              Sprint Goal (Mục tiêu Sprint) <span className="text-red-500">*</span>
+              Sprint Goal (Mục tiêu Sprint) <span className="text-error-500">*</span>
             </label>
             <span className="text-[12px] text-neutral-400">
               {goal.length}/250 ký tự
@@ -134,7 +134,7 @@ export function CreateSprintModal({
           <textarea
             rows={3}
             maxLength={250}
-            className="w-full px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            className="w-full px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
           />
@@ -144,20 +144,20 @@ export function CreateSprintModal({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-caption font-semibold text-neutral-700 mb-1">
-              Ngày bắt đầu <span className="text-red-500">*</span>
+              Ngày bắt đầu <span className="text-error-500">*</span>
             </label>
             <DateInput
               aria-label="Ngày bắt đầu"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               required
-              className="px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 aria-invalid:border-danger-500 disabled:bg-neutral-100 disabled:text-neutral-500"
+              className="px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 aria-invalid:border-error-500 disabled:bg-neutral-100 disabled:text-neutral-500"
             />
           </div>
 
           <div>
             <label className="block text-caption font-semibold text-neutral-700 mb-1">
-              Ngày kết thúc <span className="text-red-500">*</span>
+              Ngày kết thúc <span className="text-error-500">*</span>
             </label>
             <DateInput
               aria-label="Ngày kết thúc"
@@ -167,10 +167,10 @@ export function CreateSprintModal({
               max="9999-12-30"
               aria-invalid={isEndDateInvalid}
               aria-describedby={isEndDateInvalid ? `${formId}-date-error` : undefined}
-              className="px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 aria-invalid:border-danger-500 disabled:bg-neutral-100 disabled:text-neutral-500"
+              className="px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 aria-invalid:border-error-500 disabled:bg-neutral-100 disabled:text-neutral-500"
             />
             {isEndDateInvalid && (
-              <p id={`${formId}-date-error`} role="alert" className="text-[12px] text-red-600 mt-1 flex items-center gap-1 font-medium">
+              <p id={`${formId}-date-error`} role="alert" className="text-[12px] text-error-600 mt-1 flex items-center gap-1 font-medium">
                 <Icon name="alert-circle" size={12} />
                 <span>{dateOrderError}</span>
               </p>
@@ -188,7 +188,7 @@ export function CreateSprintModal({
               type="number"
               disabled title="Backend chưa có trường lưu capacity" min={1}
               max={100}
-              className="w-full pl-9 pr-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+              className="w-full pl-9 pr-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               value={capacity}
               onChange={(e) => setCapacity(Number(e.target.value))}
             />

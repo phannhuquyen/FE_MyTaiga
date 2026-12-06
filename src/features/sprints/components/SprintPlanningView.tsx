@@ -38,7 +38,12 @@ export function SprintPlanningView({
         if (mounted) {
           // Filter PBIs that are not already in this sprint
           const sprintItemIds = new Set(sprint.items.map((i) => i.id))
-          const available = allPBIs.filter((p) => !sprintItemIds.has(p.id) && p.sprintId !== sprint.id)
+          const available = allPBIs.filter((p) =>
+            !p.sprintId &&
+            !sprintItemIds.has(p.id) &&
+            !p.isLocked &&
+            (p.status === 'new' || p.status === 'ready'),
+          )
           setBacklogItems(available)
         }
       } finally {
@@ -120,7 +125,7 @@ export function SprintPlanningView({
       // Reload available backlog items
       const allPBIs = await backlogService.getPBIs()
       const sprintItemIds = new Set((updatedSprint?.items || []).map((i) => i.id))
-      setBacklogItems(allPBIs.filter((p) => !sprintItemIds.has(p.id)))
+      setBacklogItems(allPBIs.filter((p) => !p.sprintId && !p.isLocked && (p.status === 'new' || p.status === 'ready') && !sprintItemIds.has(p.id)))
     } finally {
       setIsProcessing(false)
     }
@@ -138,7 +143,7 @@ export function SprintPlanningView({
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-2 text-xs font-semibold text-text-secondary-light hover:text-primary-600 transition-colors dark:text-text-secondary-dark dark:hover:text-primary-400"
+            className="flex items-center gap-2 text-xs font-semibold text-neutral-600 hover:text-primary-600 transition-colors dark:text-neutral-300 dark:hover:text-primary-400"
           >
             <Icon name="arrow-left" size={16} />
             Quay lại danh sách Sprint
@@ -166,18 +171,18 @@ export function SprintPlanningView({
         </div>
 
         {/* Sprint Planning Banner */}
-        <div className="rounded-xl border border-border-light bg-white p-5 shadow-xs dark:border-border-dark dark:bg-neutral-800 space-y-4">
+        <div className="rounded-xl border border-neutral-200 bg-whiteboard p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl font-bold text-text-primary-light dark:text-text-primary-dark">
+                <h1 className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
                   Lập kế hoạch: {sprint.name}
                 </h1>
                 <Badge variant={sprint.status === 'active' ? 'primary' : 'neutral'}>
                   {sprint.status === 'active' ? 'Đang chạy' : 'Đã lên kế hoạch'}
                 </Badge>
               </div>
-              <p className="mt-1 text-xs text-text-secondary-light dark:text-text-secondary-dark flex items-center gap-4">
+              <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300 flex items-center gap-4">
                 <span className="flex items-center gap-1.5">
                   <Icon name="calendar" size={14} />
                   {sprint.startDate} — {sprint.endDate}
@@ -190,10 +195,10 @@ export function SprintPlanningView({
             </div>
 
             {/* Capacity Meter */}
-            <div className="w-full md:w-72 rounded-lg bg-neutral-50 p-3 border border-border-light dark:bg-neutral-900/60 dark:border-border-dark">
+            <div className="w-full md:w-72 rounded-lg bg-neutral-50 p-3 border border-neutral-200 dark:bg-neutral-900/60 dark:border-neutral-700">
               <div className="flex justify-between items-center text-xs font-medium mb-1.5">
-                <span className="text-text-secondary-light dark:text-text-secondary-dark">Năng lực Sprint (Capacity)</span>
-                <span className={`font-bold ${isOverCapacity ? 'text-red-600' : 'text-primary-600'}`}>
+                <span className="text-neutral-600 dark:text-neutral-300">Năng lực Sprint (Capacity)</span>
+                <span className={`font-bold ${isOverCapacity ? 'text-danger-600' : 'text-primary-600'}`}>
                   {currentSP} / {capacitySP} SP ({capacityPercent}%)
                 </span>
               </div>
@@ -201,7 +206,7 @@ export function SprintPlanningView({
                 value={capacityPercent}
                 variant={isOverCapacity ? 'danger' : 'primary'}
               />
-              <div className="mt-1.5 flex justify-between text-[11px] text-text-secondary-light dark:text-text-secondary-dark">
+              <div className="mt-1.5 flex justify-between text-[11px] text-neutral-600 dark:text-neutral-300">
                 <span>{isOverCapacity ? 'Vượt quá năng lực!' : `Còn ${remainingCapacity} SP khả dụng`}</span>
                 <span>{sprint.items.length} thẻ đã gán</span>
               </div>
@@ -221,10 +226,10 @@ export function SprintPlanningView({
       {/* 2-Column Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Left Column: Product Backlog Pool */}
-        <div className="rounded-xl border border-border-light bg-white p-4 shadow-xs dark:border-border-dark dark:bg-neutral-800 space-y-4">
+        <div className="rounded-xl border border-neutral-200 bg-whiteboard p-4 shadow-xs dark:border-neutral-700 dark:bg-neutral-800 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-text-primary-light dark:text-text-primary-dark">
+              <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 Product Backlog
               </h3>
               <Badge variant="neutral">{filteredBacklog.length} PBIs</Badge>
@@ -249,23 +254,23 @@ export function SprintPlanningView({
               <Icon
                 name="search"
                 size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary-light dark:text-text-secondary-dark"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 dark:text-neutral-300"
               />
               <input
                 type="text"
                 value={searchBacklog}
                 onChange={(e) => setSearchBacklog(e.target.value)}
                 placeholder="Tìm kiếm Backlog theo tên, mã thẻ, Epic..."
-                className="w-full text-xs rounded-lg border border-border-light bg-neutral-50/50 pl-8 pr-3 py-2 text-text-primary-light focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-border-dark dark:bg-neutral-900 dark:text-text-primary-dark"
+                className="w-full text-xs rounded-lg border border-neutral-200 bg-neutral-50/50 pl-8 pr-3 py-2 text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
               />
             </div>
 
-            <label className="flex items-center gap-1.5 text-xs text-text-secondary-light cursor-pointer select-none shrink-0">
+            <label className="flex items-center gap-1.5 text-xs text-neutral-600 cursor-pointer select-none shrink-0">
               <input
                 type="checkbox"
                 checked={selectedBacklogIds.length > 0 && selectedBacklogIds.length === filteredBacklog.length}
                 onChange={handleSelectAllBacklog}
-                className="rounded border-border-light text-primary-600 focus:ring-primary-500"
+                className="rounded border-neutral-200 text-primary-600 focus:ring-primary-500"
               />
               <span>Tất cả</span>
             </label>
@@ -274,9 +279,9 @@ export function SprintPlanningView({
           {/* Backlog Item List */}
           <div className="space-y-2 max-h-[580px] overflow-y-auto pr-1">
             {isLoading ? (
-              <div className="py-8 text-center text-xs text-text-secondary-light">Đang tải Product Backlog...</div>
+              <div className="py-8 text-center text-xs text-neutral-600">Đang tải Product Backlog...</div>
             ) : filteredBacklog.length === 0 ? (
-              <div className="py-12 text-center text-xs text-text-secondary-light border-2 border-dashed border-border-light rounded-xl dark:border-border-dark">
+              <div className="py-12 text-center text-xs text-neutral-600 border-2 border-dashed border-neutral-200 rounded-xl dark:border-neutral-700">
                 Không tìm thấy User Story nào phù hợp trong Backlog.
               </div>
             ) : (
@@ -288,7 +293,7 @@ export function SprintPlanningView({
                     className={`flex items-center justify-between p-3 rounded-lg border transition-all text-xs ${
                       isSelected
                         ? 'border-primary-500 bg-primary-50/30 dark:border-primary-400 dark:bg-primary-950/20'
-                        : 'border-border-light bg-neutral-50/40 hover:bg-white hover:border-neutral-300 dark:border-border-dark dark:bg-neutral-900/40 dark:hover:bg-neutral-800'
+                        : 'border-neutral-200 bg-neutral-50/40 hover:bg-whiteboard hover:border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900/40 dark:hover:bg-neutral-800'
                     }`}
                   >
                     <div className="flex items-start gap-2.5 truncate pr-3">
@@ -296,20 +301,20 @@ export function SprintPlanningView({
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleSelectBacklog(item.id)}
-                        className="mt-1 rounded border-border-light text-primary-600 focus:ring-primary-500"
+                        className="mt-1 rounded border-neutral-200 text-primary-600 focus:ring-primary-500"
                       />
                       <div className="truncate space-y-1">
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono font-bold text-primary-600 dark:text-primary-400">
                             {item.code}
                           </span>
-                          <span className="truncate font-medium text-text-primary-light dark:text-text-primary-dark">
+                          <span className="truncate font-medium text-neutral-900 dark:text-neutral-100">
                             {item.title}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-text-secondary-light dark:text-text-secondary-dark">
+                        <div className="flex items-center gap-2 text-[11px] text-neutral-600 dark:text-neutral-300">
                           {item.epicName && (
-                            <span className="px-1.5 py-0.5 rounded-sm bg-neutral-200/70 text-text-primary-light font-medium dark:bg-neutral-700">
+                            <span className="px-1.5 py-0.5 rounded-sm bg-neutral-200/70 text-neutral-900 font-medium dark:bg-neutral-700">
                               {item.epicName}
                             </span>
                           )}
@@ -338,15 +343,15 @@ export function SprintPlanningView({
         </div>
 
         {/* Right Column: Sprint Backlog (Committed Items) */}
-        <div className="rounded-xl border border-border-light bg-white p-4 shadow-xs dark:border-border-dark dark:bg-neutral-800 space-y-4">
+        <div className="rounded-xl border border-neutral-200 bg-whiteboard p-4 shadow-xs dark:border-neutral-700 dark:bg-neutral-800 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-text-primary-light dark:text-text-primary-dark">
+              <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 Sprint Backlog
               </h3>
               <Badge variant="primary">{sprint.items.length} thẻ cam kết</Badge>
             </div>
-            <span className="text-xs font-semibold text-text-primary-light dark:text-text-primary-dark">
+            <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
               Tổng điểm: {currentSP} SP
             </span>
           </div>
@@ -354,12 +359,12 @@ export function SprintPlanningView({
           {/* Committed Items List */}
           <div className="space-y-2.5 min-h-[300px]">
             {sprint.items.length === 0 ? (
-              <div className="py-16 text-center text-xs text-text-secondary-light border-2 border-dashed border-border-light rounded-xl dark:border-border-dark p-6 space-y-2">
+              <div className="py-16 text-center text-xs text-neutral-600 border-2 border-dashed border-neutral-200 rounded-xl dark:border-neutral-700 p-6 space-y-2">
                 <Icon name="folder" size={32} className="mx-auto text-neutral-300" />
-                <p className="font-medium text-text-primary-light dark:text-text-primary-dark">
+                <p className="font-medium text-neutral-900 dark:text-neutral-100">
                   Chưa có thẻ công việc nào trong Sprint
                 </p>
-                <p className="text-[11px] text-text-secondary-light">
+                <p className="text-[11px] text-neutral-600">
                   Chọn các PBI từ cột Backlog bên trái và nhấn &quot;Gán vào Sprint&quot; hoặc nhấn nút &quot;+&quot; để bổ sung.
                 </p>
               </div>
@@ -367,7 +372,7 @@ export function SprintPlanningView({
               sprint.items.map((item: SprintWorkItem, idx: number) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between p-3 rounded-lg border border-border-light bg-white shadow-2xs dark:border-border-dark dark:bg-neutral-900/60 text-xs hover:border-primary-300 transition-colors"
+                  className="flex items-center justify-between p-3 rounded-lg border border-neutral-200 bg-whiteboard shadow-2xs dark:border-neutral-700 dark:bg-neutral-900/60 text-xs hover:border-primary-300 transition-colors"
                 >
                   <div className="flex items-center gap-2.5 truncate pr-3">
                     <span className="text-neutral-400 font-mono text-[11px]">#{idx + 1}</span>
@@ -376,11 +381,11 @@ export function SprintPlanningView({
                         <span className="font-mono font-bold text-primary-600 dark:text-primary-400">
                           {item.code}
                         </span>
-                        <span className="truncate font-medium text-text-primary-light dark:text-text-primary-dark">
+                        <span className="truncate font-medium text-neutral-900 dark:text-neutral-100">
                           {item.title}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 text-[11px] text-text-secondary-light dark:text-text-secondary-dark">
+                      <div className="flex items-center gap-3 text-[11px] text-neutral-600 dark:text-neutral-300">
                         <span>Gán: {item.assigneeName || 'Chưa gán'}</span>
                         {item.epicName && <span>• {item.epicName}</span>}
                       </div>
@@ -393,7 +398,7 @@ export function SprintPlanningView({
                       type="button"
                       onClick={() => handleRemoveItem(item.id)}
                       disabled={isProcessing}
-                      className="px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-md transition-colors dark:text-red-400 dark:hover:bg-red-950/40"
+                      className="px-2 py-1 text-xs font-semibold text-danger-600 hover:bg-danger-50 rounded-md transition-colors dark:text-danger-400 dark:hover:bg-danger-900/40"
                     >
                       Gỡ
                     </button>
@@ -403,7 +408,7 @@ export function SprintPlanningView({
             )}
 
             {/* Dropzone Hint */}
-            <div className="rounded-xl border-2 border-dashed border-border-light p-4 text-center text-xs text-text-secondary-light dark:border-border-dark bg-neutral-50/50 dark:bg-neutral-900/20">
+            <div className="rounded-xl border-2 border-dashed border-neutral-200 p-4 text-center text-xs text-neutral-600 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-900/20">
               <div className="flex items-center justify-center gap-2">
                 <Icon name="plus" size={16} className="text-primary-500" />
                 <span>Kéo thả PBI hoặc chọn từ danh sách bên trái để đưa vào Sprint</span>

@@ -6,7 +6,7 @@ interface FlowRisksBlockersProps {
 
 export function FlowRisksBlockers({ risks }: FlowRisksBlockersProps) {
   return (
-    <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4">
+    <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -35,8 +35,8 @@ export function FlowRisksBlockers({ risks }: FlowRisksBlockersProps) {
                   item.level === 'critical'
                     ? 'bg-danger-500'
                     : item.level === 'warning'
-                    ? 'bg-amber-600'
-                    : 'bg-emerald-500'
+                    ? 'bg-warning-600'
+                    : 'bg-success-500'
                 }`}
               />
               <div>
@@ -60,8 +60,8 @@ export function FlowRisksBlockers({ risks }: FlowRisksBlockersProps) {
                   item.badgeColor === 'danger'
                     ? 'bg-danger-50 text-danger-700 dark:bg-danger-950 dark:text-danger-300'
                     : item.badgeColor === 'warning'
-                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-                    : 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300'
+                    ? 'bg-warning-50 text-warning-700 dark:bg-warning-900 dark:text-warning-300'
+                    : 'bg-primary-50 text-primary-700 dark:bg-primary-900 dark:text-primary-300'
                 }`}
               >
                 {item.badgeText}
@@ -70,7 +70,7 @@ export function FlowRisksBlockers({ risks }: FlowRisksBlockersProps) {
                 <button
                   type="button"
                   onClick={() => alert(`Đã kích hoạt can thiệp gỡ nút thắt cho ${item.taskCode}`)}
-                  className="px-3 py-1 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:border-danger-400 hover:text-danger-600 rounded-lg text-xs font-semibold text-neutral-700 dark:text-neutral-200 shadow-2xs transition-colors"
+                  className="px-3 py-1 bg-whiteboard dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:border-danger-400 hover:text-danger-600 rounded-lg text-xs font-semibold text-neutral-700 dark:text-neutral-200 shadow-2xs transition-colors"
                 >
                   Gỡ nút thắt
                 </button>
@@ -78,7 +78,7 @@ export function FlowRisksBlockers({ risks }: FlowRisksBlockersProps) {
                 <button
                   type="button"
                   onClick={() => alert(`Xem chi tiết thẻ ${item.taskCode}`)}
-                  className="px-3 py-1 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 shadow-2xs transition-colors"
+                  className="px-3 py-1 bg-whiteboard dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-700 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 shadow-2xs transition-colors"
                 >
                   Chi tiết
                 </button>

@@ -91,6 +91,18 @@ export default function ProjectsListPage() {
     })
   }
 
+  const handleMenuToggleStatus = async (id: string) => {
+    try {
+      await handleToggleStatus(id)
+    } catch (err) {
+      setToastState({
+        isVisible: true,
+        message: 'Không thể cập nhật trạng thái dự án',
+        description: err instanceof Error ? err.message : 'Bạn không có quyền thực hiện thao tác này.',
+      })
+    }
+  }
+
   // Delete Project
   const handleDeleteProject = async (id: string) => {
     await projectService.deleteProject(id)
@@ -140,7 +152,7 @@ export default function ProjectsListPage() {
         <button
           type="button"
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-whiteboard rounded-lg text-body-sm font-semibold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-whiteboard rounded-lg text-body-sm font-semibold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0"
         >
           <Icon name="plus" size={16} />
           <span>Tạo dự án</span>
@@ -245,7 +257,7 @@ export default function ProjectsListPage() {
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary-500 text-whiteboard text-body-xs font-semibold rounded-lg hover:bg-primary-600 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary-600 text-whiteboard text-body-xs font-semibold rounded-lg hover:bg-primary-700 active:bg-primary-800 cursor-pointer"
               >
                 <Icon name="plus" size={14} />
                 <span>Tạo dự án mới</span>
@@ -316,7 +328,7 @@ export default function ProjectsListPage() {
                     {project.members.slice(0, 4).map((member, i) => (
                       <div
                         key={i}
-                        className={`inline-block h-6 w-6 rounded-full text-[10px] font-bold text-whiteboard flex items-center justify-center ring-2 ring-whiteboard ${
+                        className={`h-6 w-6 rounded-full text-[10px] font-bold text-whiteboard flex items-center justify-center ring-2 ring-whiteboard ${
                           member.bgColor || 'bg-neutral-700'
                         }`}
                         title={member.name}
@@ -344,7 +356,7 @@ export default function ProjectsListPage() {
                   </div>
 
                   {/* Context Menu Button */}
-                  <div className="relative">
+                  {(project.canManageProject || (project.status === 'closed' && project.canReopenProject)) && <div className="relative">
                     <button
                       type="button"
                       onClick={() =>
@@ -362,10 +374,10 @@ export default function ProjectsListPage() {
                       isOpen={menuOpenId === project.id}
                       onClose={() => setMenuOpenId(null)}
                       onEdit={() => setEditingProject(project)}
-                      onToggleStatus={() => handleToggleStatus(project.id)}
+                      onToggleStatus={() => void handleMenuToggleStatus(project.id)}
                       onDelete={() => setDeletingProject(project)}
                     />
-                  </div>
+                  </div>}
                 </div>
               </div>
             ))}

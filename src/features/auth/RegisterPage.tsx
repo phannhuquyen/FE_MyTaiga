@@ -117,11 +117,11 @@ export default function RegisterPage() {
 
         {/* Success Banner */}
         {isSuccess && (
-          <div className="mt-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-lg flex items-start gap-2.5 text-body-sm text-emerald-800 animate-in fade-in">
+          <div className="mt-4 p-3.5 bg-success-50 border border-success-200 rounded-lg flex items-start gap-2.5 text-body-sm text-success-800 animate-in fade-in">
             <Icon
               name="check-circle"
               size={18}
-              className="text-emerald-600 shrink-0 mt-0.5"
+              className="text-success-600 shrink-0 mt-0.5"
             />
             <div className="leading-snug">
               <span className="font-semibold">Đăng ký thành công!</span> Đang chuyển hướng về trang đăng nhập...
@@ -131,11 +131,11 @@ export default function RegisterPage() {
 
         {/* Error Banner */}
         {errorMessage && !isSuccess && (
-          <div className="mt-4 p-3.5 bg-danger-50 border border-danger-200 rounded-lg flex items-start gap-2.5 text-body-sm text-danger-700 animate-in fade-in">
+          <div className="mt-4 p-3.5 bg-error-50 border border-error-200 rounded-lg flex items-start gap-2.5 text-body-sm text-error-700 animate-in fade-in">
             <Icon
               name="alert-circle"
               size={18}
-              className="text-danger-500 shrink-0 mt-0.5"
+              className="text-error-500 shrink-0 mt-0.5"
             />
             <div className="leading-snug">{errorMessage}</div>
           </div>
@@ -149,7 +149,7 @@ export default function RegisterPage() {
               htmlFor="fullname-input"
               className="block text-body-medium font-semibold text-neutral-800 mb-1.5"
             >
-              Họ và tên <span className="text-danger-500">*</span>
+              Họ và tên <span className="text-error-500">*</span>
             </label>
             <input
               id="fullname-input"
@@ -171,7 +171,7 @@ export default function RegisterPage() {
               htmlFor="email-input"
               className="block text-body-medium font-semibold text-neutral-800 mb-1.5"
             >
-              Email công việc <span className="text-danger-500">*</span>
+              Email công việc <span className="text-error-500">*</span>
             </label>
             <input
               id="email-input"
@@ -193,7 +193,7 @@ export default function RegisterPage() {
               htmlFor="password-input"
               className="block text-body-medium font-semibold text-neutral-800 mb-1.5"
             >
-              Mật khẩu <span className="text-danger-500">*</span>
+              Mật khẩu <span className="text-error-500">*</span>
             </label>
             <div className="relative">
               <input
@@ -226,7 +226,7 @@ export default function RegisterPage() {
               htmlFor="confirm-password-input"
               className="block text-body-medium font-semibold text-neutral-800 mb-1.5"
             >
-              Xác nhận mật khẩu <span className="text-danger-500">*</span>
+              Xác nhận mật khẩu <span className="text-error-500">*</span>
             </label>
             <div className="relative">
               <input
@@ -258,7 +258,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading || isSuccess}
-              className="w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 disabled:opacity-60 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+              className="w-full bg-primary-600 hover:bg-primary-700 active:bg-primary-800 disabled:opacity-60 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>

@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState } from 'react'
 import { Icon } from '@/components/ui'
 import type { CreatePBIPayload, EpicSummary, SprintSummary, PBIPriority, PBIItemType } from '../types'
@@ -19,7 +20,7 @@ export function CreatePBIModal({
   onSubmit,
   epics,
   sprints,
-  autoCode = 'SB-153',
+  autoCode = 'PBI-153',
 }: CreatePBIModalProps) {
   const [epicId, setEpicId] = useState<string>(epics[1]?.id || epics[0]?.id || '')
   const [title, setTitle] = useState('Tích hợp xác thực 2FA qua Authenticator App')
@@ -164,7 +165,7 @@ export function CreatePBIModal({
                 <span className="text-[11px] text-neutral-400">Nhóm tính năng</span>
               </div>
               <div className="relative">
-                <select
+                <DropdownSelect
                   id="pbi-epic"
                   value={epicId}
                   onChange={(e) => setEpicId(e.target.value)}
@@ -176,7 +177,7 @@ export function CreatePBIModal({
                       ● {ep.name}
                     </option>
                   ))}
-                </select>
+                </DropdownSelect>
                 <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
                   <Icon name="chevron-down" size={14} />
                 </div>
@@ -191,7 +192,7 @@ export function CreatePBIModal({
                 <span className="text-[11px] text-neutral-400">Phân loại</span>
               </div>
               <div className="relative">
-                <select
+                <DropdownSelect
                   id="pbi-type"
                   value={itemType}
                   onChange={(e) => setItemType(e.target.value as PBIItemType)}
@@ -201,7 +202,7 @@ export function CreatePBIModal({
                   <option value="feature">⚡ Feature</option>
                   <option value="bug">🐛 Bug Fix</option>
                   <option value="technical_debt">⚙ Technical Debt</option>
-                </select>
+                </DropdownSelect>
                 <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
                   <Icon name="chevron-down" size={14} />
                 </div>
@@ -319,7 +320,7 @@ export function CreatePBIModal({
                 Độ ưu tiên
               </label>
               <div className="relative">
-                <select
+                <DropdownSelect
                   id="pbi-priority"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as PBIPriority)}
@@ -329,7 +330,7 @@ export function CreatePBIModal({
                   <option value="high">🟠 Cao (High)</option>
                   <option value="medium">🟡 Trung bình (Medium)</option>
                   <option value="low">🟢 Thấp (Low)</option>
-                </select>
+                </DropdownSelect>
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
                   <Icon name="chevron-down" size={16} />
                 </div>
@@ -346,7 +347,7 @@ export function CreatePBIModal({
               <span className="text-[11px] text-neutral-400">Có thể để trống để đưa vào kho Backlog</span>
             </div>
             <div className="relative">
-              <select
+              <DropdownSelect
                 id="pbi-sprint"
                 value={sprintId}
                 onChange={(e) => setSprintId(e.target.value)}
@@ -358,7 +359,7 @@ export function CreatePBIModal({
                     {sp.name} ({sp.dateRange})
                   </option>
                 ))}
-              </select>
+              </DropdownSelect>
               <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
                 <Icon name="chevron-down" size={16} />
               </div>

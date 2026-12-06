@@ -31,7 +31,18 @@
 
 | 2026-11-19 | Đã dùng key Free Tier hiện có để kiểm chứng Gemini thật; timeout BE45s/FE60s, thử lại một lần HTTP 5xx tạm thời trong cùng deadline | Thực nghiệm có phản hồi chậm/lỗi dịch vụ và FE đã nhận câu trả lời Gemini | Giữ timeout18s làm fallback quá sớm | Key chỉ ở env local; retry tính vào quota; vẫn fallback khi hết hạn mức hoặc lỗi |
 
+Quyết định bổ sung 26/11/2026:
+- 2026-11-26: AI Backlog Refiner dùng Node 5142 hiện có với endpoint riêng `/api/refiner/analyze`; không sửa .NET. JSON được validate, chỉ lưu qua API có sẵn sau duyệt. Các mục tiêu chí/giả định/câu hỏi/phạm vi lưu có nhãn trong description vì BE chưa có trường riêng. Không tự gán story point; trống là 0. Chi tiết: `docs/AI_BACKLOG_REFINER.md`.
+- 2026-11-26: Chưa có Figma frame Refiner được cung cấp/đọc. Tái sử dụng tokens, Button và Icon có sẵn; hộp thoại tối đa 960px, hai cột, về một cột ở 640px; portal ra body để không bị stacking context của route/chatbox che phủ. Đây là suy luận responsive bảo thủ, chưa phải xác nhận Figma.
+- 2026-11-26: Theo yêu cầu mới, Refiner trả lỗi “AI hiện không khả dụng” khi AI hoặc phụ thuộc lỗi, không tự đổi sang kết quả local thành công. Kiểm tra cơ bản dùng `engine: local-rules` do người dùng chọn; vẫn kiểm tra quyền trên .NET. Health chỉ xác nhận cấu hình/khả năng kết nối, không ngụ ý quota/DB đã kiểm chứng. Test live dùng tài khoản cũ, tạo và dọn Epic/PBI QA riêng; không sửa Backend .NET.
+
 Rules:
 - Record assumptions that affect implementation.
 - Distinguish verified Figma requirement from inference.
 - Do not ask the user to reconfirm a decision already recorded here unless newer evidence conflicts.
+
+| 2026-12-03 | Áp dụng “Burnt Orange & Warm Ivory”: primary burnt orange, secondary espresso, tertiary mulberry, warm stone/ivory surfaces, status ramps emerald/crimson/amber/blue/error. Chỉ đổi quy tắc và màu; giữ layout, spacing, typography, nội dung, logic/hành vi. Nút chính dùng `primary-600` để đạt AA với chữ trắng. Màu dữ liệu Epic/member giữ nguyên. Sidebar espresso tối trong `src/components/layout/Sidebar.tsx` (container `bg-secondary-900`, active links `bg-secondary-700` + border trái `primary-400`); header sáng trong `src/components/layout/Header.tsx`. Để hoàn tác, khôi phục hai class này theo style trước đó. Figma chưa xác minh. |
+
+Ghi chú palette: `src/styles/main.css` (`@theme`) là nguồn thực thi. Hiện có 10 family màu (primary, secondary, tertiary, neutral, paper, success, danger, warning, info, error) cùng `whiteboard`; dòng lịch sử “11 ramps” tính `whiteboard` như một ramp. Figma variables chưa được sửa.
+
+- 2026-12-07: Gom màu chọn cho Epic/phòng ban vào `src/lib/dataColorPalette.ts`, dùng các sắc semantic đậm từ palette Burnt Orange & Warm Ivory. Mặc định là `primary-600`; màu lựa chọn cũ không dùng cho dữ liệu mới. Giữ nguyên màu Epic đã lưu. API chưa có trường màu phòng ban, nên lựa chọn mới lưu ở FE theo project trong local storage; màu fallback cũng dùng chung palette. Figma chưa xác minh. Xem [FIGMA_DESIGN_SYSTEM.md](FIGMA_DESIGN_SYSTEM.md).

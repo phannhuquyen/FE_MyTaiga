@@ -88,16 +88,14 @@ export function NotificationBellDropdown({ className }: NotificationBellDropdown
       ? notifications.filter((n) => !n.isRead).slice(0, 6)
       : notifications.slice(0, 6)
 
-  const handleItemClick = async (item: NotificationItem) => {
-    if (!await notificationService.markAsRead(item.id)) {
-      setActionError('Không thể đánh dấu thông báo đã đọc. Vui lòng thử lại.')
-      return
-    }
+  const handleItemClick = (item: NotificationItem) => {
     setActionError(null)
     setIsOpen(false)
-    if (item.targetLink) {
-      navigate(resolveNotificationLink(item.targetLink))
-    }
+    const target = resolveNotificationLink(item.targetLink)
+    if (target) navigate(target)
+    void notificationService.markAsRead(item.id).then(ok => {
+      if (!ok) setActionError('Không thể đánh dấu thông báo đã đọc. Vui lòng thử lại.')
+    })
   }
 
   const handleMarkAllRead = async (e: React.MouseEvent) => {
@@ -208,7 +206,7 @@ export function NotificationBellDropdown({ className }: NotificationBellDropdown
                   {/* Avatar / Icon badge */}
                   <div className="shrink-0 mt-0.5">
                     {notif.category === 'wip_alert' ? (
-                      <div className="w-8 h-8 rounded-lg bg-warning-50 dark:bg-warning-950 text-warning-600 flex items-center justify-center font-bold text-xs">
+                      <div className="w-8 h-8 rounded-lg bg-warning-50 dark:bg-warning-950 text-warning-700 flex items-center justify-center font-bold text-xs">
                         <Icon name="alert-triangle" size={16} />
                       </div>
                     ) : notif.category === 'deadline' ? (
@@ -216,7 +214,7 @@ export function NotificationBellDropdown({ className }: NotificationBellDropdown
                         <Icon name="alert-circle" size={16} />
                       </div>
                     ) : notif.category === 'sprint' ? (
-                      <div className="w-8 h-8 rounded-lg bg-emerald-600 text-whiteboard flex items-center justify-center font-bold text-xs">
+                      <div className="w-8 h-8 rounded-lg bg-success-600 text-whiteboard flex items-center justify-center font-bold text-xs">
                         <Icon name="sprint" size={16} />
                       </div>
                     ) : (

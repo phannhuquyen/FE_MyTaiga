@@ -159,7 +159,7 @@
 | S8-09 | `Tìm kiếm từ khóa trên Bảng Kanban - ScrumBan Flow.png` | Ô tìm kiếm thời gian thực trên Bảng | Component | Search filter | Gõ từ khóa -> làm nổi bật hoặc lọc tức thì các thẻ khớp tiêu đề/mã | Xóa từ khóa để reset |
 | S8-10 | `Cài đặt Giới hạn WIP - ScrumBan Flow.png` | Modal Thiết lập WIP Limits cho cột | Modal | Configuration | Nhập số lượng thẻ tối đa (Min/Max WIP) cho từng cột Kanban | Lưu -> Cập nhật chỉ số cột |
 | S8-11 | `Cảnh báo vượt giới hạn WIP - ScrumBan Flow.png` | Banner Cảnh báo Vượt giới hạn WIP | Component | Warning banner | Hiển thị lý do vượt WIP: "Cột Đang làm vượt 1 thẻ so với giới hạn 3" | Đề xuất kéo thẻ xong trước |
-| S8-12 | `Cảnh báo Vượt giới hạn WIP trên Bảng - ScrumBan Flow.png` | Trực quan hóa Cột vi phạm WIP | Component | Visual alert | Đổi màu header cột sang màu cam/đỏ (`warning-500`/`danger-500`) | Ghi nhận vào nhật ký WIP |
+| S8-12 | `Cảnh báo Vượt giới hạn WIP trên Bảng - ScrumBan Flow.png` | Trực quan hóa Cột vi phạm WIP | Component | Visual alert | Đổi màu header cột sang warning (`warning-50/300/700`) hoặc danger (`danger-50/300/700`), kèm icon/nhãn | Ghi nhận vào nhật ký WIP |
 | S8-13 | `Lỗi kiểm tra Giới hạn WIP - ScrumBan Flow.png` | Modal Thiết lập WIP có lỗi giá trị | Modal | Validation error | Báo lỗi: "Giới hạn WIP phải là số nguyên dương lớn hơn 0" | Nhập lại số hợp lệ |
 | S8-14 | `Nhật ký Cảnh báo WIP (Quản lý) - ScrumBan Flow.png` | Bảng Lịch sử Vi phạm WIP | Component / Modal | Audit log | Ghi nhận thời điểm vi phạm, người kéo thẻ, thời gian tồn đọng | Phục vụ Retrospective |
 | S8-15 | `Xác nhận Xóa giới hạn WIP - ScrumBan Flow.png` | Dialog Xác nhận Gỡ bỏ WIP Limit | Modal | Confirm dialog | Bỏ giới hạn của cột, chuyển về trạng thái không hạn chế thẻ | Xác nhận gỡ |
@@ -177,7 +177,7 @@
 | S9-05 | `Bộ chọn Hạn chót & Mức độ ưu tiên - ScrumBan Flow.png` | Datepicker & Priority Selector | Component | Dropdown picker | Chọn ngày hết hạn từ lịch, chọn mức độ: Thấp, Trung bình, Cao, Khẩn cấp | Đổi màu cờ ưu tiên trên thẻ |
 | S9-06 | `Giao Task & Đổi người thực hiện - ScrumBan Flow.png` | Menu Phân công công việc | Component | User picker | Chọn thành viên từ danh sách gợi ý kèm avatar và email | Bắn thông báo cho người được giao |
 | S9-07 | `Danh sách Task Quá hạn - ScrumBan Flow.png` | Chế độ lọc Thẻ Quá hạn | Component / Filter | Highlight filter | Làm nổi bật các thẻ quá hạn chót bằng viền đỏ và biểu tượng đồng hồ đỏ | Cảnh báo ưu tiên giải quyết |
-| S9-08 | `Cảnh báo Quá hạn & Sắp đến hạn - ScrumBan Flow.png` | Huy hiệu Cảnh báo Deadline | Component | Badge alert | Badge màu vàng "Còn 2 giờ" hoặc đỏ "Quá hạn 1 ngày" | Nhắc nhở người thực hiện |
+| S9-08 | `Cảnh báo Quá hạn & Sắp đến hạn - ScrumBan Flow.png` | Huy hiệu Cảnh báo Deadline | Component | Badge alert | Badge warning (`warning-50/300/700`) "Còn 2 giờ" hoặc danger (`danger-50/300/700`) "Quá hạn 1 ngày", kèm icon/nhãn | Nhắc nhở người thực hiện |
 | S9-09 | `Xác nhận Xóa Task - ScrumBan Flow.png` | Dialog Xác nhận xóa Task | Modal | Confirm dialog | Cảnh báo xóa vĩnh viễn task cùng các subtask và bình luận liên quan | Xác nhận xóa |
 
 ---
@@ -214,7 +214,7 @@
 |---|---|---|---|---|---|---|
 | S12-01 | `Trang Danh sách Thông báo - ScrumBan Flow.png` | Trang Trung tâm Thông báo | Full page | Default | Xem danh sách tất cả thông báo, lọc theo: Chưa đọc, Được giao việc, Nhắc tên | Đánh dấu đã đọc, click chuyển đến task |
 | S12-02 | `Menu Thông báo thả xuống (Bell Dropdown) - ScrumBan Flow.png` | Dropdown Thông báo nhanh từ Topbar | Component | Popover / Dropdown | Xem nhanh 5 thông báo mới nhất, bấm "Đánh dấu tất cả đã đọc" | Click "Xem tất cả" -> Sang S12-01 |
-| S12-03 | `Thông báo Cảnh báo Hạn chót - ScrumBan Flow.png` | Thẻ Thông báo Cảnh báo Hạn chót | Component | High priority card | Thông báo khẩn cấp màu cam/đỏ kèm nút "Gia hạn" hoặc "Xem ngay" | Chuyển thẳng đến Task tương ứng |
+| S12-03 | `Thông báo Cảnh báo Hạn chót - ScrumBan Flow.png` | Thẻ Thông báo Cảnh báo Hạn chót | Component | High priority card | Thông báo deadline dùng warning (`warning-700`) hoặc danger (`danger-700`) kèm icon/nhãn và nút "Gia hạn" hoặc "Xem ngay" | Chuyển thẳng đến Task tương ứng |
 | S12-04 | `Thông báo Trạng thái rỗng - ScrumBan Flow.png` | Thông báo khi không có tin mới | Component | Empty state | Biểu tượng chuông xám cùng thông điệp: "Bạn đã cập nhật tất cả thông tin!" | Trạng thái yên tĩnh |
 | S12-05 | `Nhật ký Hoạt động (Activity Timeline) - ScrumBan Flow.png` | Dòng thời gian Hoạt động dự án | Component / Page | Timeline feed | Xem ai vừa di chuyển thẻ, ai vừa tạo sprint, ai vừa sửa PBI theo thời gian thực | Kiểm toán lịch sử thay đổi |
 

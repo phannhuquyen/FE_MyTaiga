@@ -41,20 +41,19 @@ test('live Sprint duplicate: backend 409 shown in immediately closable popup', a
   expect(after.total).toBe(sprints.total)
 })
 
-test('live Bug nonsequential change: backend rejection preserves database status', async ({ page }) => {
+test('live Bug status can change directly to another valid status', async ({ page }) => {
   const list = await call(page, 'bugs', 'list', 1, { page: 1, pageSize: 100 })
-  const bug = list.items.find((item: { title: string; status: string }) => item.title.startsWith('QA-') && ['OPEN', 'IN_PROGRESS', 'CLOSED', 'RESOLVED'].includes(item.status))
+  const bug = list.items.find((item: { title: string; status: string }) => item.title.startsWith('QA-') && ['NEW', 'IN_PROGRESS', 'CLOSED', 'RESOLVED'].includes(item.status))
   test.skip(!bug, 'No existing QA Bug; do not modify business bugs')
-  const target = bug.status === 'OPEN' ? 'closed' : 'open'
+  const target = bug.status === 'NEW' ? 'closed' : 'new'
   await page.goto(`/projects/1/bugs?id=${bug.bugId}`)
   await page.getByLabel('Trạng thái Bug', { exact: true }).selectOption(target)
   const response = page.waitForResponse(r => r.url().endsWith(`/bugs/${bug.bugId}/status`) && r.request().method() === 'PATCH')
   await page.getByRole('button', { name: 'Xác nhận chuyển bước' }).click()
-  expect((await response).status()).toBe(409)
-  await expect(page.getByRole('alert')).toContainText('Chuyển trạng thái không đúng workflow của Bug.')
-  await expect(page.getByLabel('Trạng thái Bug', { exact: true })).toHaveValue(bug.status.toLowerCase())
+  expect((await response).status()).toBe(200)
+  await expect(page.getByLabel('Trạng thái Bug', { exact: true })).toHaveValue(target)
   const after = await call(page, 'bugs', 'get', bug.bugId)
-  expect(after.bug.status).toBe(bug.status)
+  expect(after.bug.status).toBe(target.toUpperCase())
 })
 
 test('live profile settings tabs render; no password changes submitted', async ({ page }) => {

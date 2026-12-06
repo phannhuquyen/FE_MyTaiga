@@ -61,7 +61,7 @@ export default function AccountLockedPage() {
             <button
               type="button"
               onClick={handleSupportRequest}
-              className="w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+              className="w-full bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
             >
               <Icon name="help-circle" size={18} />
               <span>Gửi yêu cầu hỗ trợ</span>

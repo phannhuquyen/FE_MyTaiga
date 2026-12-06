@@ -1,8 +1,10 @@
+import { DropdownSelect } from '@/components/ui'
 import { useProjectContext } from '@/features/projects/projectContext'
-import { useState, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useState, useEffect, useMemo } from 'react'
 import { useQuickCreate } from '@/hooks/useQuickCreate'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '@/components/ui'
+import { DEFAULT_DATA_COLOR } from '@/lib/dataColorPalette'
 import { backlogService } from './services/backlogService'
 import { CreatePBIModal } from './components/CreatePBIModal'
 import { PBIDetailDrawer } from './components/PBIDetailDrawer'
@@ -18,6 +20,7 @@ import type {
 } from './types'
 
 const ITEMS_PER_PAGE = 7
+const BacklogRefiner = lazy(() => import('./refiner/BacklogRefiner'))
 
 export default function BacklogPage() {
   const project = useProjectContext()
@@ -41,6 +44,8 @@ export default function BacklogPage() {
 
   // Modals & Drawers
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isRefinerOpen, setIsRefinerOpen] = useState(false)
+  const [refinerEntry, setRefinerEntry] = useState<{ mode: 'generate' | 'review'; pbiId?: string }>({ mode: 'generate' })
   useQuickCreate(setIsCreateOpen)
   const [selectedPbiForDrawer, setSelectedPbiForDrawer] = useState<PBI | null>(null)
   useEffect(() => {
@@ -197,7 +202,7 @@ export default function BacklogPage() {
   }
 
   const handleAssignSprint = async (sprintId: string) => {
-    if (!draggedPBI) return
+    if (!draggedPBI || draggedPBI.sprintId || draggedPBI.isLocked || !['new', 'ready'].includes(draggedPBI.status)) return
     const sprint = sprints.find((s) => s.id === sprintId)
     await backlogService.assignToSprint(draggedPBI.id, sprintId)
     await reloadData()
@@ -324,6 +329,12 @@ export default function BacklogPage() {
             )}
           </div>
 
+          <section aria-label="Làm rõ backlog bằng AI" className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-primary-200 bg-primary-50">
+            <div className="flex items-start gap-3"><Icon name="sparkles" size={22} className="text-primary-700 shrink-0 mt-1" /><div><h2 className="font-semibold text-primary-900">Yêu cầu rõ ràng hơn trước khi vào Sprint</h2><p className="text-xs text-primary-800 mt-1">Tạo bản nháp, làm rõ tiêu chí nghiệm thu và rà soát PBI. Bạn luôn duyệt trước khi lưu.</p></div></div>
+            <div className="flex flex-wrap gap-2 shrink-0"><button type="button" className="px-3 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-whiteboard text-xs font-semibold cursor-pointer" onClick={() => { setRefinerEntry({ mode: 'generate' }); setIsRefinerOpen(true) }}>Tạo bản nháp với AI</button>
+              <button type="button" className="px-3 py-2 rounded-lg border border-primary-300 bg-whiteboard text-primary-800 text-xs font-semibold cursor-pointer" onClick={() => { setRefinerEntry({ mode: 'review' }); setIsRefinerOpen(true) }}>Rà soát backlog</button></div>
+          </section>
+
           {/* Filter Bar */}
           <div className="mt-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -346,7 +357,7 @@ export default function BacklogPage() {
                 </div>
 
                 {/* Status dropdown */}
-                <select
+                <DropdownSelect
                   value={selectedStatus}
                   onChange={(e) => {
                     setSelectedStatus(e.target.value)
@@ -360,10 +371,10 @@ export default function BacklogPage() {
                   <option value="in_progress">Đang thực hiện</option>
                   <option value="review">Chờ duyệt</option>
                   <option value="done">Hoàn thành</option>
-                </select>
+                </DropdownSelect>
 
                 {/* Epic dropdown */}
-                <select
+                <DropdownSelect
                   value={selectedEpicId}
                   onChange={(e) => {
                     setSelectedEpicId(e.target.value)
@@ -377,10 +388,10 @@ export default function BacklogPage() {
                       {ep.name}
                     </option>
                   ))}
-                </select>
+                </DropdownSelect>
 
                 {/* Priority dropdown */}
-                <select
+                <DropdownSelect
                   value={selectedPriority}
                   onChange={(e) => {
                     setSelectedPriority(e.target.value)
@@ -393,9 +404,13 @@ export default function BacklogPage() {
                   <option value="high">Cao</option>
                   <option value="medium">Trung bình</option>
                   <option value="low">Thấp</option>
-                </select>
+                </DropdownSelect>
 
                 {/* Liên kết Epic Button */}
+                <button type="button" onClick={() => { setRefinerEntry({ mode: 'generate' }); setIsRefinerOpen(true) }}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary-200 bg-primary-50 hover:bg-primary-100 text-xs font-semibold text-primary-700 transition-colors cursor-pointer">
+                  <Icon name="sparkles" size={14} /><span>AI Backlog Refiner</span>
+                </button>
                 {!isMemberView && (
                   <button
                     type="button"
@@ -501,8 +516,8 @@ export default function BacklogPage() {
                       return (
                         <tr
                           key={item.id}
-                          draggable={!isMemberView && !item.isLocked}
-                          onDragStart={() => setDraggedPBI(item)}
+                          draggable={!isMemberView && !item.isLocked && !item.sprintId && (item.status === 'new' || item.status === 'ready')}
+                          onDragStart={(event) => { event.dataTransfer.setData('text/plain', item.id); event.dataTransfer.effectAllowed = 'move'; setDraggedPBI(item) }}
                           onDragEnd={() => setDraggedPBI(null)}
                           onClick={() => setSelectedPbiForDrawer(item)}
                           className={`hover:bg-primary-50/30 transition-colors cursor-pointer group ${
@@ -582,8 +597,8 @@ export default function BacklogPage() {
                               <span
                                 className="px-2 py-0.5 rounded text-[11px] font-semibold truncate max-w-32 inline-block"
                                 style={{
-                                  backgroundColor: `${item.epicColor || '#076859'}15`,
-                                  color: item.epicColor || '#076859',
+                                  backgroundColor: `${item.epicColor || DEFAULT_DATA_COLOR}15`,
+                                  color: item.epicColor || DEFAULT_DATA_COLOR,
                                 }}
                               >
                                 ● {item.epicName}
@@ -717,6 +732,18 @@ export default function BacklogPage() {
       />
 
       {/* Modals & Drawers */}
+      {isRefinerOpen && project && <Suspense fallback={<div role="status" className="fixed bottom-6 right-6 z-50 p-4 rounded-lg bg-whiteboard shadow-xl">Đang mở AI Backlog Refiner…</div>}>
+        <BacklogRefiner projectId={project.projectId} epics={epics} pbis={pbis}
+          initialMode={refinerEntry.mode} initialPbiId={refinerEntry.pbiId}
+          canSave={!isMemberView && project.projectRole === 'MANAGER' && project.status === 'ACTIVE'}
+          onClose={() => setIsRefinerOpen(false)} onChanged={async () => {
+            await reloadData()
+            if (selectedPbiForDrawer) {
+              const updated = await backlogService.getPBIById(selectedPbiForDrawer.id)
+              if (updated) setSelectedPbiForDrawer(updated)
+            }
+          }} />
+      </Suspense>}
       <CreatePBIModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
@@ -732,7 +759,9 @@ export default function BacklogPage() {
         onUpdate={handleUpdatePBI}
         onDeleteRequest={(p) => setPbiToDelete(p)}
         onToggleLock={handleToggleLock}
+        onRefine={(pbi) => { setRefinerEntry({ mode: 'review', pbiId: pbi.id }); setIsRefinerOpen(true) }}
         sprints={sprints}
+        epics={epics}
         isReadOnly={isMemberView}
       />
 

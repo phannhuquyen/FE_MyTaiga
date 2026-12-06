@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState } from 'react'
 import type { Sprint, SprintWorkItem } from '../types'
 import { sprintService } from '../services/sprintService'
@@ -98,7 +99,7 @@ export function SprintDetailView({
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-2 text-xs font-semibold text-text-secondary-light hover:text-primary-600 transition-colors dark:text-text-secondary-dark dark:hover:text-primary-400"
+          className="flex items-center gap-2 text-xs font-semibold text-neutral-600 hover:text-primary-600 transition-colors dark:text-neutral-300 dark:hover:text-primary-400"
         >
           <Icon name="arrow-left" size={16} />
           Quay lại danh sách Sprint
@@ -141,11 +142,11 @@ export function SprintDetailView({
 
       {/* Closed Sprint Read-Only Alert Banner (S7-08) */}
       {isClosed && (
-        <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/80 p-4 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200 shadow-2xs">
-          <Icon name="info" size={18} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-xl border border-info-200 bg-info-50/80 p-4 text-xs text-info-900 dark:border-info-900/60 dark:bg-info-900/40 dark:text-info-200 shadow-2xs">
+          <Icon name="info" size={18} className="text-info-600 dark:text-info-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <span className="font-bold text-sm">Sprint này đã đóng (Chế độ Chỉ đọc)</span>
-            <p className="text-blue-800 dark:text-blue-300">
+            <p className="text-info-800 dark:text-info-300">
               Sprint đã kết thúc và được lưu trữ vào ngày {sprint.endDate}. Chế độ chỉ đọc được kích hoạt, các thẻ công việc không thể sửa đổi hoặc di chuyển.
             </p>
           </div>
@@ -153,11 +154,11 @@ export function SprintDetailView({
       )}
 
       {/* Sprint Header & Summary Card (S7-02) */}
-      <div className="rounded-xl border border-border-light bg-white p-5 shadow-xs dark:border-border-dark dark:bg-neutral-800 space-y-4">
+      <div className="rounded-xl border border-neutral-200 bg-whiteboard p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-xl font-bold text-text-primary-light dark:text-text-primary-dark">
+              <h1 className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
                 {sprint.name}
               </h1>
               <Badge variant={isActive ? 'success' : isClosed ? 'neutral' : 'primary'}>
@@ -168,7 +169,7 @@ export function SprintDetailView({
               )}
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-text-secondary-light dark:text-text-secondary-dark">
+            <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-neutral-600 dark:text-neutral-300">
               <span className="flex items-center gap-1.5 font-medium">
                 <Icon name="calendar" size={14} />
                 {sprint.startDate} — {sprint.endDate}
@@ -187,15 +188,15 @@ export function SprintDetailView({
           </div>
 
           {/* Progress Overview Card */}
-          <div className="w-full lg:w-80 rounded-xl bg-neutral-50 p-3.5 border border-border-light dark:bg-neutral-900/60 dark:border-border-dark">
+          <div className="w-full lg:w-80 rounded-xl bg-neutral-50 p-3.5 border border-neutral-200 dark:bg-neutral-900/60 dark:border-neutral-700">
             <div className="flex justify-between items-center text-xs font-medium mb-1.5">
-              <span className="text-text-secondary-light dark:text-text-secondary-dark">Tiến độ Sprint</span>
-              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-neutral-600 dark:text-neutral-300">Tiến độ Sprint</span>
+              <span className="font-bold text-success-600 dark:text-success-400">
                 {sprint.progressPercent}% ({sprint.completedSP}/{sprint.totalSP} SP)
               </span>
             </div>
             <ProgressBar value={sprint.progressPercent} variant="primary" />
-            <div className="mt-2 flex justify-between text-[11px] text-text-secondary-light dark:text-text-secondary-dark font-medium">
+            <div className="mt-2 flex justify-between text-[11px] text-neutral-600 dark:text-neutral-300 font-medium">
               <span>{sprint.completedItemsCount}/{sprint.totalItemsCount} thẻ đã xong</span>
               <span>Còn lại: {sprint.remainingItemsCount} thẻ</span>
             </div>
@@ -203,8 +204,8 @@ export function SprintDetailView({
         </div>
 
         {/* Sprint Goal Callout */}
-        <div className="rounded-lg bg-teal-50/60 border border-teal-200/80 p-3.5 text-xs text-teal-950 dark:bg-teal-950/20 dark:border-teal-900/40 dark:text-teal-200 flex items-start gap-2.5">
-          <Icon name="flag" size={16} className="text-teal-600 shrink-0 mt-0.5 dark:text-teal-400" />
+        <div className="rounded-lg bg-primary-50/60 border border-primary-200/80 p-3.5 text-xs text-primary-900 dark:bg-primary-900/20 dark:border-primary-900/40 dark:text-primary-200 flex items-start gap-2.5">
+          <Icon name="flag" size={16} className="text-primary-600 shrink-0 mt-0.5 dark:text-primary-400" />
           <div>
             <span className="font-bold">Mục tiêu Sprint:</span> {sprint.goal}
           </div>
@@ -212,14 +213,14 @@ export function SprintDetailView({
       </div>
 
       {/* Tabs Switcher: Items vs Burndown */}
-      <div className="flex items-center gap-2 border-b border-border-light dark:border-border-dark">
+      <div className="flex items-center gap-2 border-b border-neutral-200 dark:border-neutral-700">
         <button
           type="button"
           onClick={() => setActiveTab('items')}
           className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
             activeTab === 'items'
               ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
-              : 'border-transparent text-text-secondary-light hover:text-text-primary-light dark:text-text-secondary-dark'
+              : 'border-transparent text-neutral-600 hover:text-neutral-900 dark:text-neutral-300'
           }`}
         >
           <Icon name="check" size={15} />
@@ -231,7 +232,7 @@ export function SprintDetailView({
           className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors ${
             activeTab === 'burndown'
               ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
-              : 'border-transparent text-text-secondary-light hover:text-text-primary-light dark:text-text-secondary-dark'
+              : 'border-transparent text-neutral-600 hover:text-neutral-900 dark:text-neutral-300'
           }`}
         >
           <Icon name="metrics" size={15} />
@@ -242,11 +243,11 @@ export function SprintDetailView({
       {/* Tab 1: Work Items Checklist Table */}
       {activeTab === 'items' ? (
         <div className="space-y-4">
-          <div className="rounded-xl border border-border-light bg-white shadow-xs overflow-hidden dark:border-border-dark dark:bg-neutral-800">
+          <div className="rounded-xl border border-neutral-200 bg-whiteboard shadow-xs overflow-hidden dark:border-neutral-700 dark:bg-neutral-800">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-border-light bg-neutral-50/70 text-text-secondary-light dark:border-border-dark dark:bg-neutral-900/50 dark:text-text-secondary-dark font-medium">
+                  <tr className="border-b border-neutral-200 bg-neutral-50/70 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300 font-medium">
                     <th className="py-3 px-4 w-10 text-center">#</th>
                     <th className="py-3 px-4 w-28 font-semibold">Mã PBI</th>
                     <th className="py-3 px-4 font-semibold">Tiêu đề User Story / Nhiệm vụ</th>
@@ -273,7 +274,7 @@ export function SprintDetailView({
                             checked={isDone}
                             disabled={isClosed || isTogglingId === item.id}
                             onChange={() => handleToggleStatus(item)}
-                            className="rounded border-border-light text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed"
+                            className="rounded border-neutral-200 text-primary-600 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed"
                           />
                         </td>
                         <td className="py-3 px-4 font-mono font-bold text-primary-600 dark:text-primary-400">
@@ -281,12 +282,12 @@ export function SprintDetailView({
                         </td>
                         <td className="py-3 px-4">
                           <div className="space-y-0.5">
-                            <span className={`font-medium ${isDone ? 'line-through text-text-secondary-light' : 'text-text-primary-light dark:text-text-primary-dark'}`}>
+                            <span className={`font-medium ${isDone ? 'line-through text-neutral-600' : 'text-neutral-900 dark:text-neutral-100'}`}>
                               {item.title}
                             </span>
                             {item.criteriaCount && (
-                              <p className="text-[11px] text-text-secondary-light dark:text-text-secondary-dark flex items-center gap-1">
-                                <Icon name="check" size={12} className="text-emerald-500" />
+                              <p className="text-[11px] text-neutral-600 dark:text-neutral-300 flex items-center gap-1">
+                                <Icon name="check" size={12} className="text-success-500" />
                                 {item.criteriaCount}
                               </p>
                             )}
@@ -299,18 +300,18 @@ export function SprintDetailView({
                                 {item.assigneeAvatar || item.assigneeName.slice(0, 2).toUpperCase()}
                               </span>
                               <div className="truncate">
-                                <span className="font-medium text-text-primary-light dark:text-text-primary-dark">
+                                <span className="font-medium text-neutral-900 dark:text-neutral-100">
                                   {item.assigneeName}
                                 </span>
                                 {item.assigneeRole && (
-                                  <p className="text-[10px] text-text-secondary-light dark:text-text-secondary-dark">
+                                  <p className="text-[10px] text-neutral-600 dark:text-neutral-300">
                                     {item.assigneeRole}
                                   </p>
                                 )}
                               </div>
                             </div>
                           ) : (
-                            <span className="text-text-secondary-light dark:text-text-secondary-dark italic text-[11px]">
+                            <span className="text-neutral-600 dark:text-neutral-300 italic text-[11px]">
                               Chưa gán
                             </span>
                           )}
@@ -325,7 +326,7 @@ export function SprintDetailView({
                         <td className="py-3 px-4">
                           {getPriorityBadge(item.priority)}
                         </td>
-                        <td className="py-3 px-4 text-center font-bold text-text-primary-light dark:text-text-primary-dark">
+                        <td className="py-3 px-4 text-center font-bold text-neutral-900 dark:text-neutral-100">
                           {item.storyPoints} SP
                         </td>
                         <td className="py-3 px-4 text-center">
@@ -342,7 +343,7 @@ export function SprintDetailView({
             {!isClosed && (
               <form
                 onSubmit={handleQuickAdd}
-                className="flex items-center gap-3 p-3 bg-neutral-50/60 border-t border-border-light dark:bg-neutral-900/60 dark:border-border-dark"
+                className="flex items-center gap-3 p-3 bg-neutral-50/60 border-t border-neutral-200 dark:bg-neutral-900/60 dark:border-neutral-700"
               >
                 <div className="w-8 flex items-center justify-center text-neutral-400">
                   <Icon name="plus" size={16} />
@@ -352,19 +353,19 @@ export function SprintDetailView({
                   value={quickTitle}
                   onChange={(e) => setQuickTitle(e.target.value)}
                   placeholder="+ Thêm nhanh User Story hoặc Nhiệm vụ mới vào Sprint này..."
-                  className="flex-1 text-xs rounded-lg border border-border-light bg-white px-3 py-1.5 text-text-primary-light placeholder:text-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-border-dark dark:bg-neutral-900 dark:text-text-primary-dark"
+                  className="flex-1 text-xs rounded-lg border border-neutral-200 bg-whiteboard px-3 py-1.5 text-neutral-900 placeholder:text-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
                 />
-                <select
+                <DropdownSelect
                   value={quickSP}
                   onChange={(e) => setQuickSP(Number(e.target.value))}
-                  className="w-20 text-xs rounded-lg border border-border-light bg-white px-2 py-1.5 text-text-primary-light dark:border-border-dark dark:bg-neutral-900 dark:text-text-primary-dark"
+                  className="w-20 text-xs rounded-lg border border-neutral-200 bg-whiteboard px-2 py-1.5 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
                 >
                   <option value={1}>1 SP</option>
                   <option value={2}>2 SP</option>
                   <option value={3}>3 SP</option>
                   <option value={5}>5 SP</option>
                   <option value={8}>8 SP</option>
-                </select>
+                </DropdownSelect>
                 <Button
                   type="submit"
                   variant="primary"

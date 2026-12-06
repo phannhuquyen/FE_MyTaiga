@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState } from 'react'
 import { Icon } from '@/components/ui'
 import type { AdminRole, CreateAdminUserPayload } from '../types'
@@ -66,7 +67,7 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
   }
 
   return (
-    <div onClick={(event) => { if (event.target === event.currentTarget) handleClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div onClick={(event) => { if (event.target === event.currentTarget) handleClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className="w-full max-w-xl bg-whiteboard dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden"
         role="dialog"
@@ -94,7 +95,7 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto max-h-[75vh]">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-error-50 dark:bg-error-900/40 border border-error-200 dark:border-error-900 text-xs text-error-700 dark:text-error-300 flex items-center gap-2">
               <Icon name="alert-circle" size={16} className="shrink-0" />
               <span>{error}</span>
             </div>
@@ -103,7 +104,7 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
           {/* Full Name */}
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Họ và tên <span className="text-rose-500">*</span>
+              Họ và tên <span className="text-error-500">*</span>
             </label>
             <input
               type="text"
@@ -118,7 +119,7 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
           {/* Email */}
           <div>
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
-              Địa chỉ Email công việc <span className="text-rose-500">*</span>
+              Địa chỉ Email công việc <span className="text-error-500">*</span>
             </label>
             <input
               type="email"
@@ -138,13 +139,13 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Vai trò hệ thống <span className="text-rose-500">*</span>
+                Vai trò hệ thống <span className="text-error-500">*</span>
               </label>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-info-100 dark:bg-info-900 text-info-700 dark:text-info-300">
                 Cần chỉ định
               </span>
             </div>
-            <select
+            <DropdownSelect
               value={role}
               onChange={(e) => setRole(e.target.value as AdminRole)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/60 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
@@ -152,11 +153,11 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
               <option value="manager">Manager (Quản lý dự án / Scrum Master)</option>
               <option value="member">Member (Thành viên phát triển)</option>
               <option value="admin">Admin (Quản trị viên hệ thống)</option>
-            </select>
+            </DropdownSelect>
 
             {/* Role description callout (S14-02) */}
-            <div className="mt-2.5 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/40 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed flex items-start gap-2">
-              <Icon name="shield" size={15} className="text-amber-600 shrink-0 mt-0.5" />
+            <div className="mt-2.5 p-3 rounded-xl bg-warning-50/70 dark:bg-warning-900/30 border border-warning-200/70 dark:border-warning-900/40 text-[11px] text-warning-900 dark:text-warning-200 leading-relaxed flex items-start gap-2">
+              <Icon name="shield" size={15} className="text-warning-700 shrink-0 mt-0.5" />
               <div>
                 {role === 'manager' && (
                   <p>
@@ -185,7 +186,7 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
               </label>
               <span className="text-[10px] text-neutral-400">Tùy chọn</span>
             </div>
-            <select
+            <DropdownSelect
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/60 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
@@ -195,7 +196,7 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
                   {dept}
                 </option>
               ))}
-            </select>
+            </DropdownSelect>
           </div>
 
           {/* Immediate Activation Toggle */}
@@ -214,7 +215,7 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
               aria-checked={activateImmediately}
               onClick={() => setActivateImmediately((prev) => !prev)}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                activateImmediately ? 'bg-emerald-600' : 'bg-neutral-300 dark:bg-neutral-700'
+                activateImmediately ? 'bg-success-600' : 'bg-neutral-300 dark:bg-neutral-700'
               }`}
             >
               <span
@@ -242,7 +243,7 @@ export function CreateUserModal({ isOpen, onClose, onCreateUser }: CreateUserMod
               <button
               type="submit"
               disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-success-700 hover:bg-success-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <Icon name="check" size={14} />
                 <span>Lưu thông tin</span>

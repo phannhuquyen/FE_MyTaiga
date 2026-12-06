@@ -82,7 +82,7 @@ function EditSprintForm({
                 onClose()
                 onDeleteRequest(sprint)
               }}
-              className="flex items-center gap-1.5 text-caption font-semibold text-red-600 hover:text-red-800 cursor-pointer p-1 rounded hover:bg-red-50 transition-colors"
+              className="flex items-center gap-1.5 text-caption font-semibold text-danger-600 hover:text-danger-800 cursor-pointer p-1 rounded hover:bg-danger-50 transition-colors"
             >
               <Icon name="trash" size={16} />
               <span>Xóa Sprint này</span>
@@ -115,8 +115,8 @@ function EditSprintForm({
     >
       <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 text-body-sm rounded-md">
-            <Icon name="alert-circle" size={18} className="shrink-0 text-red-600" />
+          <div className="flex items-center gap-2 p-3 bg-danger-50 border border-danger-200 text-danger-700 text-body-sm rounded-md">
+            <Icon name="alert-circle" size={18} className="shrink-0 text-danger-600" />
             <span>{error}</span>
           </div>
         )}
@@ -124,11 +124,11 @@ function EditSprintForm({
         {/* Tên Sprint */}
         <div>
           <label className="block text-caption font-semibold text-neutral-700 mb-1">
-            Tên Sprint <span className="text-red-500">*</span>
+            Tên Sprint <span className="text-danger-500">*</span>
           </label>
           <input
             type="text"
-            className="w-full px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            className="w-full px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -138,7 +138,7 @@ function EditSprintForm({
         <div>
           <div className="flex items-center justify-between mb-1">
             <label className="text-caption font-semibold text-neutral-700">
-              Mục tiêu Sprint (Sprint Goal) <span className="text-red-500">*</span>
+              Mục tiêu Sprint (Sprint Goal) <span className="text-danger-500">*</span>
             </label>
             <span className="text-[12px] text-neutral-400">
               {goal.length}/250 ký tự
@@ -147,7 +147,7 @@ function EditSprintForm({
           <textarea
             rows={3}
             maxLength={250}
-            className="w-full px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            className="w-full px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
           />
@@ -161,7 +161,7 @@ function EditSprintForm({
                 <Icon name="lock" size={14} className="text-neutral-500" />
               )}
               <label className="text-caption font-semibold text-neutral-700">
-                Ngày bắt đầu <span className="text-red-500">*</span>
+                Ngày bắt đầu <span className="text-danger-500">*</span>
               </label>
             </div>
             <DateInput
@@ -170,10 +170,10 @@ function EditSprintForm({
               onChange={(e) => setStartDate(e.target.value)}
               required
               disabled={isLockedSchedule}
-              className="px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 aria-invalid:border-danger-500 disabled:bg-neutral-100 disabled:text-neutral-500"
+              className="px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 aria-invalid:border-danger-500 disabled:bg-neutral-100 disabled:text-neutral-500"
             />
             {isLockedSchedule && (
-              <p className="text-[12px] text-amber-700 mt-1 flex items-center gap-1">
+              <p className="text-[12px] text-warning-700 mt-1 flex items-center gap-1">
                 <Icon name="info" size={12} />
                 <span>Sprint đang chạy không thể đổi lịch</span>
               </p>
@@ -183,10 +183,10 @@ function EditSprintForm({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-caption font-semibold text-neutral-700">
-                Ngày kết thúc <span className="text-red-500">*</span>
+                Ngày kết thúc <span className="text-danger-500">*</span>
               </label>
               {sprint.daysLeft && (
-                <span className="text-[11px] font-semibold text-pink-700 bg-pink-50 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-semibold text-tertiary-700 bg-tertiary-50 px-2 py-0.5 rounded">
                   {sprint.daysLeft}
                 </span>
               )}
@@ -200,7 +200,7 @@ function EditSprintForm({
               max="9999-12-30"
               aria-invalid={isEndDateInvalid}
               aria-describedby={isEndDateInvalid ? `${formId}-date-error` : undefined}
-              className="px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 aria-invalid:border-danger-500 disabled:bg-neutral-100 disabled:text-neutral-500"
+              className="px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 aria-invalid:border-danger-500 disabled:bg-neutral-100 disabled:text-neutral-500"
             />
             {isEndDateInvalid && (
               <p id={`${formId}-date-error`} role="alert" className="mt-1 text-xs text-danger-700">{dateOrderError}</p>
@@ -217,7 +217,7 @@ function EditSprintForm({
             <input
               type="number"
               min={1}
-              className="w-full pl-9 pr-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+              className="w-full pl-9 pr-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               value={capacity}
               onChange={(e) => setCapacity(Number(e.target.value))}
             />

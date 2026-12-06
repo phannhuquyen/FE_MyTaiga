@@ -51,7 +51,7 @@ export interface KanbanTask {
     role?: string
   }
   pbiId?: string
-  pbiCode?: string // e.g. "#SB-142"
+  pbiCode?: string // e.g. "#PBI-142"
   pbiTitle?: string
   epicName?: string
   epicColor?: string

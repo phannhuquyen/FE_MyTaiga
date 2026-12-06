@@ -106,7 +106,7 @@ export function CreateProjectModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
-            <div className="p-3 rounded-lg bg-danger-50 border border-danger-200 text-danger-700 text-body-xs flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-error-50 border border-error-200 text-error-700 text-body-xs flex items-center gap-2">
               <Icon name="alert-circle" size={16} />
               <span>{error}</span>
             </div>
@@ -116,7 +116,7 @@ export function CreateProjectModal({
           <div className="flex gap-4">
             <div className="flex-1">
               <label htmlFor="projectName" className="block text-body-xs font-semibold text-neutral-800 mb-1.5">
-                Tên dự án <span className="text-danger-500">*</span>
+                Tên dự án <span className="text-error-500">*</span>
               </label>
               <input
                 id="projectName"
@@ -176,7 +176,7 @@ export function CreateProjectModal({
                 id="startDate"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="px-3.5 py-2 rounded-lg border border-neutral-300 bg-paper-50 text-body-sm text-neutral-900 focus:outline-none focus:border-primary-500 aria-invalid:border-danger-500"
+                className="px-3.5 py-2 rounded-lg border border-neutral-300 bg-paper-50 text-body-sm text-neutral-900 focus:outline-none focus:border-primary-500 aria-invalid:border-error-500"
               />
             </div>
 
@@ -190,9 +190,9 @@ export function CreateProjectModal({
                 onChange={(e) => setEndDate(e.target.value)}
                 aria-invalid={isEndDateInvalid}
                 aria-describedby={isEndDateInvalid ? 'endDate-error' : undefined}
-                className="px-3.5 py-2 rounded-lg border border-neutral-300 bg-paper-50 text-body-sm text-neutral-900 focus:outline-none focus:border-primary-500 aria-invalid:border-danger-500"
+                className="px-3.5 py-2 rounded-lg border border-neutral-300 bg-paper-50 text-body-sm text-neutral-900 focus:outline-none focus:border-primary-500 aria-invalid:border-error-500"
               />
-              {isEndDateInvalid && <p id="endDate-error" role="alert" className="mt-1 text-xs text-danger-700">{dateOrderError}</p>}
+              {isEndDateInvalid && <p id="endDate-error" role="alert" className="mt-1 text-xs text-error-700">{dateOrderError}</p>}
             </div>
           </div>
 
@@ -272,7 +272,7 @@ export function CreateProjectModal({
               <button
                 type="submit"
                 disabled={isLoading || isEndDateInvalid}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-whiteboard rounded-lg text-body-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-whiteboard rounded-lg text-body-sm font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Icon name="check" size={15} />
                 <span>{isLoading ? 'Đang tạo...' : 'Tạo dự án'}</span>

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '@/services/api'
+import { Modal } from '@/components/ui/Modal'
 import { Icon } from '@/components/ui'
 import type { BugAssignee } from '../types'
 
 interface AssigneePickerPopoverProps {
+  compact?: boolean
   currentAssignee?: BugAssignee
   onSelect: (assigneeId?: string) => Promise<void>
   onClose: () => void
@@ -12,6 +14,7 @@ interface AssigneePickerPopoverProps {
 }
 
 export function AssigneePickerPopover({
+  compact = false,
   currentAssignee,
   onSelect,
   onClose,
@@ -52,8 +55,8 @@ export function AssigneePickerPopover({
     }
   }
 
-  return (
-    <div className="absolute right-0 top-full mt-2 w-80 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl z-30 overflow-hidden text-xs">
+  const pickerContent = (
+    <div className="text-xs">
       {error && <p role="alert" className="p-2 text-error-700">{error}</p>}
       {/* Search Bar */}
       <div className="p-2.5 border-b border-neutral-100 dark:border-neutral-700">
@@ -74,7 +77,7 @@ export function AssigneePickerPopover({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 mt-2">
+        {!compact && <div className="flex items-center gap-1.5 mt-2">
           {(['All', 'Dev', 'QA', 'DevOps'] as const).map((dept) => (
             <button
               key={dept}
@@ -82,14 +85,14 @@ export function AssigneePickerPopover({
               onClick={() => setDepartmentFilter(dept)}
               className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
                 departmentFilter === dept
-                  ? 'bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900'
+                  ? 'bg-neutral-800 text-whiteboard dark:bg-neutral-200 dark:text-neutral-900'
                   : 'bg-neutral-100 dark:bg-neutral-700/60 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200'
               }`}
             >
               {dept === 'All' ? 'Tất cả' : dept}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
 
       {/* Members list */}
@@ -121,8 +124,8 @@ export function AssigneePickerPopover({
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
                         member.activeBugCount && member.activeBugCount > 1
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500'
+                          ? 'bg-warning-500'
+                          : 'bg-success-500'
                       }`}
                     />
                     <span>{member.statusText || 'Sẵn sàng'}</span>
@@ -133,6 +136,7 @@ export function AssigneePickerPopover({
             </button>
           )
         })}
+        {filteredMembers.length === 0 && <p className="p-3 text-center text-neutral-400">Không tìm thấy thành viên.</p>}
       </div>
 
       {/* Unassign button */}
@@ -148,7 +152,7 @@ export function AssigneePickerPopover({
       )}
 
       {/* Fast actions section */}
-      <div className="p-2 border-t border-neutral-100 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-900/40 space-y-1">
+      {!compact && <div className="p-2 border-t border-neutral-100 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-900/40 space-y-1">
         <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider px-1 mb-1">
           Hành động nhanh
         </div>
@@ -181,13 +185,19 @@ export function AssigneePickerPopover({
             <span>Xóa báo cáo lỗi này</span>
           </button>
         )}
-      </div>
+      </div>}
 
       {/* Permission note */}
-      <div className="p-2 bg-neutral-100/70 dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-700 text-[10px] text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
+      {!compact && <div className="p-2 bg-neutral-100/70 dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-700 text-[10px] text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
         <Icon name="lock" size={12} className="shrink-0" />
         <span>Quyền hạn: Chỉ Quản lý và Người báo cáo có quyền chỉ định người xử lý.</span>
-      </div>
+      </div>}
     </div>
   )
+
+  if (compact) {
+    return <Modal isOpen onClose={onClose} title="Chọn người xử lý BUG" maxWidth="md">{pickerContent}</Modal>
+  }
+
+  return <div className="absolute right-0 top-full z-30 mt-2 w-80 overflow-hidden rounded-xl border border-neutral-200 bg-whiteboard text-xs shadow-xl dark:border-neutral-700 dark:bg-neutral-800">{pickerContent}</div>
 }

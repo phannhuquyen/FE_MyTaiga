@@ -82,11 +82,11 @@ export function AdminPortalLayout() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-neutral-950 font-sans text-neutral-200">
+    <div className="flex h-screen w-screen overflow-hidden bg-neutral-900 font-sans text-neutral-200">
       {/* ── Mobile Overlay ── */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-neutral-950/80 lg:hidden backdrop-blur-xs"
+          className="fixed inset-0 z-40 bg-whiteboard/95 lg:hidden backdrop-blur-xs"
           onClick={() => setIsMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -95,20 +95,20 @@ export function AdminPortalLayout() {
       {/* ── Admin Dedicated Sidebar ── */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-72 bg-neutral-900 text-neutral-300 flex flex-col border-r border-neutral-800 transition-transform duration-300 lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 w-72 bg-secondary-900 text-paper-100 flex flex-col border-r border-secondary-800 transition-transform duration-300 lg:static lg:translate-x-0',
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
         {/* Brand Header */}
         <div className="p-5 border-b border-neutral-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-whiteboard font-bold text-base shadow-sm">
+            <div className="w-9 h-9 rounded-lg bg-primary-600 flex items-center justify-center text-whiteboard font-bold text-base shadow-sm">
               <Icon name="shield" size={20} />
             </div>
             <div>
-              <div className="text-sm font-bold text-whiteboard tracking-wide flex items-center gap-2">
+              <div className="text-sm font-bold text-neutral-900 tracking-wide flex items-center gap-2">
                 <span>MyTaiga</span>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-success-500/20 text-success-400 border border-success-500/30">
                   Admin
                 </span>
               </div>
@@ -142,11 +142,11 @@ export function AdminPortalLayout() {
                     className={cn(
                       'flex items-start gap-3 px-3 py-2.5 rounded-lg text-body-sm transition-all',
                       isActive
-                        ? 'bg-emerald-950/60 text-emerald-300 font-semibold border border-emerald-800/60 shadow-xs'
-                        : 'text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800/60 border border-transparent',
+                        ? 'bg-secondary-700 text-paper-100 font-semibold border-l-[3px] border-primary-400 shadow-xs'
+                        : 'text-secondary-300 hover:text-paper-100 hover:bg-secondary-800 border border-transparent',
                     )}
                   >
-                    <span className={cn('mt-0.5 shrink-0', isActive ? 'text-emerald-400' : 'text-neutral-500')}>
+                    <span className={cn('mt-0.5 shrink-0', isActive ? 'text-success-400' : 'text-neutral-500')}>
                       <Icon name={item.iconName} size={18} />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -169,7 +169,7 @@ export function AdminPortalLayout() {
             <Link
               to="/projects"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg text-body-sm text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800/60 transition-colors"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg text-body-sm text-secondary-300 hover:text-paper-100 hover:bg-secondary-800 transition-colors"
             >
               <Icon name="folder" size={16} className="text-neutral-500" />
               <span>Chuyển sang Dự án</span>
@@ -178,9 +178,9 @@ export function AdminPortalLayout() {
         </div>
 
         {/* User Card & Logout */}
-        <div className="p-4 border-t border-neutral-800 bg-neutral-950/40 flex items-center justify-between">
+        <div className="p-4 border-t border-neutral-800 bg-neutral-900/40 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-emerald-700 flex items-center justify-center text-whiteboard font-bold text-xs shrink-0">
+            <div className="w-8 h-8 rounded-full bg-secondary-700 flex items-center justify-center text-whiteboard font-bold text-xs shrink-0">
               <Avatar src={user?.avatar} name={user?.name} fallback={user?.avatarCode || 'AD'} />
             </div>
             <div className="min-w-0">
@@ -202,7 +202,7 @@ export function AdminPortalLayout() {
       </aside>
 
       {/* ── Main Viewport ── */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-neutral-950">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-neutral-900">
         {/* Top Header */}
         <header className="h-14 border-b border-neutral-800 bg-neutral-900/80 backdrop-blur-md px-6 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
@@ -214,7 +214,7 @@ export function AdminPortalLayout() {
               <Icon name="menu" size={20} />
             </button>
             <h1 className="text-sm font-bold text-whiteboard tracking-wide flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span className="w-2 h-2 rounded-full bg-success-500" />
               <span>Trung tâm Quản trị Hệ thống</span>
             </h1>
           </div>
@@ -222,7 +222,7 @@ export function AdminPortalLayout() {
           <div className="flex items-center gap-3">
             <Link
               to="/projects"
-              className="px-3 py-1.5 text-xs font-semibold text-neutral-300 hover:text-whiteboard bg-neutral-800 hover:bg-neutral-750 border border-neutral-700/60 rounded-md transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:text-neutral-900 bg-whiteboard hover:bg-paper-200 border border-neutral-300 rounded-md transition-all flex items-center gap-1.5"
             >
               <Icon name="folder" size={14} />
               <span className="hidden sm:inline">Workspace Dự án</span>

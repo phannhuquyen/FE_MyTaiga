@@ -20,11 +20,11 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
             <span>Backlog: chưa có thời gian riêng</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-xs bg-teal-600 inline-block" />
+            <span className="w-3 h-3 rounded-xs bg-primary-600 inline-block" />
             <span>Tổng tuổi việc từ BE</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-xs bg-amber-600 inline-block" />
+            <span className="w-3 h-3 rounded-xs bg-warning-600 inline-block" />
             <span>Review: chưa có thời gian riêng</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -49,7 +49,7 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
       </div>
 
       {/* Horizontal Stacked Bars Chart */}
-      <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4 relative overflow-x-auto">
+      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl p-5 shadow-2xs space-y-4 relative overflow-x-auto">
         {/* SLA Reference Line Overlay */}
         <div
           className="absolute top-10 bottom-12 border-l-2 border-dashed border-danger-500 z-10 pointer-events-none"
@@ -57,7 +57,7 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
             left: `calc(190px + ${(slaThreshold / maxDays) * 100}% * 0.72)`,
           }}
         >
-          <div className="absolute -top-7 -translate-x-1/2 bg-danger-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-xs whitespace-nowrap">
+          <div className="absolute -top-7 -translate-x-1/2 bg-danger-600 text-whiteboard text-[10px] font-bold px-2 py-0.5 rounded shadow-xs whitespace-nowrap">
             ▲ Ngưỡng rủi ro SLA: 5.0 ngày
           </div>
           <div className="absolute -bottom-6 -translate-x-1/2 text-danger-600 text-[10px] font-bold whitespace-nowrap">
@@ -96,14 +96,14 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
                   {item.inProgressDays > 0 && (
                     <div
                       style={{ width: `${inProgressPct}%` }}
-                      className="h-full bg-teal-600"
+                      className="h-full bg-primary-600"
                       title={`Đang làm: ${item.inProgressDays} ngày`}
                     />
                   )}
                   {item.reviewDays > 0 && (
                     <div
                       style={{ width: `${reviewPct}%` }}
-                      className={`h-full ${item.isExceeded ? 'bg-danger-600' : 'bg-amber-600'} rounded-r-sm`}
+                      className={`h-full ${item.isExceeded ? 'bg-danger-600' : 'bg-warning-600'} rounded-r-sm`}
                       title={`Review: ${item.reviewDays} ngày`}
                     />
                   )}
@@ -114,7 +114,7 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
                       item.isExceeded
                         ? 'text-danger-600'
                         : item.totalAgeDays > 4.0
-                        ? 'text-amber-600'
+                        ? 'text-warning-700'
                         : 'text-neutral-600 dark:text-neutral-300'
                     }`}
                   >
@@ -156,7 +156,7 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
           </span>
         </div>
 
-        <div className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl overflow-hidden shadow-2xs">
+        <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl overflow-hidden shadow-2xs">
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-50 dark:bg-neutral-900/60 text-neutral-500 font-semibold border-b border-neutral-200 dark:border-neutral-700">
               <tr>
@@ -177,10 +177,10 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
                           <Icon name="alert-circle" size={15} className="text-danger-500" />
                         )}
                         {row.priority === 'High' && (
-                          <Icon name="alert-triangle" size={15} className="text-amber-500" />
+                          <Icon name="alert-triangle" size={15} className="text-warning-500" />
                         )}
                         {row.priority === 'Medium' && (
-                          <Icon name="check-circle" size={15} className="text-emerald-500" />
+                          <Icon name="check-circle" size={15} className="text-success-500" />
                         )}
                       </div>
                       <div>
@@ -193,7 +193,7 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
                               row.priority === 'Critical'
                                 ? 'bg-danger-50 text-danger-700 dark:bg-danger-950 dark:text-danger-300'
                                 : row.priority === 'High'
-                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                                ? 'bg-warning-50 text-warning-700 dark:bg-warning-900 dark:text-warning-300'
                                 : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300'
                             }`}
                           >
@@ -209,7 +209,7 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
 
                   <td className="py-3 px-4 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1.5 text-neutral-700 dark:text-neutral-300">
-                      <span className="w-2 h-2 rounded-full bg-teal-500" />
+                      <span className="w-2 h-2 rounded-full bg-primary-500" />
                       {row.currentColumn}
                     </span>
                   </td>
@@ -234,7 +234,7 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
                         className={`text-[10px] font-semibold px-1.5 py-0.2 rounded ${
                           row.ageDays > 5.0
                             ? 'bg-danger-100 text-danger-800 dark:bg-danger-950 dark:text-danger-300'
-                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                            : 'bg-warning-100 text-warning-800 dark:bg-warning-900 dark:text-warning-300'
                         }`}
                       >
                         {row.statusBadgeText}
@@ -267,7 +267,7 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
                         <button
                           type="button"
                           onClick={() => alert(`Đã gửi thông báo hối thúc tới ${row.assigneeName}`)}
-                          className="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 dark:bg-amber-950 dark:text-amber-300 hover:bg-amber-100 rounded-md transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold text-warning-800 bg-warning-50 border border-warning-200 dark:bg-warning-900 dark:text-warning-300 hover:bg-warning-100 rounded-md transition-colors"
                         >
                           Hối thúc
                         </button>
@@ -283,9 +283,9 @@ export function WorkItemAgeChart({ chartData, tableData }: WorkItemAgeChartProps
         {/* Bottom Recommendation */}
         <div className="p-3 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 rounded-xl flex items-center justify-between text-xs text-neutral-700 dark:text-neutral-300">
           <div className="flex items-center gap-2">
-            <span className="text-teal-600 font-bold">💡 Khuyến nghị quản lý:</span>
+            <span className="text-primary-600 font-bold">💡 Khuyến nghị quản lý:</span>
             <span>
-              Điều chuyển 01 QA hỗ trợ kiểm thử #SB-148 để giải phóng WIP và đưa chu kỳ sprint về
+              Điều chuyển 01 QA hỗ trợ kiểm thử #TASK-148 để giải phóng WIP và đưa chu kỳ sprint về
               mức an toàn.
             </span>
           </div>

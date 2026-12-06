@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { Icon } from '@/components/ui'
 import { guideApi, type GuideChatResponse, type GuideMessage } from '@/services/api'
 import './guide.css'
 
 type Message = GuideMessage & { result?: GuideChatResponse }
+type GuidePlacement = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
+type LauncherOffset = { x: number; y: number }
 const suggestions = ['Làm sao để bắt đầu dùng MyTaiga?', 'Cách tạo Task trên Kanban?', 'Cách tạo và bắt đầu Sprint?']
+const LAUNCHER_POSITION_KEY = 'mytaiga-guide-launcher-offset'
 
 export default function GuideAssistant() {
   const { pathname } = useLocation()
@@ -15,7 +19,17 @@ export default function GuideAssistant() {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [failedQuestion, setFailedQuestion] = useState('')
+  const [placement, setPlacement] = useState<GuidePlacement>('bottom-right')
+  const [launcherOffset, setLauncherOffset] = useState<LauncherOffset>(() => {
+    try {
+      const saved = localStorage.getItem(LAUNCHER_POSITION_KEY)
+      return saved ? JSON.parse(saved) as LauncherOffset : { x: 0, y: 0 }
+    } catch { return { x: 0, y: 0 } }
+  })
+  const dragStart = useRef<{ pointerId: number; x: number; y: number; offset: LauncherOffset; rect: DOMRect } | null>(null)
+  const didDrag = useRef(false)
   const controller = useRef<AbortController | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const launcherRef = useRef<HTMLButtonElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
@@ -24,7 +38,104 @@ export default function GuideAssistant() {
   useEffect(() => { if (open) inputRef.current?.focus() }, [open])
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: 'nearest' }) }, [open, messages, pending, error])
 
+  useLayoutEffect(() => {
+    const container = containerRef.current
+    const launcher = launcherRef.current
+    if (!container || !launcher) return
+
+    let frame = 0
+    const updatePlacement = () => {
+      frame = 0
+      const launcherRect = launcher.getBoundingClientRect()
+      const panelRect = container.querySelector<HTMLElement>('.guide-panel')?.getBoundingClientRect()
+      const width = Math.max(launcherRect.width, panelRect?.width ?? 0)
+      const height = launcherRect.height + (panelRect ? panelRect.height + 12 : 0)
+      const margin = window.matchMedia('(max-width: 480px)').matches ? 12 : 24
+      const topMargin = window.matchMedia('(max-width: 480px)').matches ? 12 : 20
+      const controls = Array.from(document.querySelectorAll<HTMLElement>(
+        'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [tabindex="0"]',
+      )).filter(control => {
+        if (container.contains(control) || !control.isConnected || control.matches(':disabled')) return false
+        if (control.parentElement?.closest('button, a[href], input, select, textarea, [role="button"]')) return false
+        const rect = control.getBoundingClientRect()
+        const style = window.getComputedStyle(control)
+        return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0.05
+      })
+
+      const placements = Array.from(new Set<GuidePlacement>([placement, 'bottom-right', 'bottom-left', 'top-right', 'top-left']))
+      let bestPlacement = placements[0]
+      let bestScore = Number.POSITIVE_INFINITY
+
+      for (const candidate of placements) {
+        const left = candidate.endsWith('left')
+        const top = candidate.startsWith('top')
+        const x = left ? margin : window.innerWidth - width - margin
+        const y = top ? topMargin : window.innerHeight - height - topMargin
+        const candidateRect = { left: x, top: y, right: x + width, bottom: y + height }
+        let score = 0
+
+        for (const control of controls) {
+          const rect = control.getBoundingClientRect()
+          const overlapWidth = Math.max(0, Math.min(candidateRect.right, rect.right) - Math.max(candidateRect.left, rect.left))
+          const overlapHeight = Math.max(0, Math.min(candidateRect.bottom, rect.bottom) - Math.max(candidateRect.top, rect.top))
+          if (overlapWidth > 4 && overlapHeight > 4) score += 10000 + overlapWidth * overlapHeight
+        }
+
+        if (score < bestScore) {
+          bestScore = score
+          bestPlacement = candidate
+        }
+      }
+
+      setPlacement(current => current === bestPlacement ? current : bestPlacement)
+    }
+
+    const schedulePlacement = () => {
+      if (!frame) frame = window.requestAnimationFrame(updatePlacement)
+    }
+
+    updatePlacement()
+    window.addEventListener('resize', schedulePlacement)
+    window.addEventListener('scroll', schedulePlacement, true)
+    const observer = new MutationObserver(records => {
+      if (records.some(record => !container.contains(record.target))) schedulePlacement()
+    })
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] })
+
+    return () => {
+      window.removeEventListener('resize', schedulePlacement)
+      window.removeEventListener('scroll', schedulePlacement, true)
+      observer.disconnect()
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [pathname, open, placement])
+
   function close() { setOpen(false); launcherRef.current?.focus() }
+  function handleLauncherPointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return
+    didDrag.current = false
+    const rect = event.currentTarget.getBoundingClientRect()
+    dragStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, offset: launcherOffset, rect }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  function handleLauncherPointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+    const start = dragStart.current
+    if (!start || start.pointerId !== event.pointerId) return
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) + Math.abs(dy) > 4) didDrag.current = true
+    if (!didDrag.current) return
+    const minX = -start.rect.left + start.offset.x
+    const maxX = window.innerWidth - start.rect.right + start.offset.x
+    const minY = -start.rect.top + start.offset.y
+    const maxY = window.innerHeight - start.rect.bottom + start.offset.y
+    setLauncherOffset({ x: Math.min(maxX, Math.max(minX, start.offset.x + dx)), y: Math.min(maxY, Math.max(minY, start.offset.y + dy)) })
+  }
+  function handleLauncherPointerUp(event: React.PointerEvent<HTMLButtonElement>) {
+    if (dragStart.current?.pointerId !== event.pointerId) return
+    dragStart.current = null
+    try { localStorage.setItem(LAUNCHER_POSITION_KEY, JSON.stringify(launcherOffset)) } catch { /* storage can be unavailable */ }
+  }
   function reset() {
     controller.current?.abort()
     controller.current = null
@@ -53,7 +164,7 @@ export default function GuideAssistant() {
     }
   }
 
-  return <div className="guide-assistant">
+  return createPortal(<div ref={containerRef} className="guide-assistant" data-placement={placement}>
     {open ? <section id="mytaiga-guide" role="region" aria-label="Trợ lý hướng dẫn MyTaiga" className="guide-panel" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close() } }}>
       <header className="guide-header">
         <span className="guide-avatar"><Icon name="sparkles" size={22} /></span>
@@ -81,6 +192,6 @@ export default function GuideAssistant() {
         <p>Câu hỏi được gửi tới Gemini khi khả dụng. Không nhập mật khẩu hoặc thông tin nhạy cảm.</p>
       </form>
     </section> : null}
-    <button ref={launcherRef} type="button" className="guide-launcher" aria-label={open ? 'Thu gọn trợ lý MyTaiga' : 'Mở trợ lý MyTaiga'} aria-expanded={open} aria-controls="mytaiga-guide" onClick={() => open ? close() : setOpen(true)}><Icon name={open ? 'chevron-down' : 'sparkles'} size={22} /><span>Trợ lý MyTaiga</span></button>
-  </div>
+    <button ref={launcherRef} type="button" className="guide-launcher" style={{ transform: `translate(${launcherOffset.x}px, ${launcherOffset.y}px)` }} onPointerDown={handleLauncherPointerDown} onPointerMove={handleLauncherPointerMove} onPointerUp={handleLauncherPointerUp} onPointerCancel={handleLauncherPointerUp} aria-label={open ? 'Thu gọn trợ lý MyTaiga' : 'Mở trợ lý MyTaiga'} aria-expanded={open} aria-controls="mytaiga-guide" title="Kéo để di chuyển trợ lý" onClick={() => { if (didDrag.current) { didDrag.current = false; return } open ? close() : setOpen(true) }}><Icon name={open ? 'chevron-down' : 'sparkles'} size={22} /><span>Trợ lý MyTaiga</span></button>
+  </div>, document.body)
 }

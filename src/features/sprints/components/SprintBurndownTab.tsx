@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { chartColors } from '@/lib/chartColors'
 import { api } from '@/services/api'
 import { allPages } from '@/lib/allPages'
 import { projectService } from '@/features/projects/services/projectService'
@@ -79,15 +80,15 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
   return (
     <div className="space-y-6">
       {/* Sub-view switcher & High-level KPIs */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border-light pb-4 dark:border-border-dark">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-neutral-200 pb-4 dark:border-neutral-700">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveSubTab('burndown')}
             className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
               activeSubTab === 'burndown'
-                ? 'bg-primary-600 text-white shadow-xs'
-                : 'bg-neutral-100 text-text-secondary-light hover:bg-neutral-200 dark:bg-neutral-800 dark:text-text-secondary-dark'
+                ? 'bg-primary-600 text-whiteboard shadow-xs'
+                : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'
             }`}
           >
             <Icon name="metrics" size={14} />
@@ -98,8 +99,8 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
             onClick={() => setActiveSubTab('throughput')}
             className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
               activeSubTab === 'throughput'
-                ? 'bg-primary-600 text-white shadow-xs'
-                : 'bg-neutral-100 text-text-secondary-light hover:bg-neutral-200 dark:bg-neutral-800 dark:text-text-secondary-dark'
+                ? 'bg-primary-600 text-whiteboard shadow-xs'
+                : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'
             }`}
           >
             <Icon name="dashboard" size={14} />
@@ -110,18 +111,18 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
         {/* Quick KPI badges */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800">
-            <span className="text-text-secondary-light dark:text-text-secondary-dark">Tổng điểm:</span>
-            <span className="font-bold text-text-primary-light dark:text-text-primary-dark">{sprint.totalSP} SP</span>
+            <span className="text-neutral-600 dark:text-neutral-300">Tổng điểm:</span>
+            <span className="font-bold text-neutral-900 dark:text-neutral-100">{sprint.totalSP} SP</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-success-50 text-success-700 dark:bg-success-900/40 dark:text-success-400">
             <span>Đã đốt:</span>
             <span className="font-bold">{sprint.completedSP} SP ({sprint.progressPercent}%)</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-warning-50 text-warning-700 dark:bg-warning-900/40 dark:text-warning-400">
             <span>Còn lại:</span>
             <span className="font-bold">{incompleteSP} SP</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-info-50 text-info-700 dark:bg-info-900/40 dark:text-info-400">
             <span>Thời gian:</span>
             <span className="font-bold">{sprint.endDate}</span>
           </div>
@@ -132,13 +133,13 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
         <>
           {(sprint.burndownNote || currentHistory?.note) && <p role="status" className="text-xs text-neutral-500">{sprint.burndownNote || currentHistory?.note}</p>}
           {/* Main SVG Burndown Chart Container */}
-          <div className="rounded-xl border border-border-light bg-white p-5 shadow-xs dark:border-border-dark dark:bg-neutral-800">
+          <div className="rounded-xl border border-neutral-200 bg-whiteboard p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-text-primary-light dark:text-text-primary-dark">
+                <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                   Biểu đồ tiêu hao năng lực (Burndown Chart)
                 </h3>
-                <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark">
+                <p className="text-xs text-neutral-600 dark:text-neutral-300">
                   Theo dõi số Story Points còn lại theo từng ngày thực tế so với đường chuẩn lý thuyết.
                 </p>
               </div>
@@ -147,15 +148,15 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
               <div className="flex items-center gap-4 text-xs">
                 <div className="flex items-center gap-1.5">
                   <span className="w-4 h-0.5 border-t-2 border-dashed border-neutral-400" />
-                  <span className="text-text-secondary-light dark:text-text-secondary-dark">Đường lý tưởng</span>
+                  <span className="text-neutral-600 dark:text-neutral-300">Đường lý tưởng</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-3 h-3 rounded-full bg-primary-600" />
                   <span className="font-semibold text-primary-700 dark:text-primary-400">Thực tế</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-3 bg-amber-500 rounded-2xs" />
-                  <span className="text-amber-600 dark:text-amber-400">Hôm nay (UTC)</span>
+                  <span className="w-1.5 h-3 bg-warning-500 rounded-2xs" />
+                  <span className="text-warning-700 dark:text-warning-400">Hôm nay (UTC)</span>
                 </div>
               </div>
             </div>
@@ -194,7 +195,7 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                   <path
                     d={idealPath}
                     fill="none"
-                    stroke="#94a3b8"
+                    stroke={chartColors.neutral}
                     strokeWidth="2"
                     strokeDasharray="4 4"
                   />
@@ -207,7 +208,7 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                         y1={paddingY}
                         x2={getX(burndown.findIndex((p) => p.isToday))}
                         y2={chartHeight - paddingY}
-                        stroke="#f59e0b"
+                        stroke={chartColors.warning}
                         strokeWidth="1.5"
                         strokeDasharray="2 2"
                       />
@@ -218,7 +219,7 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                   <path
                     d={actualPath}
                     fill="none"
-                    stroke="#0d9488"
+                    stroke={chartColors.primary}
                     strokeWidth="3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -243,8 +244,8 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                           r={pt.isToday ? 6 : isHovered ? 5 : 3.5}
                           className={`${
                             pt.isToday
-                              ? 'fill-amber-500 stroke-white dark:stroke-neutral-800'
-                              : 'fill-primary-600 stroke-white dark:stroke-neutral-800'
+                              ? 'fill-warning-500 stroke-whiteboard dark:stroke-neutral-800'
+                              : 'fill-primary-600 stroke-whiteboard dark:stroke-neutral-800'
                           }`}
                           strokeWidth="2"
                         />
@@ -258,13 +259,13 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                               width="84"
                               height="20"
                               rx="5"
-                              className="fill-amber-500 drop-shadow-xs"
+                              className="fill-warning-500 drop-shadow-xs"
                             />
                             <text
                               x="0"
                               y="4"
                               textAnchor="middle"
-                              className="text-[10px] font-bold fill-white"
+                              className="text-[10px] font-bold fill-whiteboard"
                             >
                               Hôm nay: Còn {pt.actualRemaining}
                             </text>
@@ -286,7 +287,7 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                               x="0"
                               y="4"
                               textAnchor="middle"
-                              className="text-[9px] font-semibold fill-white"
+                              className="text-[9px] font-semibold fill-whiteboard"
                             >
                               Còn {pt.actualRemaining} SP
                             </text>
@@ -305,7 +306,7 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                         textAnchor="middle"
                         className={`text-[9px] ${
                           pt.isToday
-                            ? 'font-bold fill-amber-600 dark:fill-amber-400'
+                            ? 'font-bold fill-warning-600 dark:fill-warning-400'
                             : 'fill-neutral-400 font-medium'
                         }`}
                       >
@@ -331,9 +332,9 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
           {/* 2-Column Details: Score Adjustments & Remaining Items */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Left: Score Adjustments / Scope Changes Log */}
-            <div className="rounded-xl border border-border-light bg-white p-5 shadow-xs dark:border-border-dark dark:bg-neutral-800">
+            <div className="rounded-xl border border-neutral-200 bg-whiteboard p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800">
               <div className="flex items-center justify-between mb-3.5">
-                <h4 className="text-xs font-bold text-text-primary-light dark:text-text-primary-dark uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-neutral-900 dark:text-neutral-100 uppercase tracking-wider">
                   Lịch sử điều chỉnh điểm & Scope changes
                 </h4>
                 <Badge variant="neutral">3 biến động</Badge>
@@ -343,18 +344,18 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                 {(sprint.scoreAdjustments || []).map((adj) => (
                   <div
                     key={adj.id}
-                    className="flex items-start justify-between p-3 rounded-lg border border-border-light/80 bg-neutral-50/50 dark:border-border-dark/80 dark:bg-neutral-900/40 text-xs"
+                    className="flex items-start justify-between p-3 rounded-lg border border-neutral-200/80 bg-neutral-50/50 dark:border-neutral-700/80 dark:bg-neutral-900/40 text-xs"
                   >
                     <div className="space-y-1 pr-3">
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono font-bold text-primary-600 dark:text-primary-400">
                           {adj.taskCode}
                         </span>
-                        <span className="font-medium text-text-primary-light dark:text-text-primary-dark">
+                        <span className="font-medium text-neutral-900 dark:text-neutral-100">
                           {adj.title}
                         </span>
                       </div>
-                      <p className="text-[11px] text-text-secondary-light dark:text-text-secondary-dark">
+                      <p className="text-[11px] text-neutral-600 dark:text-neutral-300">
                         {adj.dateLabel}
                       </p>
                     </div>
@@ -362,8 +363,8 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                     <span
                       className={`shrink-0 font-bold px-2 py-0.5 rounded-sm ${
                         adj.pointsDelta > 0
-                          ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400'
-                          : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                          ? 'bg-warning-100 text-warning-700 dark:bg-warning-900/60 dark:text-warning-400'
+                          : 'bg-success-100 text-success-700 dark:bg-success-900/60 dark:text-success-400'
                       }`}
                     >
                       {adj.pointsDelta > 0 ? `+${adj.pointsDelta} SP` : `${adj.pointsDelta} SP`}
@@ -374,9 +375,9 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
             </div>
 
             {/* Right: Remaining Items & Velocity forecast */}
-            <div className="rounded-xl border border-border-light bg-white p-5 shadow-xs dark:border-border-dark dark:bg-neutral-800 space-y-4">
+            <div className="rounded-xl border border-neutral-200 bg-whiteboard p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800 space-y-4">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-text-primary-light dark:text-text-primary-dark uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-neutral-900 dark:text-neutral-100 uppercase tracking-wider">
                   PBI chưa hoàn thành
                 </h4>
                 <Badge variant="warning">{incompleteItems.length} thẻ ({incompleteSP} SP)</Badge>
@@ -386,18 +387,18 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                 {incompleteItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-3 rounded-lg border border-border-light bg-white shadow-2xs dark:border-border-dark dark:bg-neutral-900/60 text-xs"
+                    className="flex items-center justify-between p-3 rounded-lg border border-neutral-200 bg-whiteboard shadow-2xs dark:border-neutral-700 dark:bg-neutral-900/60 text-xs"
                   >
                     <div className="space-y-1 truncate pr-3">
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-medium text-primary-600 dark:text-primary-400">
                           {item.code}
                         </span>
-                        <span className="truncate font-medium text-text-primary-light dark:text-text-primary-dark">
+                        <span className="truncate font-medium text-neutral-900 dark:text-neutral-100">
                           {item.title}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 text-[11px] text-text-secondary-light dark:text-text-secondary-dark">
+                      <div className="flex items-center gap-3 text-[11px] text-neutral-600 dark:text-neutral-300">
                         <span>Phụ trách: {item.assigneeName || 'Chưa gán'}</span>
                         <span>•</span>
                         <span>{item.criteriaCount || 'BE chưa có tiêu chí nghiệm thu'}</span>
@@ -408,7 +409,7 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
                       <Badge variant={item.status === 'in_progress' ? 'warning' : 'neutral'}>
                         {item.status === 'in_progress' ? 'Đang làm' : 'Sẵn sàng'}
                       </Badge>
-                      <span className="font-bold text-text-primary-light dark:text-text-primary-dark">
+                      <span className="font-bold text-neutral-900 dark:text-neutral-100">
                         {item.storyPoints} SP
                       </span>
                     </div>
@@ -417,8 +418,8 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
               </div>
 
               {/* Status Warning / Pace forecast */}
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300 flex items-start gap-2.5">
-                <Icon name="check-circle" size={16} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <div className="rounded-lg border border-success-200 bg-success-50/70 p-3 text-xs text-success-800 dark:border-success-900/50 dark:bg-success-900/30 dark:text-success-300 flex items-start gap-2.5">
+                <Icon name="check-circle" size={16} className="mt-0.5 shrink-0 text-success-600 dark:text-success-400" />
                 <div>
                   <span className="font-bold">Thông tin tiến độ:</span> Còn {incompleteSP} SP. Ngày kết thúc: {sprint.endDate}. BE chưa cung cấp dữ liệu dự báo hoàn thành.
                 </div>
@@ -434,12 +435,12 @@ export function SprintBurndownTab({ sprint }: SprintBurndownTabProps) {
               ['Hiệu suất luồng (Flow Efficiency)', '—', 'BE chưa có thời gian chờ và thực hiện'],
               ['Lead Time trung bình', '—', 'BE chưa có Lead Time của PBI'],
               ['WIP trung bình', '—', 'BE chưa có chuỗi lịch sử WIP'],
-            ].map(([label, value, note]) => <div key={label} className="rounded-xl border border-border-light bg-white p-4 shadow-2xs dark:border-border-dark dark:bg-neutral-800">
-              <span className="text-xs text-text-secondary-light dark:text-text-secondary-dark">{label}</span>
+            ].map(([label, value, note]) => <div key={label} className="rounded-xl border border-neutral-200 bg-whiteboard p-4 shadow-2xs dark:border-neutral-700 dark:bg-neutral-800">
+              <span className="text-xs text-neutral-600 dark:text-neutral-300">{label}</span>
               <div className="mt-1 text-2xl font-bold">{value}</div><p className="mt-1 text-[11px] text-neutral-500">{note}</p>
             </div>)}
           </div>
-          <div className="rounded-xl border border-border-light bg-white p-5 shadow-xs dark:border-border-dark dark:bg-neutral-800 space-y-4">
+          <div className="rounded-xl border border-neutral-200 bg-whiteboard p-5 shadow-xs dark:border-neutral-700 dark:bg-neutral-800 space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-wider">So sánh SP hoàn thành của các Sprint</h4>
             {!comparison ? <p role="status">Đang tải so sánh...</p> : comparison.error ? <p role="alert">{comparison.error}</p> : comparison.items.length === 0 ? <p>Chưa có dữ liệu Sprint.</p> : comparison.items.map(item => <div key={item.id}>
               <div className="flex justify-between text-xs mb-1"><span>{item.name}</span><strong>{item.done} / {item.total} SP</strong></div>

@@ -1,6 +1,8 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState } from 'react'
 import { Icon } from '@/components/ui'
-import type { PBI, PBIStatus, PBIPriority, SprintSummary } from '../types'
+import { DEFAULT_DATA_COLOR } from '@/lib/dataColorPalette'
+import type { PBI, PBIStatus, PBIPriority, SprintSummary, EpicSummary } from '../types'
 
 interface PBIDetailDrawerProps {
   pbi: PBI | null
@@ -10,7 +12,9 @@ interface PBIDetailDrawerProps {
   onDeleteRequest: (pbi: PBI) => void
   onToggleLock: (id: string) => Promise<void>
   sprints: SprintSummary[]
+  epics?: EpicSummary[]
   isReadOnly?: boolean
+  onRefine?: (pbi: PBI) => void
 }
 
 const STATUS_OPTIONS: { value: PBIStatus; label: string; color: string }[] = [
@@ -29,10 +33,14 @@ export function PBIDetailDrawer({
   onDeleteRequest,
   onToggleLock,
   sprints,
+  epics = [],
   isReadOnly = false,
+  onRefine,
 }: PBIDetailDrawerProps) {
   const [isEditingDescription, setIsEditingDescription] = useState(false)
   const [descriptionValue, setDescriptionValue] = useState('')
+  const [isEditingTitle, setIsEditingTitle] = useState(false)
+  const [titleValue, setTitleValue] = useState('')
   const [newComment, setNewComment] = useState('')
   const [, setIsSubmittingComment] = useState(false)
 
@@ -59,6 +67,13 @@ export function PBIDetailDrawer({
   const handleSaveDescription = async () => {
     await onUpdate(pbi.id, { description: descriptionValue })
     setIsEditingDescription(false)
+  }
+
+  const handleSaveTitle = async () => {
+    const title = titleValue.trim()
+    if (title.length < 2) return
+    await onUpdate(pbi.id, { title })
+    setIsEditingTitle(false)
   }
 
   const handleAddComment = async (e: React.FormEvent) => {
@@ -92,7 +107,7 @@ export function PBIDetailDrawer({
       case 'urgent':
         return { text: 'Khẩn cấp (Urgent)', color: 'text-danger-600', icon: '↑' }
       case 'high':
-        return { text: 'Cao (High)', color: 'text-warning-600', icon: '↑' }
+        return { text: 'Cao (High)', color: 'text-warning-700', icon: '↑' }
       case 'medium':
         return { text: 'Trung bình', color: 'text-neutral-600', icon: '—' }
       case 'low':
@@ -127,13 +142,13 @@ export function PBIDetailDrawer({
                 <span
                   className="px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1.5"
                   style={{
-                    backgroundColor: `${pbi.epicColor || '#076859'}15`,
-                    color: pbi.epicColor || '#076859',
+                    backgroundColor: `${pbi.epicColor || DEFAULT_DATA_COLOR}15`,
+                    color: pbi.epicColor || DEFAULT_DATA_COLOR,
                   }}
                 >
                   <span
                     className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ backgroundColor: pbi.epicColor || '#076859' }}
+                    style={{ backgroundColor: pbi.epicColor || DEFAULT_DATA_COLOR }}
                   />
                   <span className="truncate">{pbi.epicName}</span>
                 </span>
@@ -180,11 +195,21 @@ export function PBIDetailDrawer({
 
           {/* Drawer Body */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {onRefine && <button type="button" onClick={() => onRefine(pbi)} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-primary-200 bg-primary-50 text-primary-800 text-xs font-semibold cursor-pointer"><Icon name="sparkles" size={16} />Rà soát PBI này với AI</button>}
             {/* Title */}
             <div>
-              <h1 id="drawer-title" className="text-headline-sm font-bold text-neutral-900 leading-snug">
-                {pbi.title}
-              </h1>
+              {isEditingTitle && !isReadOnly && !pbi.isLocked ? (
+                <form onSubmit={(event) => { event.preventDefault(); void handleSaveTitle() }} className="flex items-center gap-2">
+                  <input autoFocus aria-label="Tiêu đề PBI" value={titleValue} onChange={(event) => setTitleValue(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-headline-sm font-bold text-neutral-900 focus:border-primary-500 focus:outline-hidden" />
+                  <button type="submit" disabled={titleValue.trim().length < 2} className="rounded-md bg-primary-600 px-3 py-2 text-xs font-semibold text-whiteboard disabled:opacity-50">Lưu</button>
+                  <button type="button" onClick={() => setIsEditingTitle(false)} className="rounded-md border border-neutral-300 px-3 py-2 text-xs font-semibold text-neutral-700">Hủy</button>
+                </form>
+              ) : (
+                <div className="flex items-start justify-between gap-3">
+                  <h1 id="drawer-title" className="text-headline-sm font-bold text-neutral-900 leading-snug">{pbi.title}</h1>
+                  {!isReadOnly && !pbi.isLocked && <button type="button" onClick={() => { setTitleValue(pbi.title); setIsEditingTitle(true) }} className="shrink-0 text-xs font-semibold text-primary-700 hover:underline">Sửa tiêu đề</button>}
+                </div>
+              )}
             </div>
 
             {/* Properties Grid */}
@@ -200,7 +225,7 @@ export function PBIDetailDrawer({
                     {STATUS_OPTIONS.find((s) => s.value === pbi.status)?.label || pbi.status}
                   </span>
                 ) : (
-                  <select
+                  <DropdownSelect
                     value={pbi.status}
                     onChange={(e) => handleStatusChange(e.target.value as PBIStatus)}
                     className="w-full text-sm font-semibold text-neutral-800 bg-whiteboard border border-neutral-300 rounded-md px-2.5 py-1.5 focus:border-primary-500 cursor-pointer"
@@ -210,7 +235,7 @@ export function PBIDetailDrawer({
                         ● {opt.label}
                       </option>
                     ))}
-                  </select>
+                  </DropdownSelect>
                 )}
               </div>
 
@@ -229,17 +254,6 @@ export function PBIDetailDrawer({
                 </div>
               </div>
 
-              {/* Độ ưu tiên */}
-              <div>
-                <label className="text-body-sm font-semibold text-neutral-500 block mb-1">
-                  Độ ưu tiên
-                </label>
-                <div className={`text-sm font-bold flex items-center gap-1 ${priorityMeta.color}`}>
-                  <span>{priorityMeta.icon}</span>
-                  <span>{priorityMeta.text}</span>
-                </div>
-              </div>
-
               {/* Sprint */}
               <div>
                 <label className="text-body-sm font-semibold text-neutral-500 block mb-1">
@@ -250,7 +264,7 @@ export function PBIDetailDrawer({
                     {pbi.sprintName || 'Chưa gán (Backlog)'}
                   </span>
                 ) : (
-                  <select
+                  <DropdownSelect
                     aria-label="Sprint của Backlog"
                     value={pbi.sprintId || ''}
                     onChange={(e) => handleSprintChange(e.target.value)}
@@ -262,7 +276,31 @@ export function PBIDetailDrawer({
                         {sp.name}
                       </option>
                     ))}
-                  </select>
+                  </DropdownSelect>
+                )}
+              </div>
+
+              {/* Độ ưu tiên */}
+              <div>
+                <label className="text-body-sm font-semibold text-neutral-500 block mb-1">
+                  Độ ưu tiên
+                </label>
+                <div className={`text-sm font-bold flex items-center gap-1 ${priorityMeta.color}`}>
+                  <span>{priorityMeta.icon}</span>
+                  <span>{priorityMeta.text}</span>
+                </div>
+              </div>
+
+              {/* Epic */}
+              <div>
+                <label className="text-body-sm font-semibold text-neutral-500 block mb-1">Epic</label>
+                {isReadOnly || pbi.isLocked ? (
+                  <span className="text-sm font-semibold text-neutral-800">{pbi.epicName || 'Chưa gán'}</span>
+                ) : (
+                  <DropdownSelect aria-label="Epic của PBI" value={pbi.epicId || ''} onChange={(event) => onUpdate(pbi.id, { epicId: event.target.value })} className="w-full text-sm font-semibold text-neutral-800 bg-whiteboard border border-neutral-300 rounded-md px-2.5 py-1.5 focus:border-primary-500 cursor-pointer">
+                    <option value="" disabled>Chọn Epic</option>
+                    {epics.map((epic) => <option key={epic.id} value={epic.id}>{epic.name}</option>)}
+                  </DropdownSelect>
                 )}
               </div>
 

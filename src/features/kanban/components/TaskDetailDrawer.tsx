@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { useState, useEffect, useRef } from 'react'
 import type { KanbanTask, KanbanColumnId, KanbanPriority, KanbanAttachment, KanbanComment } from '../types'
@@ -420,16 +421,16 @@ function DrawerInner({
             <div className="space-y-1">
               <span className="text-neutral-500 font-medium">Trạng thái</span>
               <div className="relative">
-                <select
+                <DropdownSelect
                   value={task.columnId}
                   onChange={(e) => handleStatusChange(e.target.value as KanbanColumnId)}
-                  className="w-full py-1.5 px-2 bg-white border border-neutral-300 rounded font-semibold text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-7 cursor-pointer"
+                  className="w-full py-1.5 px-2 bg-whiteboard border border-neutral-300 rounded font-semibold text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-7 cursor-pointer"
                 >
                   <option value="todo">● Cần làm</option>
                   <option value="in_progress">● Đang làm</option>
                   <option value="review">● Đang kiểm tra</option>
                   <option value="done">● Hoàn thành</option>
-                </select>
+                </DropdownSelect>
                 <Icon
                   name="chevron-down"
                   size={12}
@@ -442,11 +443,11 @@ function DrawerInner({
             <div className="space-y-1">
               <span className="text-neutral-500 font-medium">Người thực hiện</span>
               <div className="relative">
-                <select
+                <DropdownSelect
                   aria-label="Người thực hiện tác vụ"
                   value={task.assignee.id || ''}
                   onChange={(e) => handleAssigneeChange(e.target.value)}
-                  className="w-full py-1.5 px-2 bg-white border border-neutral-300 rounded font-semibold text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-7 cursor-pointer"
+                  className="w-full py-1.5 px-2 bg-whiteboard border border-neutral-300 rounded font-semibold text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-7 cursor-pointer"
                 >
                   <option value="">Chưa giao</option>
                   {members.map((m) => (
@@ -454,7 +455,7 @@ function DrawerInner({
                       {m.fullName} ({m.projectRole})
                     </option>
                   ))}
-                </select>
+                </DropdownSelect>
                 <Icon
                   name="chevron-down"
                   size={12}
@@ -467,16 +468,16 @@ function DrawerInner({
             <div className="space-y-1">
               <span className="text-neutral-500 font-medium">Độ ưu tiên</span>
               <div className="relative">
-                <select
+                <DropdownSelect
                   value={task.priority}
                   onChange={(e) => handlePriorityChange(e.target.value as KanbanPriority)}
-                  className="w-full py-1.5 px-2 bg-white border border-neutral-300 rounded font-semibold text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-7 cursor-pointer"
+                  className="w-full py-1.5 px-2 bg-whiteboard border border-neutral-300 rounded font-semibold text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500 appearance-none pr-7 cursor-pointer"
                 >
                   <option value="urgent">🔴 Khẩn cấp (P0)</option>
                   <option value="high">🟠 Cao (P1)</option>
                   <option value="medium">🔵 Vừa (P2)</option>
                   <option value="low">⚪ Thấp (P3)</option>
-                </select>
+                </DropdownSelect>
                 <Icon
                   name="chevron-down"
                   size={12}
@@ -593,7 +594,7 @@ function DrawerInner({
               {subtasks.map((st) => (
                 <div
                   key={st.id}
-                  className="flex items-center justify-between p-2 rounded hover:bg-white transition-colors text-xs"
+                  className="flex items-center justify-between p-2 rounded hover:bg-whiteboard transition-colors text-xs"
                 >
                   <label className="flex items-center gap-2.5 cursor-pointer flex-1">
                     <input
@@ -613,9 +614,9 @@ function DrawerInner({
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded font-semibold shrink-0 ${
                       st.completed
-                        ? 'bg-emerald-50 text-emerald-700'
+                        ? 'bg-success-50 text-success-700'
                         : st.statusLabel === 'Đang làm'
-                        ? 'bg-amber-50 text-amber-700'
+                        ? 'bg-warning-50 text-warning-700'
                         : 'bg-neutral-100 text-neutral-600'
                     }`}
                   >
@@ -632,7 +633,7 @@ function DrawerInner({
                 value={newSubtaskTitle}
                 onChange={(e) => setNewSubtaskTitle(e.target.value)}
                 placeholder="+ Thêm nhiệm vụ con..."
-                className="flex-1 text-xs py-1.5 px-3 bg-white border border-neutral-300 rounded focus:outline-none focus:ring-1 focus:ring-primary-500 text-neutral-800 placeholder:text-neutral-400"
+                className="flex-1 text-xs py-1.5 px-3 bg-whiteboard border border-neutral-300 rounded focus:outline-none focus:ring-1 focus:ring-primary-500 text-neutral-800 placeholder:text-neutral-400"
               />
               <Button size="sm" type="submit" variant="secondary" disabled={!newSubtaskTitle.trim()}>
                 Thêm
@@ -785,7 +786,7 @@ function DrawerInner({
         {/* Drawer Bottom Bar */}
         <div className="px-6 py-3.5 border-t border-neutral-200 bg-neutral-50/80 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-[11px] text-neutral-500">
-            <Icon name="check" size={14} className="text-emerald-600" />
+            <Icon name="check" size={14} className="text-success-600" />
             <span>Tự động sao lưu bản nháp</span>
           </div>
 

@@ -36,11 +36,11 @@ export function CreateDirectMessageModal({
   const getDepartmentBadge = (dept?: string) => {
     switch (dept) {
       case 'Engineering':
-        return 'bg-rose-50 text-rose-600 border-rose-200'
+        return 'bg-danger-50 text-danger-600 border-danger-200'
       case 'Quality':
-        return 'bg-emerald-50 text-emerald-600 border-emerald-200'
+        return 'bg-success-50 text-success-600 border-success-200'
       case 'Infrastructure':
-        return 'bg-amber-50 text-amber-600 border-amber-200'
+        return 'bg-warning-50 text-warning-700 border-warning-200'
       case 'Product':
         return 'bg-sky-50 text-sky-600 border-sky-200'
       default:

@@ -18,6 +18,7 @@ export function SprintCapacitySidebar({
   isReadOnly = false,
 }: SprintCapacitySidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
+  const [hoveredSprintId, setHoveredSprintId] = useState<string | null>(null)
 
   if (isCollapsed) {
     return (
@@ -38,7 +39,7 @@ export function SprintCapacitySidebar({
   }
 
   return (
-    <aside className="w-80 lg:w-96 bg-whiteboard border-l border-neutral-200 flex flex-col h-full overflow-y-auto p-4 space-y-4">
+    <aside className="w-80 lg:w-96 bg-whiteboard border-l border-neutral-200 flex flex-col h-screen overflow-y-auto p-4 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between pb-2 border-b border-neutral-100">
         <div className="flex items-center gap-2">
@@ -71,7 +72,7 @@ export function SprintCapacitySidebar({
       {/* Sprints List */}
       <div className="space-y-4">
         {sprints.map((sprint) => {
-          const isTargetSprint = sprint.id === 'sprint-15' && Boolean(draggedPBI)
+          const isTargetSprint = sprint.id === hoveredSprintId && Boolean(draggedPBI)
           const addedSP = draggedPBI ? draggedPBI.storyPoints : 0
           const projectedSP = isTargetSprint ? sprint.assignedSP + addedSP : sprint.assignedSP
           const percent = Math.min(100, Math.round((projectedSP / sprint.capacity) * 100))
@@ -80,12 +81,17 @@ export function SprintCapacitySidebar({
             <div
               key={sprint.id}
               onDragOver={(e) => {
-                if (!isReadOnly) e.preventDefault()
+                if (!isReadOnly) {
+                  e.preventDefault()
+                  setHoveredSprintId(current => current === sprint.id ? current : sprint.id)
+                }
               }}
+              onDragLeave={(e) => { if (e.currentTarget === e.target) setHoveredSprintId(null) }}
               onDrop={(e) => {
                 if (!isReadOnly) {
                   e.preventDefault()
                   onDropPBI(sprint.id)
+                  setHoveredSprintId(null)
                 }
               }}
               className={`rounded-xl border transition-all p-3.5 space-y-3 ${

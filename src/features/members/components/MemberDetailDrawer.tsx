@@ -159,7 +159,7 @@ export function MemberDetailDrawer({
                   >
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="font-bold text-primary-700">{task.id}</span>
-                      <span className="px-1.5 py-0.2 rounded font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                      <span className="px-1.5 py-0.2 rounded font-medium bg-warning-50 text-warning-800 border border-warning-200">
                         {task.status}
                       </span>
                     </div>

@@ -19,7 +19,7 @@ export interface Epic {
   description: string
   status: EpicStatus
   priority: EpicPriority
-  color: string // hex e.g. "#0284c7"
+  color: string // data color: user-selected/stored Epic color
   targetSprint?: string // e.g. "Sprint 16 (Q3/2025)"
   sprintRange?: string // e.g. "Sprint 14 - Sprint 16"
   ownerName: string

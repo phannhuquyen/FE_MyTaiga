@@ -14,7 +14,7 @@ export function KanbanTaskCard({ task, onClick, onDelete }: KanbanTaskCardProps)
       case 'urgent':
         return 'bg-danger-500'
       case 'high':
-        return 'bg-amber-500'
+        return 'bg-warning-500'
       case 'medium':
         return 'bg-primary-500'
       default:

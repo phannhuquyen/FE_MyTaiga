@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState, useMemo } from 'react'
 import { Icon } from '@/components/ui'
 import { adminService } from '../services/adminService'
@@ -98,7 +99,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
         {/* Status Indicators Top Right */}
         <div className="flex items-center gap-3 text-xs font-medium text-neutral-600 dark:text-neutral-400">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-success-500 shrink-0" />
             <strong className="text-neutral-900 dark:text-neutral-100">{activeCount}</strong> Hoạt động
           </span>
           <span className="text-neutral-300 dark:text-neutral-700">•</span>
@@ -120,7 +121,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
               {users.length}
             </span>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-900/60 text-primary-700 dark:text-primary-400 flex items-center justify-center">
             <Icon name="users" size={22} />
           </div>
         </div>
@@ -134,7 +135,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
               {adminCount}
             </span>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-danger-50 dark:bg-danger-900/60 text-danger-600 dark:text-danger-400 flex items-center justify-center">
             <Icon name="shield" size={22} />
           </div>
         </div>
@@ -161,7 +162,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
           </div>
 
           {/* Role Filter */}
-          <select
+          <DropdownSelect
             value={roleFilter}
             onChange={(e) => {
               setRoleFilter(e.target.value)
@@ -173,10 +174,10 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
             <option value="admin">Quản trị viên (Admin)</option>
             <option value="manager">Quản lý (Manager)</option>
             <option value="member">Thành viên (Member)</option>
-          </select>
+          </DropdownSelect>
 
           {/* Status Filter */}
-          <select
+          <DropdownSelect
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value)
@@ -187,7 +188,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
             <option value="all">Trạng thái: Tất cả</option>
             <option value="active">Đang hoạt động</option>
             <option value="locked">Đã khóa</option>
-          </select>
+          </DropdownSelect>
 
           {/* Reset button */}
           {(searchTerm || roleFilter !== 'all' || statusFilter !== 'all') && (
@@ -207,7 +208,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
         <button
           type="button"
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-whiteboard text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-success-700 hover:bg-success-800 active:bg-success-900 text-whiteboard text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
         >
           <Icon name="plus" size={16} />
           <span>Thêm người dùng</span>
@@ -288,12 +289,12 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                                 {u.name}
                               </span>
                               {isSelf && (
-                                <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                                <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-success-100 text-success-800 dark:bg-success-900 dark:text-success-300">
                                   BẠN
                                 </span>
                               )}
                               {u.isOwner && (
-                                <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                                <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-danger-100 text-danger-800 dark:bg-danger-900 dark:text-danger-300">
                                   Chính chủ
                                 </span>
                               )}
@@ -316,9 +317,9 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                           className={cn(
                             'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold',
                             u.role === 'admin' &&
-                              'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-900',
+                              'bg-danger-50 text-danger-700 dark:bg-danger-900/60 dark:text-danger-300 border border-danger-200 dark:border-danger-900',
                             u.role === 'manager' &&
-                              'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-900',
+                              'bg-primary-50 text-primary-700 dark:bg-primary-900/60 dark:text-primary-300 border border-primary-200 dark:border-primary-900',
                             u.role === 'member' &&
                               'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700',
                           )}
@@ -326,8 +327,8 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                           <span
                             className={cn(
                               'w-1.5 h-1.5 rounded-full',
-                              u.role === 'admin' && 'bg-rose-600',
-                              u.role === 'manager' && 'bg-teal-600',
+                              u.role === 'admin' && 'bg-danger-600',
+                              u.role === 'manager' && 'bg-primary-600',
                               u.role === 'member' && 'bg-neutral-400',
                             )}
                           />
@@ -344,8 +345,8 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                       {/* Status */}
                       <td className="py-3 px-4">
                         {u.status === 'active' ? (
-                          <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="inline-flex items-center gap-1.5 text-success-600 dark:text-success-400 font-medium">
+                            <span className="w-2 h-2 rounded-full bg-success-500 animate-pulse" />
                             <span>Đang hoạt động</span>
                           </span>
                         ) : (
@@ -390,7 +391,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                                 'px-2 py-1 rounded text-xs font-semibold transition-colors cursor-pointer',
                                 isSelf
                                   ? 'text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300'
-                                  : 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50',
+                                  : 'text-danger-600 dark:text-danger-400 hover:bg-danger-50 dark:hover:bg-danger-900/50',
                               )}
                               title={isSelf ? 'Không thể khóa tài khoản chính mình' : 'Khóa tài khoản'}
                             >
@@ -400,7 +401,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                             <button
                               type="button"
                               onClick={() => setTargetUnlockUser(u)}
-                              className="px-2 py-1 rounded text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 flex items-center gap-1 cursor-pointer"
+                              className="px-2 py-1 rounded text-xs font-semibold text-success-600 dark:text-success-400 hover:bg-success-50 dark:hover:bg-success-900/50 flex items-center gap-1 cursor-pointer"
                               title="Mở khóa tài khoản"
                             >
                               <Icon name="unlock" size={13} />
@@ -443,7 +444,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                 className={cn(
                   'w-8 h-8 rounded-lg font-semibold cursor-pointer transition-colors',
                   currentPage === p
-                    ? 'bg-emerald-700 text-whiteboard'
+                    ? 'bg-success-700 text-whiteboard'
                     : 'border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300',
                 )}
               >
@@ -466,7 +467,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
       {/* Root Administrator Protection Rule (S14-05) */}
       <div className="p-4 sm:p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-success-100 dark:bg-success-900/60 text-success-700 dark:text-success-400 flex items-center justify-center shrink-0">
             <Icon name="shield" size={20} />
           </div>
           <div>
@@ -490,7 +491,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
       {/* Security Policies Overview (S14-01) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-4 rounded-2xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-900/60 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
             <Icon name="shield" size={18} />
           </div>
           <div>
@@ -504,7 +505,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
         </div>
 
         <div className="p-4 rounded-2xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-warning-50 dark:bg-warning-900/60 text-warning-700 dark:text-warning-400 flex items-center justify-center shrink-0">
             <Icon name="clock" size={18} />
           </div>
           <div>
@@ -518,7 +519,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
         </div>
 
         <div className="p-4 rounded-2xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-tertiary-50 dark:bg-tertiary-900/60 text-tertiary-600 dark:text-tertiary-400 flex items-center justify-center shrink-0">
             <Icon name="mail" size={18} />
           </div>
           <div>

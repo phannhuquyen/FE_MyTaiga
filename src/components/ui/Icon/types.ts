@@ -110,7 +110,7 @@ export interface IconProps extends Omit<SVGAttributes<SVGElement>, 'name' | 'col
   /** Size in pixels (number) or CSS string (e.g. 20, '1.25rem', '100%') */
   size?: number | string
   /**
-   * Optional direct color override (e.g. '#076859', 'var(--color-primary-500)').
+   * Optional direct color override (e.g. 'var(--color-primary-600)').
    * If omitted, inherits currentColor, allowing Tailwind text utilities (e.g. 'text-neutral-500').
    */
   color?: string

@@ -134,7 +134,7 @@ const INITIAL_CONVERSATIONS: Conversation[] = [
     name: 'scrum-daily-blocker',
     roleBadge: 'Daily sync',
     description: 'Thảo luận khó khăn hằng ngày, chia sẻ blocker để đội ngũ tháo gỡ',
-    lastMessage: 'Thu Trang: Task SB-142 đã được unblock nhờ PR hotfix',
+    lastMessage: 'Thu Trang: Task TASK-142 đã được unblock nhờ PR hotfix',
     lastMessageTime: '09:15',
     unreadCount: 0,
     membersCount: 12,
@@ -355,9 +355,9 @@ const INITIAL_MESSAGES: Record<string, ChatMessage[]> = {
       timestamp: '16:45',
       createdAt: '2024-10-24T16:45:00Z',
       content:
-        'Đã ghi nhận test case cho ScrumBan card #SB-208. Đang kiểm tra lại regression test trên cổng kết nối API.',
+        'Đã ghi nhận test case cho Kanban task #TASK-208. Đang kiểm tra lại regression test trên cổng kết nối API.',
       taskRef: {
-        code: '#SB-208',
+        code: '#TASK-208',
         status: 'Đang kiểm tra',
       },
       isSelf: false,

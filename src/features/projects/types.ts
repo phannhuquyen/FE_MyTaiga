@@ -28,6 +28,8 @@ export interface Project {
   statusText: string
   colorClass: string
   createdAt: string
+  canManageProject?: boolean
+  canReopenProject?: boolean
 }
 
 export interface CreateProjectPayload {

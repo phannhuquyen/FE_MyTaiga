@@ -33,7 +33,7 @@ export const mockSprint: SprintInfo = {
 export const mockTasks: TaskItem[] = [
   {
     id: 'task-104',
-    code: 'SB-104',
+    code: 'TASK-104',
     title: 'Tích hợp webhook thông báo khi task chuyển cột',
     type: 'Task',
     status: 'Đang làm',
@@ -87,7 +87,7 @@ export const mockTasks: TaskItem[] = [
   },
   {
     id: 'task-108',
-    code: 'SB-108',
+    code: 'PBI-108',
     title: 'Kiểm tra giới hạn WIP trên cột Đang làm việc nhóm',
     type: 'Story',
     status: 'Sẵn sàng Test',
@@ -132,7 +132,7 @@ export const mockTasks: TaskItem[] = [
   },
   {
     id: 'task-111',
-    code: 'SB-111',
+    code: 'BUG-111',
     title: 'Sửa lỗi sai lệch Cycle Time trong biểu đồ Cumulative',
     type: 'Bug',
     status: 'Cần làm',
@@ -162,7 +162,7 @@ export const mockTasks: TaskItem[] = [
   },
   {
     id: 'task-95',
-    code: 'SB-95',
+    code: 'TASK-95',
     title: 'Viết tài liệu API Export dữ liệu sprint định dạng CSV',
     type: 'Task',
     status: 'Cần làm',
@@ -192,7 +192,7 @@ export const mockTasks: TaskItem[] = [
   },
   {
     id: 'task-119',
-    code: 'SB-119',
+    code: 'TASK-119',
     title: 'Review pull request: Thêm xác thực Token 2FA cho Admin',
     type: 'Task',
     status: 'Đang làm',
@@ -237,7 +237,7 @@ export const mockActivities: ActivityItem[] = [
     author: 'Minh Quân',
     avatarCode: 'MQ',
     action: 'đã chuyển',
-    targetCode: 'SB-112',
+    targetCode: 'PBI-112',
     targetTitle: 'sang',
     targetState: 'Sẵn sàng Test',
     timeAgo: '15 phút trước',
@@ -247,7 +247,7 @@ export const mockActivities: ActivityItem[] = [
     author: 'Lan Anh',
     avatarCode: 'LA',
     action: 'đã giải quyết và đóng lỗi',
-    targetCode: 'SB-99: Lỗi hiển thị thẻ trên Safari',
+    targetCode: 'BUG-99: Lỗi hiển thị thẻ trên Safari',
     timeAgo: '1 giờ trước',
   },
   {
@@ -263,7 +263,7 @@ export const mockActivities: ActivityItem[] = [
     author: 'Tiến Dũng',
     avatarCode: 'TD',
     action: 'đã thêm 2 tiêu chí chấp thuận (DoD) mới vào',
-    targetCode: 'SB-104',
+    targetCode: 'PBI-104',
     timeAgo: '4 giờ trước',
   },
   {

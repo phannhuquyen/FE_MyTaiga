@@ -40,8 +40,13 @@ Group imports in this order, separated by blank lines:
 ## Styling & design tokens
 - **Tailwind CSS v4** is primary for layout, spacing, flex/grid, responsive, and design token usage.
 - Design tokens live in `src/styles/main.css` inside the `@theme` block.
-- Use Tailwind utilities that reference tokens: `text-primary-500`, `bg-neutral-100`, etc.
-- **Do NOT use arbitrary Tailwind values** (`bg-[#076859]`) when a token exists.
+- Use Tailwind utilities that reference tokens: `text-primary-700`, `bg-neutral-100`, etc.
+- **Do NOT use arbitrary Tailwind values** (`bg-[#...]`) when a token exists.
+- Do not hard-code hex/rgb/hsl for interface colors; use family tokens or `var(--color-...)`.
+- Primary buttons use `bg-primary-600 text-whiteboard`, hover `primary-700`, active `primary-800`; `primary-500` is for large decorative marks, focus, icons, or charts, not small text on light surfaces.
+- Status colors always include a label or icon; color alone must not convey state.
+- User-selected Epic/department colors come from `src/lib/dataColorPalette.ts`, whose concrete hex values mirror semantic tokens. Keep existing saved Epic colors; department color overrides are FE-local because the API has no color field. Export-only colors may remain concrete and centralized in `src/lib/chartColors.ts`. Mark these sources `// data color`.
+- Surface shadows use `rgb(42 24 12 / alpha)` while preserving existing alpha values.
 - **SCSS** (`.module.scss`) only for complex component-specific styles that Tailwind can't express cleanly.
 - **Do NOT put Tailwind directives** (`@apply`, `@tailwind`) inside SCSS files.
 - **Do NOT duplicate** the same style in both Tailwind and SCSS.

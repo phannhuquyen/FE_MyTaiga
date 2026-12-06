@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState } from 'react'
 import { Icon } from '@/components/ui'
 import type { AdminUser } from '../types'
@@ -40,7 +41,7 @@ export function LockUserModal({ isOpen, onClose, user, onConfirmLock }: LockUser
   }
 
   return (
-    <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className="w-full max-w-lg bg-whiteboard dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 flex flex-col overflow-hidden"
         role="dialog"
@@ -49,14 +50,14 @@ export function LockUserModal({ isOpen, onClose, user, onConfirmLock }: LockUser
         {/* Header */}
         <div className="p-6 border-b border-neutral-200 dark:border-neutral-800 flex items-start justify-between">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-danger-100 dark:bg-danger-900/60 text-danger-600 dark:text-danger-400 flex items-center justify-center shrink-0">
               <Icon name="alert-triangle" size={22} />
             </div>
             <div>
               <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
                 Khóa tài khoản người dùng?
               </h3>
-              <p className="text-xs text-rose-600 dark:text-rose-400 font-medium mt-0.5">
+              <p className="text-xs text-danger-600 dark:text-danger-400 font-medium mt-0.5">
                 Hành động bảo mật quản trị
               </p>
             </div>
@@ -76,7 +77,7 @@ export function LockUserModal({ isOpen, onClose, user, onConfirmLock }: LockUser
           {/* User Card */}
           <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-teal-600 text-whiteboard flex items-center justify-center text-xs font-bold shrink-0">
+              <div className="w-9 h-9 rounded-full bg-primary-600 text-whiteboard flex items-center justify-center text-xs font-bold shrink-0">
                 {user.avatarCode}
               </div>
               <div>
@@ -98,7 +99,7 @@ export function LockUserModal({ isOpen, onClose, user, onConfirmLock }: LockUser
           </p>
 
           {/* Warning callout */}
-          <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border-l-4 border-rose-500 text-xs text-rose-900 dark:text-rose-200 leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-danger-50 dark:bg-danger-900/30 border-l-4 border-danger-500 text-xs text-danger-900 dark:text-danger-200 leading-relaxed">
             Khi bị khóa, người dùng sẽ bị <strong>đăng xuất khỏi tất cả phiên làm việc ngay lập tức</strong> và không thể truy cập hệ thống ScrumBan Flow cho đến khi được quản trị viên mở khóa trở lại.
           </div>
 
@@ -107,17 +108,17 @@ export function LockUserModal({ isOpen, onClose, user, onConfirmLock }: LockUser
             <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">
               Lý do khóa tài khoản:
             </label>
-            <select
+            <DropdownSelect
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-danger-500 cursor-pointer"
             >
               {LOCK_REASONS.map((r) => (
                 <option key={r} value={r}>
                   {r}
                 </option>
               ))}
-            </select>
+            </DropdownSelect>
           </div>
 
           {/* Audit Note */}
@@ -130,7 +131,7 @@ export function LockUserModal({ isOpen, onClose, user, onConfirmLock }: LockUser
               value={auditNote}
               onChange={(e) => setAuditNote(e.target.value)}
               placeholder="Nhập số quyết định hoặc mã phiếu yêu cầu HR..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-danger-500"
             />
           </div>
         </div>
@@ -148,7 +149,7 @@ export function LockUserModal({ isOpen, onClose, user, onConfirmLock }: LockUser
             type="button"
             onClick={handleConfirm}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-700 hover:bg-rose-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-danger-700 hover:bg-danger-800 text-whiteboard flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
             <Icon name="lock" size={14} />
             <span>Xác nhận khóa</span>

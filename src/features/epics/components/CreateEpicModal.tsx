@@ -1,5 +1,7 @@
+import { DropdownSelect } from '@/components/ui'
 import { useState } from 'react'
 import { Modal, Button, Icon } from '@/components/ui'
+import { DATA_COLOR_PALETTE, DEFAULT_DATA_COLOR } from '@/lib/dataColorPalette'
 import type { CreateEpicPayload, EpicPriority } from '../types'
 
 export interface CreateEpicModalProps {
@@ -8,15 +10,7 @@ export interface CreateEpicModalProps {
   onSubmit: (payload: CreateEpicPayload) => Promise<void>
 }
 
-const COLOR_PALETTE = [
-  { hex: '#0284c7', name: 'Màu ngọc biển' },
-  { hex: '#2563eb', name: 'Xanh lam đậm' },
-  { hex: '#d97706', name: 'Hổ phách' },
-  { hex: '#dc2626', name: 'Đỏ cảnh báo' },
-  { hex: '#076859', name: 'Xanh lục Taiga' },
-  { hex: '#64748b', name: 'Xám ghi' },
-]
-
+// data color: user-selected Epic palette; do not rewrite persisted Epic colors.
 export function CreateEpicModal({
   isOpen,
   onClose,
@@ -25,7 +19,7 @@ export function CreateEpicModal({
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState<EpicPriority>('high')
-  const [selectedColor, setSelectedColor] = useState('#0284c7')
+  const [selectedColor, setSelectedColor] = useState<string>(DEFAULT_DATA_COLOR)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -33,7 +27,7 @@ export function CreateEpicModal({
     setName('')
     setDescription('')
     setPriority('high')
-    setSelectedColor('#0284c7')
+    setSelectedColor(DEFAULT_DATA_COLOR)
     setError(null)
     onClose()
   }
@@ -100,8 +94,8 @@ export function CreateEpicModal({
         </p>
 
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 text-body-sm rounded-md">
-            <Icon name="alert-circle" size={18} className="shrink-0 text-red-600" />
+          <div className="flex items-center gap-2 p-3 bg-error-50 border border-error-200 text-error-700 text-body-sm rounded-md">
+            <Icon name="alert-circle" size={18} className="shrink-0 text-error-600" />
             <span>{error}</span>
           </div>
         )}
@@ -109,11 +103,11 @@ export function CreateEpicModal({
         {/* Tên Epic */}
         <div>
           <label className="block text-caption font-semibold text-neutral-700 mb-1">
-            Tên Epic <span className="text-red-500">*</span>
+            Tên Epic <span className="text-error-500">*</span>
           </label>
           <input
             type="text"
-            className="w-full px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            className="w-full px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             placeholder="Ví dụ: Cổng xác thực & Quản lý danh tính (IAM)..."
             value={name}
             onChange={(e) => {
@@ -131,7 +125,7 @@ export function CreateEpicModal({
           </label>
           <textarea
             rows={3}
-            className="w-full px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+            className="w-full px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
             placeholder="Mô tả mục tiêu kinh doanh, phạm vi kiến trúc và kết quả then chốt (OKRs)..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -144,8 +138,8 @@ export function CreateEpicModal({
             <label className="block text-caption font-semibold text-neutral-700 mb-1">
               Mức độ ưu tiên
             </label>
-            <select
-              className="w-full px-3 py-2 text-body-sm bg-white border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
+            <DropdownSelect
+              className="w-full px-3 py-2 text-body-sm bg-whiteboard border border-neutral-300 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
               value={priority}
               onChange={(e) => setPriority(e.target.value as EpicPriority)}
             >
@@ -153,7 +147,7 @@ export function CreateEpicModal({
               <option value="high">Cao (High)</option>
               <option value="medium">Trung bình (Medium)</option>
               <option value="low">Thấp (Low)</option>
-            </select>
+            </DropdownSelect>
           </div>
 
           <div>
@@ -161,22 +155,22 @@ export function CreateEpicModal({
               Màu sắc định danh
             </label>
             <div className="flex items-center gap-2 pt-1">
-              {COLOR_PALETTE.map((c) => (
+              {DATA_COLOR_PALETTE.map((c) => (
                 <button
-                  key={c.hex}
+                  key={c.value}
                   type="button"
-                  onClick={() => setSelectedColor(c.hex)}
+                  onClick={() => setSelectedColor(c.value)}
                   className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform cursor-pointer border ${
-                    selectedColor === c.hex
-                      ? 'scale-110 ring-2 ring-offset-2 ring-primary-500 border-white'
+                    selectedColor === c.value
+                      ? 'scale-110 ring-2 ring-offset-2 ring-primary-500 border-whiteboard'
                       : 'border-transparent hover:scale-105'
                   }`}
-                  style={{ backgroundColor: c.hex }}
-                  title={c.name}
-                  aria-label={c.name}
+                  style={{ backgroundColor: c.value }}
+                  title={c.label}
+                  aria-label={c.label}
                 >
-                  {selectedColor === c.hex && (
-                    <Icon name="check" size={14} className="text-white" />
+                  {selectedColor === c.value && (
+                    <Icon name="check" size={14} className="text-whiteboard" />
                   )}
                 </button>
               ))}

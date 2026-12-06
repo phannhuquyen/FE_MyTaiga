@@ -61,7 +61,7 @@ export default function ResetEmailSentPage() {
         <div className="mt-6">
           <Link
             to={`/reset-password?email=${encodeURIComponent(email)}`}
-            className="w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+            className="w-full bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
           >
             <Icon name="mail" size={16} />
             <span>Mở hộp thư điện tử (Thử nghiệm)</span>

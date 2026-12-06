@@ -34,7 +34,7 @@ export interface PBIComment {
 
 export interface PBI {
   id: string
-  code: string // e.g. "SB-142", "CORE-284"
+  code: string // e.g. "PBI-142"
   title: string
   description: string
   itemType: PBIItemType

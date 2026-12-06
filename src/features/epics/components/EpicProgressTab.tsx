@@ -50,12 +50,12 @@ export function EpicProgressTab({ epic }: EpicProgressTabProps) {
       {/* 3 KPI Summary Cards (S6-04) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* KPI 1 */}
-        <div className="p-4 bg-white border border-neutral-200 rounded-lg shadow-xs">
+        <div className="p-4 bg-whiteboard border border-neutral-200 rounded-lg shadow-xs">
           <div className="flex items-center justify-between text-neutral-500 mb-1">
             <span className="text-[11px] font-bold tracking-wider uppercase">
               Độ hoàn thiện mốc tiêu
             </span>
-            <span className="p-1 rounded bg-teal-50 text-teal-700">
+            <span className="p-1 rounded bg-primary-50 text-primary-700">
               <Icon name="check-circle" size={16} />
             </span>
           </div>
@@ -68,12 +68,12 @@ export function EpicProgressTab({ epic }: EpicProgressTabProps) {
         </div>
 
         {/* KPI 2 */}
-        <div className="p-4 bg-white border border-neutral-200 rounded-lg shadow-xs">
+        <div className="p-4 bg-whiteboard border border-neutral-200 rounded-lg shadow-xs">
           <div className="flex items-center justify-between text-neutral-500 mb-1">
             <span className="text-[11px] font-bold tracking-wider uppercase">
               Khối lượng còn lại
             </span>
-            <span className="p-1 rounded bg-amber-50 text-amber-700">
+            <span className="p-1 rounded bg-warning-50 text-warning-700">
               <Icon name="clock" size={16} />
             </span>
           </div>
@@ -86,12 +86,12 @@ export function EpicProgressTab({ epic }: EpicProgressTabProps) {
         </div>
 
         {/* KPI 3 */}
-        <div className="p-4 bg-white border border-neutral-200 rounded-lg shadow-xs">
+        <div className="p-4 bg-whiteboard border border-neutral-200 rounded-lg shadow-xs">
           <div className="flex items-center justify-between text-neutral-500 mb-1">
             <span className="text-[11px] font-bold tracking-wider uppercase">
               Dự kiến hoàn thành
             </span>
-            <span className="p-1 rounded bg-blue-50 text-blue-700">
+            <span className="p-1 rounded bg-info-50 text-info-700">
               <Icon name="calendar" size={16} />
             </span>
           </div>
@@ -105,7 +105,7 @@ export function EpicProgressTab({ epic }: EpicProgressTabProps) {
       </div>
 
       {/* Stacked Progress Bar (S6-04) */}
-      <div className="p-5 bg-white border border-neutral-200 rounded-lg shadow-xs space-y-4">
+      <div className="p-5 bg-whiteboard border border-neutral-200 rounded-lg shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-body-sm font-semibold text-neutral-900">
             Tiến độ phân bổ theo trạng thái thực thi
@@ -148,7 +148,7 @@ export function EpicProgressTab({ epic }: EpicProgressTabProps) {
       </div>
 
       {/* Breakdown Table (S6-04) */}
-      <div className="bg-white border border-neutral-200 rounded-lg shadow-xs overflow-hidden">
+      <div className="bg-whiteboard border border-neutral-200 rounded-lg shadow-xs overflow-hidden">
         <div className="px-5 py-4 border-b border-neutral-200">
           <h3 className="text-body-sm font-semibold text-neutral-900">
             Phân bổ khối lượng chi tiết

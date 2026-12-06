@@ -1,3 +1,4 @@
+import { DropdownSelect } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { useState, useId } from 'react'
 import { Icon } from '@/components/ui'
@@ -230,7 +231,7 @@ function EditDepartmentModalContent({
               </label>
               <span className="text-xs text-neutral-500">Quyền phân bổ thẻ và phê duyệt pull-request</span>
             </div>
-            <select
+            <DropdownSelect
               id={leadSelectId}
               value={leadId}
               onChange={(e) => setLeadId(e.target.value)}
@@ -242,7 +243,7 @@ function EditDepartmentModalContent({
                   {m.name} ({m.roleTitle})
                 </option>
               ))}
-            </select>
+            </DropdownSelect>
           </div>
         </form>
 
