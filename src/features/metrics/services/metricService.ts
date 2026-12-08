@@ -14,6 +14,9 @@ const SPRINT_14_METRICS: FlowMetricsData = {
   wipCurrent: 7,
   wipTargetMax: 8,
   wipStatusText: 'Mục tiêu trần: ≤ 8 thẻ • Ổn định',
+  wipInProgress: null,
+  wipInReview: null,
+  wipTasks: [],
 
   throughputCount: 18,
   throughputPeriodText: 'thẻ hoàn thành',
@@ -100,8 +103,9 @@ class MetricService {
       try {
         const numSprintId = sprintId && /^\d+$/.test(sprintId) ? Number(sprintId) : undefined
         const query = { ...period, sprintId: numSprintId }
-        const [wipRes, tpRes, avgCtRes, cycles, ages, sprintRows, members, tasks] = await Promise.all([
+        const [wipRes, wipHistoryRes, tpRes, avgCtRes, cycles, ages, sprintRows, members, tasks] = await Promise.all([
           api.flowMetrics.wip(projectId, numSprintId),
+          api.flowMetrics.wipHistory(projectId, { sprintId: numSprintId }).catch(() => null),
           api.flowMetrics.throughput(projectId, query),
           api.flowMetrics.cycleTimeAverage(projectId, numSprintId),
           allPages(page => api.flowMetrics.cycleTime(projectId, { sprintId: numSprintId, page, pageSize: 100 })),
@@ -136,13 +140,35 @@ class MetricService {
         return {
           ...SPRINT_14_METRICS,
           source: 'api',
-          wipRunData: [],
+          wipRunData: (wipHistoryRes?.data.points ?? []).map((point, index, points) => ({
+            date: new Date(`${point.date}T00:00:00Z`).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }),
+            actualWip: point.wip,
+            wipLimit: limit,
+            isHighlighted: index === points.length - 1,
+            inProgress: point.inProgress,
+            inReview: point.inReview,
+          })),
+          wipHistoryNote: wipHistoryRes
+            ? wipHistoryRes.data.hasPartialHistory
+              ? `Lịch sử có thể chưa đầy đủ trước ${wipHistoryRes.data.coverageStartUtc ? new Date(wipHistoryRes.data.coverageStartUtc).toLocaleDateString('vi-VN') : 'thời điểm ghi nhận chuyển trạng thái'}. ${wipHistoryRes.data.definition}`
+              : wipHistoryRes.data.definition
+            : 'BE chưa triển khai API WIP history hoặc cần khởi động lại BE để nạp API mới. Biểu đồ chưa nhận được dữ liệu lịch sử.',
           sprintId: sprintId || 'all',
           sprintName: numSprintId ? sprintRows.find(item => item.sprintId === numSprintId)?.sprintName || `Sprint #${numSprintId}` : 'Tất cả Sprint',
           isEmpty: false,
           wipCurrent: wipRes.data.wip ?? null,
           wipTargetMax: limit,
           wipStatusText: `${wipRes.data.inProgress ?? 0} đang làm • ${wipRes.data.inReview ?? 0} chờ kiểm duyệt`,
+          wipInProgress: wipRes.data.inProgress ?? 0,
+          wipInReview: wipRes.data.inReview ?? 0,
+          wipTasks: tasks.filter(task => (task.status === 'IN_PROGRESS' || task.status === 'IN_REVIEW') && (!numSprintId || task.sprintId === numSprintId)).map(task => ({
+            id: String(task.taskId),
+            code: `TASK-${task.taskId}`,
+            title: task.title,
+            status: task.status as 'IN_PROGRESS' | 'IN_REVIEW',
+            assigneeName: task.assignee?.fullName || task.assigneeName || (task.assigneeId ? `User #${task.assigneeId}` : 'Chưa giao'),
+            startedAt: task.startedAt,
+          })),
           throughputCount: tpRes.data.totalDoneTasks ?? 0,
           throughputPoints: tpRes.data.points || [],
           throughputSprints: sprintRows,

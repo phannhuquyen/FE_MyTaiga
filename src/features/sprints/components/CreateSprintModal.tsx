@@ -179,7 +179,7 @@ export function CreateSprintModal({
         </div>
 
         {/* Capacity target (S7-04) */}
-        <div>
+        {/* <div>
           <label className="block text-caption font-semibold text-neutral-700 mb-1">
             Chỉ tiêu Story Point (BE chưa hỗ trợ lưu)
           </label>
@@ -201,7 +201,7 @@ export function CreateSprintModal({
           <p className="text-[12px] text-neutral-500 mt-1">
             Dựa trên vận tốc trung bình 3 sprint gần nhất: 28.4 SP/chu kỳ.
           </p>
-        </div>
+        </div> */}
       </form>
     </Modal>
     <ProfileToast isVisible={Boolean(notice)} variant="error" message="Không thể tạo Sprint" description={notice || ''} duration={7000} onClose={() => setNotice(null)} />

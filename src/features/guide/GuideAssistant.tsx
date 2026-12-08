@@ -177,7 +177,7 @@ export default function GuideAssistant() {
         {messages.length === 0 ? <div className="guide-suggestions">{suggestions.map(question => <button type="button" key={question} onClick={() => void ask(question)}>{question}<Icon name="arrow-right" size={15} /></button>)}</div> : null}
         <div role="log" aria-label="Hội thoại hướng dẫn" aria-live="polite" aria-relevant="additions">
           {messages.map((message, index) => <article key={index} className={`guide-message guide-message-${message.role}`}>
-            <span className="guide-speaker">{message.role === 'user' ? 'Bạn' : message.result?.provider === 'gemini' ? 'Trợ lý · Gemini' : 'Trợ lý · Tài liệu có sẵn'}</span>
+            <span className="guide-speaker">{message.role === 'user' ? 'Bạn' : message.result?.provider === 'gemini' ? 'Trợ lý · Gemini' : message.result?.provider === 'project-data' ? 'Trợ lý · Dữ liệu MyTaiga' : 'Trợ lý · Tài liệu có sẵn'}</span>
             <p>{message.text}</p>
             {message.result ? <><small>{message.result.notice}</small><div className="guide-links">{message.result.links.filter(link => /^\/(?:projects(?:\/[1-9]\d*\/(?:dashboard|kanban|backlog|sprints|epics|bugs|metrics|members|chat))?|profile|notifications|admin\/users)$/.test(link.path)).map((link, i) => <Link key={i} to={link.path}>{link.title}<Icon name="arrow-right" size={13} /></Link>)}</div></> : null}
           </article>)}
@@ -189,7 +189,7 @@ export default function GuideAssistant() {
       <form className="guide-form" onSubmit={e => { e.preventDefault(); void ask(input) }}>
         <label htmlFor="guide-question" className="sr-only">Câu hỏi hướng dẫn</label>
         <div className="guide-compose"><textarea ref={inputRef} id="guide-question" placeholder="Nhập câu hỏi của bạn…" value={input} maxLength={2000} rows={2} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(input) } }} /><button type="submit" disabled={pending || !input.trim()} aria-label="Gửi câu hỏi"><Icon name="send" size={19} /></button></div>
-        <p>Câu hỏi được gửi tới Gemini khi khả dụng. Không nhập mật khẩu hoặc thông tin nhạy cảm.</p>
+        <p>Câu hỏi hướng dẫn có thể gửi tới Gemini; số liệu dự án được tra cứu riêng từ MyTaiga. Không nhập mật khẩu hoặc thông tin nhạy cảm.</p>
       </form>
     </section> : null}
     <button ref={launcherRef} type="button" className="guide-launcher" style={{ transform: `translate(${launcherOffset.x}px, ${launcherOffset.y}px)` }} onPointerDown={handleLauncherPointerDown} onPointerMove={handleLauncherPointerMove} onPointerUp={handleLauncherPointerUp} onPointerCancel={handleLauncherPointerUp} aria-label={open ? 'Thu gọn trợ lý MyTaiga' : 'Mở trợ lý MyTaiga'} aria-expanded={open} aria-controls="mytaiga-guide" title="Kéo để di chuyển trợ lý" onClick={() => { if (didDrag.current) { didDrag.current = false; return } open ? close() : setOpen(true) }}><Icon name={open ? 'chevron-down' : 'sparkles'} size={22} /><span>Trợ lý MyTaiga</span></button>

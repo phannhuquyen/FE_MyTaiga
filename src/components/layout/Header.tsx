@@ -111,7 +111,7 @@ export function Header({
       {/* Right: Quick Search, Admin Badge, Notification Bell & Create Button */}
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Search input with Ctrl+K shortcut badge */}
-        <div className="relative hidden sm:block w-64 md:w-80">
+        {/* <div className="relative hidden sm:block w-64 md:w-80">
           <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-neutral-400">
             <Icon name="search" size={16} />
           </span>
@@ -126,7 +126,7 @@ export function Header({
             }
             className="w-full pl-8 pr-3 py-1.5 text-body-sm bg-paper-50 hover:bg-whiteboard focus:bg-whiteboard border border-neutral-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 transition-all placeholder:text-neutral-400 text-neutral-800"
           />
-        </div>
+        </div> */}
 
         {/* Notification Bell Dropdown (S12-02) */}
         <NotificationBellDropdown />

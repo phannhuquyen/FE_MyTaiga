@@ -6,6 +6,17 @@ export interface WipRunPoint {
   actualWip: number
   wipLimit: number
   isHighlighted?: boolean
+  inProgress?: number
+  inReview?: number
+}
+
+export interface WipTaskItem {
+  id: string
+  code: string
+  title: string
+  status: 'IN_PROGRESS' | 'IN_REVIEW'
+  assigneeName: string
+  startedAt: string | null
 }
 
 export interface CycleTimeScatterPoint {
@@ -90,6 +101,10 @@ export interface FlowMetricsData {
   wipCurrent: number | null
   wipTargetMax: number
   wipStatusText: string
+  wipInProgress: number | null
+  wipInReview: number | null
+  wipTasks: WipTaskItem[]
+  wipHistoryNote?: string
 
   throughputCount: number
   throughputPeriodText: string

@@ -240,9 +240,6 @@ export function NotificationsPage() {
             <span className="absolute left-2.5 top-2.5 text-neutral-400 pointer-events-none">
               <Icon name="folder" size={14} />
             </span>
-            <span className="absolute right-2.5 top-2.5 text-neutral-400 pointer-events-none">
-              <Icon name="chevron-down" size={14} />
-            </span>
           </div>
 
           <div className="relative">
@@ -258,9 +255,6 @@ export function NotificationsPage() {
             </DropdownSelect>
             <span className="absolute left-2.5 top-2.5 text-neutral-400 pointer-events-none">
               <Icon name="calendar" size={14} />
-            </span>
-            <span className="absolute right-2.5 top-2.5 text-neutral-400 pointer-events-none">
-              <Icon name="chevron-down" size={14} />
             </span>
           </div>
 

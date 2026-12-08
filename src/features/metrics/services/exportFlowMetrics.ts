@@ -25,7 +25,7 @@ export async function exportFlowMetrics(
     ['Dự án', scope.projectId ?? null],
     ['Sprint', scope.sprintName],
     ['Khoảng Throughput', data.dateRangeLabel],
-    ['Nguồn', 'Ảnh chụp dữ liệu Flow Metrics', { value: 'WIP lịch sử, ngưỡng và một số chỉ số có thể là dữ liệu minh họa. Bộ lọc Sprint xác định dữ liệu tải từ API.', wrap: true, height: 33 }],
+    ['Nguồn', 'Ảnh chụp dữ liệu Flow Metrics', { value: data.source === 'api' ? (data.wipHistoryNote || 'WIP được tái dựng từ lịch sử chuyển trạng thái của BE.') : 'Bộ dữ liệu minh họa FE.', wrap: true, height: 33 }],
     ['WIP hiện tại', data.wipCurrent, 'Việc'],
     ['Ngưỡng WIP', data.wipTargetMax, 'Việc'],
     ['Throughput', data.throughputCount, 'Việc hoàn thành'],
@@ -39,7 +39,7 @@ export async function exportFlowMetrics(
   ])
 
   const wip = reportSheet('WIP', ['Mốc thời gian', 'WIP thực tế', 'Ngưỡng WIP', 'Nguồn'], [20, 18, 18, 35],
-    data.wipRunData.map(point => [reportDate(point.date), point.actualWip, point.wipLimit, point.date === 'Hôm nay' ? 'Điểm hiện tại' : 'Lịch sử minh họa']))
+    data.wipRunData.map(point => [reportDate(point.date), point.actualWip, point.wipLimit, data.source === 'api' ? 'Lịch sử chuyển trạng thái từ BE' : 'Lịch sử minh họa FE']))
 
   const cycle = reportSheet('Cycle Time', ['Mã Task', 'Tiêu đề', 'Ngày hoàn thành', 'Cycle Time (ngày)', 'Ghi chú'], [18, 56, 22, 23, 46],
     data.cycleTimeScatterData.map(point => [point.taskCode, { value: point.taskTitle, wrap: true }, reportDate(point.date), point.cycleTimeDays, point.outlierReason ?? null]))

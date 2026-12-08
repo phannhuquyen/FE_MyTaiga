@@ -56,10 +56,10 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   // ── Tier-2 nav items (project level) ──
   const tier2Items: NavItem[] = [
     { label: 'Tổng quan', to: `/projects/${activeProjectId}/dashboard`, iconName: 'dashboard' },
-    { label: 'Backlog', to: `/projects/${activeProjectId}/backlog`, iconName: 'backlog' },
-    { label: 'Sprint', to: `/projects/${activeProjectId}/sprints`, iconName: 'sprint' },
     { label: 'Epic', to: `/projects/${activeProjectId}/epics`, iconName: 'epic' },
+    { label: 'Backlog', to: `/projects/${activeProjectId}/backlog`, iconName: 'backlog' },
     { label: 'Bảng Kanban', to: `/projects/${activeProjectId}/kanban`, iconName: 'kanban' },
+    { label: 'Sprint', to: `/projects/${activeProjectId}/sprints`, iconName: 'sprint' },
     { label: 'Lỗi (Bug)', to: `/projects/${activeProjectId}/bugs`, iconName: 'bug' },
     { label: 'Flow Metrics', to: `/projects/${activeProjectId}/metrics`, iconName: 'metrics' },
     { label: 'Thành viên', to: `/projects/${activeProjectId}/members`, iconName: 'members' },

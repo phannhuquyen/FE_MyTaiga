@@ -620,6 +620,24 @@ export interface FlowWipData {
   asOfUtc: string
 }
 
+export interface FlowWipHistoryData {
+  projectId: number
+  sprintId: number | null
+  from: string
+  to: string
+  snapshotTimeZone: string
+  coverageStartUtc: string | null
+  hasPartialHistory: boolean
+  definition: string
+  points: Array<{
+    date: string
+    wip: number
+    inProgress: number
+    inReview: number
+    asOfUtc: string
+  }>
+}
+
 export interface ThroughputPoint {
   date: string
   doneTasks: number
@@ -1447,6 +1465,13 @@ export const api = {
       return res.data
     },
 
+    wipHistory: async (projectId: number, query?: { from?: string; to?: string; sprintId?: number }): Promise<ApiResponse<FlowWipHistoryData>> => {
+      const res = await httpClient.get<ApiResponse<FlowWipHistoryData>>(`/projects/${projectId}/flow-metrics/wip/history`, {
+        params: query,
+      })
+      return res.data
+    },
+
     throughput: async (projectId: number, query?: { from?: string; to?: string; sprintId?: number }): Promise<ApiResponse<ThroughputData>> => {
       const res = await httpClient.get<ApiResponse<ThroughputData>>(`/projects/${projectId}/flow-metrics/throughput`, {
         params: query,
@@ -1809,7 +1834,7 @@ export interface GuideMessage { role: 'user' | 'assistant'; text: string }
 export interface GuideChatRequest { message: string; page: string; history?: GuideMessage[] }
 export interface GuideChatResponse {
   answer: string
-  provider: 'gemini' | 'local-guide'
+  provider: 'gemini' | 'local-guide' | 'project-data'
   notice: string
   links: { title: string; path: string }[]
 }

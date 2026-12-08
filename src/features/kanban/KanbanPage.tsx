@@ -350,11 +350,6 @@ export function KanbanPage() {
                 <option value="all">Tất cả thành viên</option>
                 {members.map(member => <option key={member.userId} value={member.userId}>{member.fullName}</option>)}
               </DropdownSelect>
-              <Icon
-                name="chevron-down"
-                size={12}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-              />
             </div>
 
             {/* Priority Filter */}
@@ -370,11 +365,6 @@ export function KanbanPage() {
                 <option value="medium">Vừa</option>
                 <option value="low">Thấp</option>
               </DropdownSelect>
-              <Icon
-                name="chevron-down"
-                size={12}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-              />
             </div>
 
             {/* Reset Filters */}

@@ -168,9 +168,6 @@ export function ActivityTimelinePage() {
           <span className="absolute left-2.5 top-2.5 text-neutral-400 pointer-events-none">
             <Icon name="user" size={14} />
           </span>
-          <span className="absolute right-2.5 top-2.5 text-neutral-400 pointer-events-none">
-            <Icon name="chevron-down" size={14} />
-          </span>
         </div>
 
         {/* Action filter */}
@@ -190,9 +187,6 @@ export function ActivityTimelinePage() {
           </DropdownSelect>
           <span className="absolute left-2.5 top-2.5 text-neutral-400 pointer-events-none">
             <Icon name="filter" size={14} />
-          </span>
-          <span className="absolute right-2.5 top-2.5 text-neutral-400 pointer-events-none">
-            <Icon name="chevron-down" size={14} />
           </span>
         </div>
 

@@ -8,6 +8,7 @@ import type { MetricTabId, FlowMetricsData } from './types'
 import { metricService } from './services/metricService'
 import { FlowMetricKpiCards } from './components/FlowMetricKpiCards'
 import { WipRunChart } from './components/WipRunChart'
+import { WipCurrentBreakdown } from './components/WipCurrentBreakdown'
 import { CycleTimeScatterplot } from './components/CycleTimeScatterplot'
 import { WorkItemAgeChart } from './components/WorkItemAgeChart'
 import { ThroughputChart } from './components/ThroughputChart'
@@ -97,7 +98,7 @@ export default function FlowMetricsPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <p className="text-xs text-neutral-500" title="Một số biểu đồ lịch sử và mục tiêu chưa có nguồn dữ liệu API đầy đủ">
-        BE chưa cung cấp WIP lịch sử. Ngưỡng WIP và tuổi việc là cấu hình FE; chưa đồng bộ cấu hình BE.
+        WIP Run Chart được tái dựng từ nhật ký chuyển trạng thái Task; dữ liệu trước thời điểm có nhật ký có thể chưa đầy đủ. Ngưỡng WIP là cấu hình FE, chưa đồng bộ giới hạn theo cột của BE.
       </p>
       {/* Header & Breadcrumb (S10-01) */}
       <div>
@@ -244,7 +245,17 @@ export default function FlowMetricsPage() {
 
             {/* Tab Contents */}
             {activeTab === 'wip' && (
-              <WipRunChart data={metricsData.wipRunData} wipLimit={wipLimit} />
+              <div className="space-y-5">
+                <WipRunChart data={metricsData.wipRunData} wipLimit={wipLimit} historyNote={metricsData.wipHistoryNote} />
+                <WipCurrentBreakdown
+                  total={metricsData.wipCurrent}
+                  inProgress={metricsData.wipInProgress}
+                  inReview={metricsData.wipInReview}
+                  limit={wipLimit}
+                  tasks={metricsData.wipTasks}
+                  source={metricsData.source}
+                />
+              </div>
             )}
 
             {activeTab === 'throughput' && <ThroughputChart data={metricsData} />}

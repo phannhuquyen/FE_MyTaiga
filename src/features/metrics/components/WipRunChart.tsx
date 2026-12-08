@@ -6,9 +6,10 @@ import type { WipRunPoint } from '../types'
 interface WipRunChartProps {
   data: WipRunPoint[]
   wipLimit?: number
+  historyNote?: string
 }
 
-export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
+export function WipRunChart({ data, wipLimit = 8, historyNote }: WipRunChartProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
 
   const chartHeight = 220
@@ -48,7 +49,7 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
             Xu hướng số lượng việc dở dang (WIP Run Chart)
           </h3>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-            {data.length ? 'Lịch sử WIP theo dữ liệu được cung cấp' : 'BE chưa có dữ liệu lịch sử WIP'}
+            {data.length ? 'Số Task đang làm hoặc chờ kiểm duyệt theo ngày' : 'Chưa có mốc lịch sử WIP trong khoảng đã chọn'}
           </p>
         </div>
 
@@ -62,7 +63,7 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
             <span>Ngưỡng WIP trần (WIP Limit: {wipLimit})</span>
           </div>
           <span className="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[11px] text-neutral-500 rounded">
-            Đo lường tại 18:00 hàng ngày
+            Cuối ngày UTC · hôm nay cập nhật theo thời điểm hiện tại
           </span>
         </div>
       </div>
@@ -164,21 +165,15 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
                 {/* Tooltip on hovered point */}
                 {isHovered && (
                   <g transform={`translate(${cx}, ${cy - 12})`}>
-                    <rect
-                      x="-42"
-                      y="-22"
-                      width="84"
-                      height="20"
-                      rx="4"
-                      className="fill-neutral-900"
-                    />
+                    <rect x="-64" y="-35" width="128" height="32" rx="4" className="fill-neutral-900" />
                     <text
                       x="0"
-                      y="-8"
+                      y="-21"
                       textAnchor="middle"
                       className="text-[10px] font-semibold fill-whiteboard"
                     >
                       {d.date}: {d.actualWip} thẻ
+                      <tspan x="0" dy="11" className="text-[9px] font-normal">Đang làm {d.inProgress ?? '—'} · Chờ duyệt {d.inReview ?? '—'}</tspan>
                     </text>
                   </g>
                 )}
@@ -200,11 +195,11 @@ export function WipRunChart({ data, wipLimit = 8 }: WipRunChartProps) {
         </svg>
       </div>
 
-      {/* Assessment footer callout (S10-01) */}
-      <div className="p-3 bg-success-50/60 dark:bg-success-900/30 border border-success-200 dark:border-success-800/60 rounded-xl flex items-center gap-2.5 text-xs text-success-900 dark:text-success-200">
-        <Icon name="check-circle" size={16} className="text-success-600 shrink-0" />
+      {/* History coverage note */}
+      <div className="p-3 bg-info-50/60 dark:bg-info-900/20 border border-info-200 dark:border-info-800/60 rounded-xl flex items-start gap-2.5 text-xs text-info-900 dark:text-info-200">
+        <Icon name="info" size={16} className="text-info-600 shrink-0 mt-0.5" />
         <div>
-          <strong>Đánh giá điều phối:</strong> BE chưa cung cấp lịch sử WIP để đánh giá xu hướng và nút thắt trong kỳ.
+          <strong>Nguồn và phạm vi:</strong> {historyNote || 'Lịch sử được tổng hợp từ các lần chuyển trạng thái Task do BE ghi nhận.'}
         </div>
       </div>
     </div>

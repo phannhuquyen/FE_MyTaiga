@@ -178,9 +178,6 @@ export function CreatePBIModal({
                     </option>
                   ))}
                 </DropdownSelect>
-                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
-                  <Icon name="chevron-down" size={14} />
-                </div>
               </div>
             </div>
 
@@ -203,9 +200,6 @@ export function CreatePBIModal({
                   <option value="bug">🐛 Bug Fix</option>
                   <option value="technical_debt">⚙ Technical Debt</option>
                 </DropdownSelect>
-                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
-                  <Icon name="chevron-down" size={14} />
-                </div>
               </div>
             </div>
           </div>
@@ -331,9 +325,6 @@ export function CreatePBIModal({
                   <option value="medium">🟡 Trung bình (Medium)</option>
                   <option value="low">🟢 Thấp (Low)</option>
                 </DropdownSelect>
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
-                  <Icon name="chevron-down" size={16} />
-                </div>
               </div>
             </div>
           </div>
@@ -360,9 +351,6 @@ export function CreatePBIModal({
                   </option>
                 ))}
               </DropdownSelect>
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
-                <Icon name="chevron-down" size={16} />
-              </div>
             </div>
           </div>
 

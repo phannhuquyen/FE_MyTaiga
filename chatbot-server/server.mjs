@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 import { guides, selectGuides, guideLinks } from './knowledge.mjs'
 import { createRefinerHandler, refinerHealth } from './refiner.mjs'
+import { answerProjectQuestion } from './project-qa.mjs'
 
 const envFile = fileURLToPath(new URL('./.env.local', import.meta.url))
 if (existsSync(envFile)) process.loadEnvFile(envFile)
@@ -51,6 +52,8 @@ export function createGuideServer(options = {}) {
       bucket.count++; limits.set(user.userId, bucket); active++; admitted = true
       const page = /^\/(?:projects(?:\/[1-9]\d*\/(?:dashboard|kanban|backlog|sprints|epics|bugs|metrics|members|chat))?|profile(?:\/[a-z-]+)?|notifications|activity|admin\/(?:users|roles|settings|logs))$/.test(body.page) ? body.page : '/projects'
       const isAdmin = user.systemRole === 'ADMIN'
+      const projectAnswer = await answerProjectQuestion({ fetcher, apiUrl, authorization, user, message: body.message.trim(), history: body.history ?? [] })
+      if (projectAnswer) return send(res, 200, projectAnswer)
       const selected = selectGuides(body.message, page, isAdmin)
       const links = guideLinks(selected, page)
       const local = reason => send(res, 200, { answer: selected.map(g => `${g.title}\n${g.text}`).join('\n\n'), provider: 'local-guide', notice: reason, links })

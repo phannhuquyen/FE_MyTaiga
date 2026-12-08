@@ -431,11 +431,6 @@ function DrawerInner({
                   <option value="review">● Đang kiểm tra</option>
                   <option value="done">● Hoàn thành</option>
                 </DropdownSelect>
-                <Icon
-                  name="chevron-down"
-                  size={12}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-                />
               </div>
             </div>
 
@@ -456,11 +451,6 @@ function DrawerInner({
                     </option>
                   ))}
                 </DropdownSelect>
-                <Icon
-                  name="chevron-down"
-                  size={12}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-                />
               </div>
             </div>
 
@@ -478,11 +468,6 @@ function DrawerInner({
                   <option value="medium">🔵 Vừa (P2)</option>
                   <option value="low">⚪ Thấp (P3)</option>
                 </DropdownSelect>
-                <Icon
-                  name="chevron-down"
-                  size={12}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-                />
               </div>
             </div>
 

@@ -43,6 +43,9 @@ export function PBIDetailDrawer({
   const [titleValue, setTitleValue] = useState('')
   const [newComment, setNewComment] = useState('')
   const [, setIsSubmittingComment] = useState(false)
+  const [isEditingStoryPoints, setIsEditingStoryPoints] = useState(false)
+  const [storyPointsValue, setStoryPointsValue] = useState('')
+  const [fieldError, setFieldError] = useState<string | null>(null)
 
   if (!isOpen || !pbi) return null
 
@@ -74,6 +77,30 @@ export function PBIDetailDrawer({
     if (title.length < 2) return
     await onUpdate(pbi.id, { title })
     setIsEditingTitle(false)
+  }
+
+  const handleSaveStoryPoints = async () => {
+    const storyPoints = Number(storyPointsValue)
+    if (!Number.isInteger(storyPoints) || storyPoints < 0) {
+      setFieldError('Story Point phải là số nguyên lớn hơn hoặc bằng 0.')
+      return
+    }
+    try {
+      await onUpdate(pbi.id, { storyPoints })
+      setFieldError(null)
+      setIsEditingStoryPoints(false)
+    } catch {
+      setFieldError('Không thể cập nhật Story Point. Vui lòng thử lại.')
+    }
+  }
+
+  const handlePriorityChange = async (priority: PBIPriority) => {
+    try {
+      await onUpdate(pbi.id, { priority })
+      setFieldError(null)
+    } catch {
+      setFieldError('Không thể cập nhật độ ưu tiên. Vui lòng thử lại.')
+    }
   }
 
   const handleAddComment = async (e: React.FormEvent) => {
@@ -195,6 +222,7 @@ export function PBIDetailDrawer({
 
           {/* Drawer Body */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {fieldError && <p role="alert" className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs text-danger-700">{fieldError}</p>}
             {onRefine && <button type="button" onClick={() => onRefine(pbi)} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-primary-200 bg-primary-50 text-primary-800 text-xs font-semibold cursor-pointer"><Icon name="sparkles" size={16} />Rà soát PBI này với AI</button>}
             {/* Title */}
             <div>
@@ -244,14 +272,24 @@ export function PBIDetailDrawer({
                 <label className="text-body-sm font-semibold text-neutral-500 block mb-1">
                   Story Points
                 </label>
-                <div className="flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-lg bg-neutral-900 text-whiteboard font-bold flex items-center justify-center text-sm shadow-xs">
-                    {pbi.storyPoints}
-                  </span>
-                  <span className="text-[12px] text-neutral-500">
-                    ({(pbi.storyPoints * 0.5).toFixed(1)} ngày công)
-                  </span>
-                </div>
+                {isReadOnly || pbi.isLocked ? (
+                  <div className="flex items-center gap-2">
+                    <span className="w-8 h-8 rounded-lg bg-neutral-900 text-whiteboard font-bold flex items-center justify-center text-sm shadow-xs">{pbi.storyPoints}</span>
+                    <span className="text-[12px] text-neutral-500">({(pbi.storyPoints * 0.5).toFixed(1)} ngày công)</span>
+                  </div>
+                ) : isEditingStoryPoints ? (
+                  <form onSubmit={(event) => { event.preventDefault(); void handleSaveStoryPoints() }} className="flex items-center gap-1.5">
+                    <input autoFocus aria-label="Story Points" type="number" min={0} step={1} value={storyPointsValue} onChange={(event) => setStoryPointsValue(event.target.value)} className="w-20 rounded-md border border-neutral-300 bg-whiteboard px-2 py-1.5 text-sm font-semibold text-neutral-800 focus:border-primary-500 focus:outline-hidden" />
+                    <button type="submit" className="rounded-md bg-primary-600 px-2 py-1.5 text-xs font-semibold text-whiteboard">Lưu</button>
+                    <button type="button" onClick={() => { setIsEditingStoryPoints(false); setFieldError(null) }} className="rounded-md border border-neutral-300 px-2 py-1.5 text-xs font-semibold text-neutral-700">Hủy</button>
+                  </form>
+                ) : (
+                  <button type="button" onClick={() => { setStoryPointsValue(String(pbi.storyPoints)); setIsEditingStoryPoints(true) }} className="flex items-center gap-2 rounded-md text-left hover:opacity-80" aria-label="Chỉnh sửa Story Points">
+                    <span className="w-8 h-8 rounded-lg bg-neutral-900 text-whiteboard font-bold flex items-center justify-center text-sm shadow-xs">{pbi.storyPoints}</span>
+                    <span className="text-[12px] text-neutral-500">({(pbi.storyPoints * 0.5).toFixed(1)} ngày công)</span>
+                    <Icon name="edit" size={13} className="text-neutral-400" />
+                  </button>
+                )}
               </div>
 
               {/* Sprint */}
@@ -285,10 +323,19 @@ export function PBIDetailDrawer({
                 <label className="text-body-sm font-semibold text-neutral-500 block mb-1">
                   Độ ưu tiên
                 </label>
-                <div className={`text-sm font-bold flex items-center gap-1 ${priorityMeta.color}`}>
-                  <span>{priorityMeta.icon}</span>
-                  <span>{priorityMeta.text}</span>
-                </div>
+                {isReadOnly || pbi.isLocked ? (
+                  <div className={`text-sm font-bold flex items-center gap-1 ${priorityMeta.color}`}>
+                    <span>{priorityMeta.icon}</span>
+                    <span>{priorityMeta.text}</span>
+                  </div>
+                ) : (
+                  <DropdownSelect aria-label="Độ ưu tiên PBI" value={pbi.priority} onChange={(event) => void handlePriorityChange(event.target.value as PBIPriority)} className={`w-full text-sm font-bold bg-whiteboard border border-neutral-300 rounded-md px-2.5 py-1.5 cursor-pointer ${priorityMeta.color}`}>
+                    <option value="urgent">↑ Khẩn cấp (Urgent)</option>
+                    <option value="high">↑ Cao (High)</option>
+                    <option value="medium">— Trung bình</option>
+                    <option value="low">↓ Thấp (Low)</option>
+                  </DropdownSelect>
+                )}
               </div>
 
               {/* Epic */}

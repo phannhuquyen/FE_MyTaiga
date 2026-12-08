@@ -587,7 +587,6 @@ export function BugDetailView({
                 <option value="resolved">Đã sửa (Resolved)</option>
                 <option value="closed">Đóng (Closed)</option>
               </DropdownSelect>
-              <Icon name="chevron-down" size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500" />
             </div>
           </div>
           {/* Properties Card (S11-03) */}

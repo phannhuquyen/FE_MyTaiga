@@ -63,6 +63,7 @@ Qua kiểm thử thật, Google có lúc phản hồi chậm hoặc không khả
 | Hợp đồng FE | `src/services/api.ts`: `GuideMessage`, `GuideChatRequest`, `GuideChatResponse`, `guideApi.chat`; re-export qua `src/lib/apiClient.ts` |
 | Proxy | `vite.config.ts`: `/api/guide` → Node5142; `/api` và `/hubs` tiếp tục → .NET5141 |
 | Node API | `chatbot-server/server.mjs`; chỉ dùng Node built-ins |
+| Hỏi đáp dữ liệu dự án | `chatbot-server/project-qa.mjs`; read-only, dùng Bearer hiện tại để gọi API .NET |
 | Tài liệu | `chatbot-server/knowledge.mjs`; 13 chủ đề dựa trên router và components thực tế |
 
 `GET /api/guide/health` trả `{status, provider, model}`; không trả key.
@@ -77,9 +78,17 @@ Qua kiểm thử thật, Google có lúc phản hồi chậm hoặc không khả
 }
 ```
 
-Response `{answer, provider: "gemini" | "local-guide", notice, links: [{title, path}]}`.
+Response `{answer, provider: "gemini" | "local-guide" | "project-data", notice, links: [{title, path}]}`.
 
-Node xác thực session qua `.NET /api/v1/users/me`, lấy vai trò từ BE; không tin role gửi từ client. Node chỉ gửi câu hỏi, tối đa 10 tin lịch sử, loại trang và tài liệu hướng dẫn tới Google; không gửi token MyTaiga, hồ sơ, email hoặc dữ liệu dự án. Nội dung người dùng tự nhập vẫn được gửi tới Google khi bật Gemini; UI nhắc tránh nhập thông tin nhạy cảm. Free Tier có điều kiện sử dụng dữ liệu nêu trong bảng giá Google.
+Node xác thực session qua `.NET /api/v1/users/me`, lấy vai trò từ BE; không tin role gửi từ client. Với câu hỏi hướng dẫn, Node gửi câu hỏi, tối đa 10 tin lịch sử, loại trang và tài liệu hướng dẫn tới Google; không gửi token MyTaiga, hồ sơ, email hoặc dữ liệu dự án. Nội dung người dùng tự nhập trong luồng hướng dẫn vẫn được gửi tới Google khi bật Gemini; UI nhắc tránh nhập thông tin nhạy cảm. Luồng `project-data` chỉ gọi API MyTaiga và không gửi câu hỏi, lịch sử hay dữ liệu dự án tới Gemini. Free Tier có điều kiện sử dụng dữ liệu nêu trong bảng giá Google.
+
+### Hỏi đáp dữ liệu dự án
+
+Các câu hỏi đếm/thống kê được xử lý bởi `chatbot-server/project-qa.mjs`, trước nhánh Gemini. Node dùng chính Bearer của phiên đã xác thực để gọi các API đọc của .NET, và Backend tự kiểm tra quyền thành viên. Chatbot yêu cầu tên dự án; nếu tên khớp nhiều dự án, nó hỏi người dùng chọn lại. Câu trả lời nối tiếp lấy tên dự án từ lịch sử hội thoại. Dữ liệu dự án không được gửi sang Gemini.
+
+Các chủ đề đã hỗ trợ: số Task được giao cho người dùng hiện tại và nhóm theo trạng thái; số Bug được giao và nhóm theo trạng thái; số/tên thành viên; số Sprint, Epic và Product Backlog item theo trạng thái; thông tin trạng thái cùng ngày bắt đầu/kết thúc dự án. Node lấy đủ trang kết quả (tối đa 100 trang, 100 mục/trang), tính toán deterministic và chỉ trả thông báo Backend không khả dụng khi không truy xuất được dữ liệu.
+
+Quy ước: Task có trạng thái `DONE` được tính là hoàn thành; Bug `RESOLVED` hoặc `CLOSED` được tính là xử lý xong. Các trạng thái Task còn lại được đếm là chưa hoàn thành, đồng thời hiển thị theo trạng thái thực tế của Board. Đây là chức năng chỉ đọc; chatbot không tạo, cập nhật hay xóa dữ liệu. Câu hỏi thống kê chưa nhận diện được vẫn chuyển về luồng hướng dẫn Gemini/tài liệu.
 
 Giới hạn: câu hỏi 2000 ký tự, request 20KB, 10 yêu cầu/người/phút, tối đa 4 yêu cầu đã xác thực đồng thời, 100 lần gọi Gemini/ngày UTC/process. Các bộ đếm trong RAM, khởi động lại sẽ reset. Key chỉ ở server; URL Google cố định; response hiển thị dạng text React, không render HTML từ model; link lấy từ danh sách route cho phép. Chatbot chỉ hướng dẫn, không gọi API thay đổi nghiệp vụ hoặc vượt quyền dự án.
 

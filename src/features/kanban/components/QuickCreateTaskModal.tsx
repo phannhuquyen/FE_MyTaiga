@@ -130,11 +130,6 @@ export function QuickCreateTaskModal({
                 </option>
               ))}
             </DropdownSelect>
-            <Icon
-              name="chevron-down"
-              size={14}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-            />
           </div>
         </div>
 
@@ -204,11 +199,6 @@ export function QuickCreateTaskModal({
                 <option value="review">Đang kiểm tra</option>
                 <option value="done">Hoàn thành</option>
               </DropdownSelect>
-              <Icon
-                name="chevron-down"
-                size={14}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-              />
             </div>
             <p className="text-[11px] text-neutral-400">Vị trí xuất hiện đầu tiên trên bảng</p>
           </div>

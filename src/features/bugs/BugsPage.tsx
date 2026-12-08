@@ -438,7 +438,6 @@ export default function BugsPage() {
                           <option value="resolved">Đã sửa</option>
                           <option value="closed">Đóng</option>
                         </DropdownSelect>
-                        <Icon name="chevron-down" size={13} className="pointer-events-none absolute right-1 text-neutral-500" />
                       </div>
                     </td>
 
