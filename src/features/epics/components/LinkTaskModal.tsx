@@ -36,7 +36,7 @@ export function LinkTaskModal({
     allPages(page => api.tasks.list(projectId, { page, pageSize: 100 })).then(rows => {
       if (cancelled) return
       setCandidates(rows.filter(row => row.epicId !== Number(epic.id)).map(row => ({
-        id: String(row.taskId), code: `TASK-${row.taskId}`, title: row.title,
+        id: String(row.taskId), code: row.taskCode || `TASK-${row.projectNumber ?? row.taskId}`, title: row.title,
         epicId: row.epicId, status: taskStatus(row),
         assigneeName: row.assignee?.fullName || row.assigneeName || 'Chưa giao',
         assigneeAvatar: row.assigneeAvatarCode || '—',

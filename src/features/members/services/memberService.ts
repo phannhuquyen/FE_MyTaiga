@@ -98,7 +98,7 @@ export const memberService = {
     const projectId = projectService.getActiveProjectId()
     if (!projectId || !/^[1-9]\d*$/.test(memberId)) return []
     const tasks = await allPages(page => api.tasks.list(projectId, { assigneeId: Number(memberId), page, pageSize: 100 }))
-    return tasks.map(task => ({ id: `TASK-${task.taskId}`, title: task.title, status: task.status }))
+    return tasks.map(task => ({ id: task.taskCode || `TASK-${task.projectNumber ?? task.taskId}`, title: task.title, status: task.status }))
   },
   getDepartments: async (): Promise<Department[]> => {
     const projectId = projectService.getActiveProjectId()

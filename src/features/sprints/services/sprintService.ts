@@ -109,7 +109,7 @@ export const sprintService = {
             sprint.progressPercent = Math.round(prog.data.progressPercent)
             sprint.items = prog.data.items.map((it) => ({
               id: String(it.pbiId),
-              code: `#PBI-${it.pbiId}`,
+              code: `#${it.pbiCode || `PBI-${it.pbiId}`}`,
               title: it.title,
               storyPoints: it.storyPoint,
               status: it.status === 'DONE' ? 'done' : 'in_progress',
@@ -144,7 +144,7 @@ export const sprintService = {
           mapped.remainingItemsCount = Math.max(0, prog.data.totalPbis - prog.data.completedPbis)
           mapped.items = prog.data.items.map((it) => ({
             id: String(it.pbiId),
-            code: `#PBI-${it.pbiId}`,
+            code: `#${it.pbiCode || `PBI-${it.pbiId}`}`,
             title: it.title,
             storyPoints: it.storyPoint,
             status: it.status === 'DONE' ? 'done' : 'in_progress',

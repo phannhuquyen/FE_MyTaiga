@@ -104,22 +104,22 @@ class MetricService {
         const numSprintId = sprintId && /^\d+$/.test(sprintId) ? Number(sprintId) : undefined
         const query = { ...period, sprintId: numSprintId }
         const [wipRes, wipHistoryRes, tpRes, avgCtRes, cycles, ages, sprintRows, members, tasks] = await Promise.all([
-          api.flowMetrics.wip(projectId, numSprintId),
-          api.flowMetrics.wipHistory(projectId, { sprintId: numSprintId }).catch(() => null),
-          api.flowMetrics.throughput(projectId, query),
-          api.flowMetrics.cycleTimeAverage(projectId, numSprintId),
-          allPages(page => api.flowMetrics.cycleTime(projectId, { sprintId: numSprintId, page, pageSize: 100 })),
-          allPages(page => api.flowMetrics.workItemAge(projectId, { sprintId: numSprintId, minAgeDays: 0, page, pageSize: 100 })),
-          allPages(page => api.flowMetrics.throughputSprints(projectId, { ...period, page, pageSize: 100 })),
-          allPages(page => api.projectMembers.list(projectId, { page, pageSize: 100 })),
-          allPages(page => api.tasks.list(projectId, { page, pageSize: 100 })),
+          api.flowMetrics.wip(projectId, numSprintId).catch(() => null),
+          api.flowMetrics.wipHistory(projectId, { ...period, sprintId: numSprintId }).catch(() => null),
+          api.flowMetrics.throughput(projectId, query).catch(() => null),
+          api.flowMetrics.cycleTimeAverage(projectId, numSprintId).catch(() => null),
+          allPages(page => api.flowMetrics.cycleTime(projectId, { sprintId: numSprintId, page, pageSize: 100 })).catch(() => []),
+          allPages(page => api.flowMetrics.workItemAge(projectId, { sprintId: numSprintId, minAgeDays: 0, page, pageSize: 100 })).catch(() => []),
+          allPages(page => api.flowMetrics.throughputSprints(projectId, { ...period, page, pageSize: 100 })).catch(() => []),
+          allPages(page => api.projectMembers.list(projectId, { page, pageSize: 100 })).catch(() => []),
+          allPages(page => api.tasks.list(projectId, { page, pageSize: 100 })).catch(() => []),
         ])
         const taskMap = new Map(tasks.map(task => [task.taskId, task]))
         const assigneeName = (taskId: number) => { const task = taskMap.get(taskId); return task?.assignee?.fullName || task?.assigneeName || (task?.assigneeId ? `User #${task.assigneeId}` : 'Chưa giao') }
         const people = new Map(members.map(member => [member.userId, member]))
         const validCycles = cycles.filter(item => item.cycleTimeDays !== null && Number.isFinite(item.cycleTimeDays) && item.completedAt)
         const scatter = validCycles.map(item => ({
-          id: String(item.taskId), taskCode: `TASK-${item.taskId}`, taskTitle: item.title,
+          id: String(item.taskId), taskCode: item.taskCode || `TASK-${item.projectNumber ?? item.taskId}`, taskTitle: item.title,
           date: new Date(item.completedAt!).toLocaleDateString('vi-VN'),
           cycleTimeDays: Number(item.cycleTimeDays!.toFixed(1)), assigneeName: assigneeName(item.taskId),
           isOutlier: item.cycleTimeDays! > 5,
@@ -127,7 +127,7 @@ class MetricService {
         const ageRows = ages.map(item => {
           const member = item.assigneeId ? people.get(item.assigneeId) : undefined
           return {
-            id: String(item.taskId), taskCode: `TASK-${item.taskId}`, taskTitle: item.title,
+            id: String(item.taskId), taskCode: item.taskCode || `TASK-${item.projectNumber ?? item.taskId}`, taskTitle: item.title,
             priority: ({ CRITICAL: 'Critical', HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low', '': undefined } as const)[taskMap.get(item.taskId)?.priority ?? ''], currentColumn: item.status,
             assigneeName: member?.fullName || (item.assigneeId ? `User #${item.assigneeId}` : 'Chưa giao'),
             assigneeRole: member?.projectRole || 'Chưa có thông tin',
@@ -136,7 +136,7 @@ class MetricService {
             statusDetailText: `Bắt đầu lúc ${new Date(item.startedAt).toLocaleString('vi-VN')}`,
           }
         })
-        const asOf = tpRes.data.asOfUtc || wipRes.data.asOfUtc
+        const asOf = tpRes?.data.asOfUtc || wipRes?.data.asOfUtc
         return {
           ...SPRINT_14_METRICS,
           source: 'api',
@@ -149,40 +149,44 @@ class MetricService {
             inReview: point.inReview,
           })),
           wipHistoryNote: wipHistoryRes
-            ? wipHistoryRes.data.hasPartialHistory
-              ? `Lịch sử có thể chưa đầy đủ trước ${wipHistoryRes.data.coverageStartUtc ? new Date(wipHistoryRes.data.coverageStartUtc).toLocaleDateString('vi-VN') : 'thời điểm ghi nhận chuyển trạng thái'}. ${wipHistoryRes.data.definition}`
-              : wipHistoryRes.data.definition
-            : 'BE chưa triển khai API WIP history hoặc cần khởi động lại BE để nạp API mới. Biểu đồ chưa nhận được dữ liệu lịch sử.',
+            ? `${wipHistoryRes.data.definition} Phạm vi: ${wipHistoryRes.data.from} đến ${wipHistoryRes.data.to} (UTC).${wipHistoryRes.data.hasPartialHistory ? ` Lịch sử có thể chưa đầy đủ trước ${wipHistoryRes.data.coverageStartUtc ? new Date(wipHistoryRes.data.coverageStartUtc).toLocaleDateString('vi-VN') : 'thời điểm ghi nhận chuyển trạng thái'}.` : ''}`
+            : 'Không tải được dữ liệu WIP History từ BE; biểu đồ không có dữ liệu lịch sử cho lần tải này.',
           sprintId: sprintId || 'all',
           sprintName: numSprintId ? sprintRows.find(item => item.sprintId === numSprintId)?.sprintName || `Sprint #${numSprintId}` : 'Tất cả Sprint',
           isEmpty: false,
-          wipCurrent: wipRes.data.wip ?? null,
+          wipCurrent: wipRes?.data.wip ?? null,
           wipTargetMax: limit,
-          wipStatusText: `${wipRes.data.inProgress ?? 0} đang làm • ${wipRes.data.inReview ?? 0} chờ kiểm duyệt`,
-          wipInProgress: wipRes.data.inProgress ?? 0,
-          wipInReview: wipRes.data.inReview ?? 0,
+          wipStatusText: wipRes
+            ? `${wipRes.data.inProgress ?? 0} đang làm • ${wipRes.data.inReview ?? 0} chờ kiểm duyệt`
+            : 'Không tải được số liệu WIP hiện tại từ BE.',
+          wipInProgress: wipRes?.data.inProgress ?? null,
+          wipInReview: wipRes?.data.inReview ?? null,
           wipTasks: tasks.filter(task => (task.status === 'IN_PROGRESS' || task.status === 'IN_REVIEW') && (!numSprintId || task.sprintId === numSprintId)).map(task => ({
             id: String(task.taskId),
-            code: `TASK-${task.taskId}`,
+            code: task.taskCode || `TASK-${task.projectNumber ?? task.taskId}`,
             title: task.title,
             status: task.status as 'IN_PROGRESS' | 'IN_REVIEW',
             assigneeName: task.assignee?.fullName || task.assigneeName || (task.assigneeId ? `User #${task.assigneeId}` : 'Chưa giao'),
             startedAt: task.startedAt,
           })),
-          throughputCount: tpRes.data.totalDoneTasks ?? 0,
-          throughputPoints: tpRes.data.points || [],
+          throughputCount: tpRes?.data.totalDoneTasks ?? 0,
+          throughputPoints: tpRes?.data.points || [],
           throughputSprints: sprintRows,
-          partialHistory: tpRes.data.hasPartialHistoricalCoverage,
-          throughputHistoryStart: tpRes.data.historyTrackingStartedAtUtc,
-          importedBaselineCount: tpRes.data.importedBaselineCount,
-          dateRangeLabel: `${tpRes.data.from || '—'} — ${tpRes.data.to || '—'} (UTC)`,
+          partialHistory: tpRes?.data.hasPartialHistoricalCoverage ?? false,
+          throughputHistoryStart: tpRes?.data.historyTrackingStartedAtUtc ?? null,
+          importedBaselineCount: tpRes?.data.importedBaselineCount ?? 0,
+          dateRangeLabel: `${tpRes?.data.from || period.from || '—'} — ${tpRes?.data.to || period.to || '—'} (UTC)`,
           lastSyncTime: asOf ? new Date(asOf).toLocaleString('vi-VN') : 'Chưa có thời điểm đồng bộ',
-          throughputTrendText: tpRes.data.hasPartialHistoricalCoverage ? 'Lịch sử chưa phủ đầy đủ khoảng ngày' : tpRes.data.definition || 'Theo lịch sử hoàn thành từ máy chủ',
-          cycleTimeNote: `${avgCtRes.data.validTasks ?? 0} Task hợp lệ • ${avgCtRes.data.skippedInvalidTasks ?? 0} Task thiếu mốc thời gian bị bỏ qua`,
-          cycleTimeAvgDays: avgCtRes.data.averageCycleTimeDays == null ? null : Number(avgCtRes.data.averageCycleTimeDays.toFixed(1)),
+          throughputTrendText: tpRes
+            ? tpRes.data.hasPartialHistoricalCoverage ? 'Lịch sử chưa phủ đầy đủ khoảng ngày' : tpRes.data.definition || 'Theo lịch sử hoàn thành từ máy chủ'
+            : 'Không tải được dữ liệu Throughput từ BE.',
+          cycleTimeNote: avgCtRes
+            ? `${avgCtRes.data.validTasks ?? 0} Task hợp lệ • ${avgCtRes.data.skippedInvalidTasks ?? 0} Task thiếu mốc thời gian bị bỏ qua`
+            : 'Không tải được dữ liệu Cycle Time từ BE.',
+          cycleTimeAvgDays: avgCtRes?.data.averageCycleTimeDays == null ? null : Number(avgCtRes.data.averageCycleTimeDays.toFixed(1)),
           cycleTimeScatterData: scatter,
           slowestTasks: [...validCycles].sort((a, b) => b.cycleTimeDays! - a.cycleTimeDays!).slice(0, 5).map(item => ({
-            id: String(item.taskId), taskCode: `TASK-${item.taskId}`, taskTitle: item.title,
+            id: String(item.taskId), taskCode: item.taskCode || `TASK-${item.projectNumber ?? item.taskId}`, taskTitle: item.title,
             assigneeName: assigneeName(item.taskId), startDate: item.startedAt ? new Date(item.startedAt).toLocaleDateString('vi-VN') : 'Chưa có',
             completedDate: new Date(item.completedAt!).toLocaleDateString('vi-VN'),
             cycleTimeDays: Number(item.cycleTimeDays!.toFixed(1)), isExceeded: item.cycleTimeDays! > 5,
@@ -192,7 +196,7 @@ class MetricService {
           workItemAgeWarningCount: ages.filter(item => item.workItemAgeDays > 5).length,
           workItemAgeTableData: ageRows,
           workItemAgeChartData: ages.map(item => ({
-            id: String(item.taskId), taskCode: `TASK-${item.taskId}`, taskTitle: item.title,
+            id: String(item.taskId), taskCode: item.taskCode || `TASK-${item.projectNumber ?? item.taskId}`, taskTitle: item.title,
             totalAgeDays: item.workItemAgeDays, backlogDays: 0, inProgressDays: item.workItemAgeDays, reviewDays: 0,
             isExceeded: item.workItemAgeDays > 5, note: 'Tổng tuổi việc. Chưa có thời gian từng trạng thái.',
           })),

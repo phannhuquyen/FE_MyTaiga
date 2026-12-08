@@ -9,7 +9,6 @@ interface CreatePBIModalProps {
   onSubmit: (payload: CreatePBIPayload) => Promise<void>
   epics: EpicSummary[]
   sprints: SprintSummary[]
-  autoCode?: string
 }
 
 const FIBONACCI_POINTS = [1, 2, 3, 5, 8, 13, 20]
@@ -20,7 +19,6 @@ export function CreatePBIModal({
   onSubmit,
   epics,
   sprints,
-  autoCode = 'PBI-153',
 }: CreatePBIModalProps) {
   const [epicId, setEpicId] = useState<string>(epics[1]?.id || epics[0]?.id || '')
   const [title, setTitle] = useState('Tích hợp xác thực 2FA qua Authenticator App')
@@ -375,8 +373,7 @@ export function CreatePBIModal({
             ) : (
               <>
                 <Icon name="tag" size={14} className="text-neutral-400" />
-                <span>Mã thẻ tự động sinh:</span>
-                <span className="font-bold text-neutral-800">{autoCode}</span>
+                <span>Mã PBI sẽ được cấp theo dự án sau khi tạo.</span>
               </>
             )}
           </div>

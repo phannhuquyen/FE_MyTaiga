@@ -256,6 +256,8 @@ export interface AssignDepartmentResult {
 // ─── EPICS TYPES (UC9–UC10) ──────────────────────────────────────────────────
 
 export interface EpicData {
+  epicCode?: string
+  projectNumber?: number
   color?: string | null
   epicId: number
   projectId: number
@@ -301,6 +303,9 @@ export interface LinkEpicPayload {
 
 export interface ProductBacklogItemData {
   pbiId: number
+  pbiCode?: string
+  projectId?: number
+  projectNumber?: number
   epicId: number
   title: string
   description: string | null
@@ -371,6 +376,7 @@ export interface AddPbisToSprintPayload {
 
 export interface SprintProgressItem {
   pbiId: number
+  pbiCode?: string
   title: string
   storyPoint: number
   status: string
@@ -415,6 +421,9 @@ export interface PersonSummary {
 }
 
 export interface TaskExtra {
+  taskCode?: string | null
+  projectNumber?: number
+  parentTaskCode?: string | null
   assignee?: PersonSummary | null
   assigneeName?: string | null
   assigneeAvatarCode?: string | null
@@ -436,6 +445,8 @@ export interface DirectoryUserData {
 
 export interface TaskData extends TaskExtra {
   taskId: number
+  taskCode?: string
+  projectNumber?: number
   projectId: number
   sprintId: number | null
   epicId: number | null
@@ -679,6 +690,8 @@ export interface SprintsThroughputData {
 
 export interface CycleTimeItem {
   taskId: number
+  taskCode?: string
+  projectNumber?: number
   title: string
   sprintId: number | null
   startedAt: string | null
@@ -697,6 +710,8 @@ export interface CycleTimeAverageData {
 
 export interface WorkItemAgeItem {
   taskId: number
+  taskCode?: string
+  projectNumber?: number
   title: string
   sprintId: number | null
   status: string
@@ -721,6 +736,8 @@ export interface BugData extends TaskExtra {
   taskTitle?: string | null
   taskCode?: string | null
   bugId: number
+  bugCode?: string
+  projectNumber?: number
   projectId: number
   taskId: number | null
   reporterId: number
@@ -771,7 +788,7 @@ export interface BugStatusPayload {
 
 export interface BugDetailData {
   bug: BugData
-  task: { taskId: number; title: string; status: string; sprintId: number | null } | null
+  task: { taskId: number; taskCode?: string; projectNumber?: number; title: string; status: string; sprintId: number | null } | null
   bugComments: { total: number; items: BugCommentData[] }
   taskComments: { total: number; items: { commentId: number; userId: number; content: string; createdAt: string; updatedAt: string | null }[] }
   taskAttachments: { total: number; items: { attachmentId: number; fileName: string; fileSize: number; uploadedBy: number; uploadedAt: string }[] }

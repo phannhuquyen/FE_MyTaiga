@@ -212,7 +212,7 @@ export const kanbanService = {
           fetchedTasks.push({
             id: String(t.taskId),
             sprintId: t.sprintId,
-            code: `TASK-${t.taskId}`,
+            code: t.taskCode || `TASK-${t.projectNumber ?? t.taskId}`,
             title: t.title,
             columnId: colId,
             priority: mapPriorityFromBe(t.priority),
@@ -230,7 +230,7 @@ export const kanbanService = {
             tags: t.tags,
             epicName: t.epicTitle || undefined,
             epicColor: t.epicColor || undefined,
-            pbiCode: t.parentTaskId ? `#TASK-${t.parentTaskId}` : undefined,
+            pbiCode: t.parentTaskId ? `#${t.parentTaskCode || `TASK-${t.parentTaskId}`}` : undefined,
             subtasks: [],
             order: t.position ?? idx,
           })
@@ -254,7 +254,7 @@ export const kanbanService = {
         return {
           id: String(t.taskId),
             sprintId: t.sprintId,
-          code: `TASK-${t.taskId}`,
+          code: t.taskCode || `TASK-${t.projectNumber ?? t.taskId}`,
           title: t.title,
           description: t.description || undefined,
           columnId: statusToColumnId(t.status),
@@ -311,12 +311,12 @@ export const kanbanService = {
         const t = res.data
         if (payload.columnId && payload.columnId !== 'todo') {
           try { await api.board.move(t.taskId, { toStatus: columnIdToStatus(payload.columnId), newPosition: 0 }); t.status = columnIdToStatus(payload.columnId) }
-          catch { throw new Error(`Đã tạo TASK-${t.taskId} ở Cần làm, nhưng chưa chuyển được cột. Vui lòng mở thẻ này, không tạo lại.`) }
+          catch { throw new Error(`Đã tạo ${t.taskCode || `TASK-${t.projectNumber ?? t.taskId}`} ở Cần làm, nhưng chưa chuyển được cột. Vui lòng mở thẻ này, không tạo lại.`) }
         }
         const newTask: KanbanTask = {
           id: String(t.taskId),
             sprintId: t.sprintId,
-          code: `TASK-${t.taskId}`,
+          code: t.taskCode || `TASK-${t.projectNumber ?? t.taskId}`,
           title: t.title,
           description: t.description || undefined,
           columnId: statusToColumnId(t.status),

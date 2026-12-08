@@ -164,7 +164,7 @@ export default function FlowMetricsPage() {
 
             {/* Date range */}
             <div className="flex items-center gap-2">
-              <span className="text-neutral-500 font-medium">Khoảng ngày Throughput:</span>
+              <span className="text-neutral-500 font-medium">Khoảng ngày WIP / Throughput:</span>
               <DropdownSelect
                 value={selectedRange}
                 onChange={(e) => setSelectedRange(e.target.value)}

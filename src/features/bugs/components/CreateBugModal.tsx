@@ -13,7 +13,7 @@ interface CreateBugModalProps {
 
 export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProps) {
   const { projectId } = useParams()
-  const [tasks, setTasks] = useState<{ taskId: number; title: string }[]>([])
+  const [tasks, setTasks] = useState<{ taskId: number; taskCode?: string; projectNumber?: number; title: string }[]>([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [environment, setEnvironment] = useState('')
@@ -117,7 +117,7 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
                 className="w-full text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-whiteboard dark:bg-neutral-800 px-3 py-2 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">-- Không gắn Task --</option>
-                {tasks.map(task => <option key={task.taskId} value={task.taskId}>TASK-{task.taskId}: {task.title}</option>)}
+                {tasks.map(task => <option key={task.taskId} value={task.taskId}>{task.taskCode || `TASK-${task.projectNumber ?? task.taskId}`}: {task.title}</option>)}
               </DropdownSelect>
             </div>
           </div>

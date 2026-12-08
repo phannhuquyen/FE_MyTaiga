@@ -16,7 +16,7 @@ const fieldClass = 'w-full rounded-lg border border-neutral-300 bg-whiteboard px
 
 export function EditBugModal({ isOpen, bug, onClose, onSubmit }: EditBugModalProps) {
   const { projectId } = useParams()
-  const [tasks, setTasks] = useState<Array<{ taskId: number; title: string }>>([])
+  const [tasks, setTasks] = useState<Array<{ taskId: number; taskCode?: string; projectNumber?: number; title: string }>>([])
   const [title, setTitle] = useState(bug.title)
   const [description, setDescription] = useState(bug.description)
   const [taskId, setTaskId] = useState(bug.relatedTaskId || '')
@@ -70,7 +70,7 @@ export function EditBugModal({ isOpen, bug, onClose, onSubmit }: EditBugModalPro
           <label className="space-y-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">Task liên quan
             <DropdownSelect className={fieldClass} value={taskId} onChange={event => setTaskId(event.target.value)}>
               <option value="">Không gắn Task</option>
-              {tasks.map(task => <option key={task.taskId} value={task.taskId}>TASK-{task.taskId}: {task.title}</option>)}
+              {tasks.map(task => <option key={task.taskId} value={task.taskId}>{task.taskCode || `TASK-${task.projectNumber ?? task.taskId}`}: {task.title}</option>)}
             </DropdownSelect>
           </label>
           <label className="space-y-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">Hạn xử lý

@@ -74,7 +74,7 @@ function mapBePbiToFe(
   const epicName = epicNameMap.get(item.epicId) || `Epic ${item.epicId}`
   return {
     id: String(item.pbiId),
-    code: `PBI-${item.pbiId}`,
+    code: item.pbiCode || `PBI-${item.projectNumber ?? item.pbiId}`,
     title: item.title,
     description: item.description || '',
     itemType: 'user_story',
@@ -271,7 +271,7 @@ export const backlogService = {
     const res = await api.productBacklog.create(requestBody)
     if (payload.sprintId) {
       try { await api.sprints.addBacklogItems(Number(payload.sprintId), { pbiIds: [res.data.pbiId] }) }
-      catch { throw new Error(`Đã tạo PBI-${res.data.pbiId}, nhưng chưa thêm được vào Sprint. Vui lòng mở PBI này để thử lại, không tạo bản sao.`) }
+      catch { throw new Error(`Đã tạo ${res.data.pbiCode || `PBI-${res.data.projectNumber ?? res.data.pbiId}`}, nhưng chưa thêm được vào Sprint. Vui lòng mở PBI này để thử lại, không tạo bản sao.`) }
     }
     const newPbi = mapBePbiToFe(res.data, new Map())
     cachedPBIs = [newPbi, ...cachedPBIs]

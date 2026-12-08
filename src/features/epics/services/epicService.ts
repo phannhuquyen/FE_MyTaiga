@@ -70,7 +70,7 @@ function formatDate(iso?: string | null): string {
 function mapBeEpicToFe(data: EpicData): Epic {
   return {
     id: String(data.epicId),
-    code: `EPIC-0${data.epicId}`,
+    code: data.epicCode || `EPIC-${data.projectNumber ?? data.epicId}`,
     name: data.title,
     description: data.description || '',
     status: statusToFe(data.status),
@@ -177,7 +177,7 @@ export const epicService = {
       mapped.totalPoints = pbis.reduce((sum, item) => sum + item.storyPoint, 0)
       mapped.completedPoints = pbis.filter(item => item.status === 'DONE').reduce((sum, item) => sum + item.storyPoint, 0)
       mapped.tasks = tasks.filter(item => item.epicId === numericId).map(item => ({
-        id: String(item.taskId), code: `TASK-${item.taskId}`, title: item.title,
+        id: String(item.taskId), code: item.taskCode || `TASK-${item.projectNumber ?? item.taskId}`, title: item.title,
         status: taskStatus(item), assigneeName: item.assignee?.fullName || item.assigneeName || 'Chưa giao',
         assigneeAvatar: item.assigneeAvatarCode || '—',
       }))

@@ -275,7 +275,7 @@ export function PBIDetailDrawer({
                 {isReadOnly || pbi.isLocked ? (
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-neutral-900 text-whiteboard font-bold flex items-center justify-center text-sm shadow-xs">{pbi.storyPoints}</span>
-                    <span className="text-[12px] text-neutral-500">({(pbi.storyPoints * 0.5).toFixed(1)} ngày công)</span>
+                    {/* <span className="text-[12px] text-neutral-500">({(pbi.storyPoints * 0.5).toFixed(1)} ngày công)</span> */}
                   </div>
                 ) : isEditingStoryPoints ? (
                   <form onSubmit={(event) => { event.preventDefault(); void handleSaveStoryPoints() }} className="flex items-center gap-1.5">
@@ -286,7 +286,7 @@ export function PBIDetailDrawer({
                 ) : (
                   <button type="button" onClick={() => { setStoryPointsValue(String(pbi.storyPoints)); setIsEditingStoryPoints(true) }} className="flex items-center gap-2 rounded-md text-left hover:opacity-80" aria-label="Chỉnh sửa Story Points">
                     <span className="w-8 h-8 rounded-lg bg-neutral-900 text-whiteboard font-bold flex items-center justify-center text-sm shadow-xs">{pbi.storyPoints}</span>
-                    <span className="text-[12px] text-neutral-500">({(pbi.storyPoints * 0.5).toFixed(1)} ngày công)</span>
+                    {/* <span className="text-[12px] text-neutral-500">({(pbi.storyPoints * 0.5).toFixed(1)} ngày công)</span> */}
                     <Icon name="edit" size={13} className="text-neutral-400" />
                   </button>
                 )}

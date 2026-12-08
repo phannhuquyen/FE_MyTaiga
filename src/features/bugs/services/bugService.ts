@@ -183,7 +183,7 @@ function mapPriorityToBe(p?: string): 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' {
 function mapBugDataToBugItem(b: BugData): BugItem {
   return {
     id: String(b.bugId),
-    code: `#BUG-${b.bugId}`,
+    code: `#${b.bugCode || `BUG-${b.projectNumber ?? b.bugId}`}`,
     title: b.title,
     description: b.description,
     environment: b.environment || 'Chưa có thông tin môi trường',
@@ -318,7 +318,7 @@ class BugService {
             try { item.sprintName = (await api.sprints.get(res.data.task.sprintId)).data.sprintName } catch { /* Preserve the authoritative Sprint ID when its name cannot be loaded. */ }
           }
           item.relatedTaskTitle = res.data.task.title
-          item.relatedTaskCode = `#TASK-${res.data.task.taskId}`
+          item.relatedTaskCode = `#${res.data.task.taskCode || `TASK-${res.data.task.projectNumber ?? res.data.task.taskId}`}`
         }
         if (res.data.bugComments) {
           item.comments = res.data.bugComments.items.map(mapBugComment)
