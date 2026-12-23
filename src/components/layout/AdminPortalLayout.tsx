@@ -82,7 +82,7 @@ export function AdminPortalLayout() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-neutral-900 font-sans text-neutral-200">
+    <div className="flex h-screen w-screen overflow-hidden bg-paper-100 font-sans text-neutral-800">
       {/* ── Mobile Overlay ── */}
       {isMobileMenuOpen && (
         <div
@@ -202,9 +202,9 @@ export function AdminPortalLayout() {
       </aside>
 
       {/* ── Main Viewport ── */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-neutral-900">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-paper-100">
         {/* Top Header */}
-        <header className="h-14 border-b border-neutral-800 bg-neutral-900/80 backdrop-blur-md px-6 flex items-center justify-between shrink-0">
+        <header className="h-14 border-b border-neutral-200 bg-whiteboard px-6 flex items-center justify-between shrink-0 shadow-xs">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -213,8 +213,8 @@ export function AdminPortalLayout() {
             >
               <Icon name="menu" size={20} />
             </button>
-            <h1 className="text-sm font-bold text-whiteboard tracking-wide flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-success-500" />
+            <h1 className="text-sm font-bold text-neutral-900 tracking-wide flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-primary-500" />
               <span>Trung tâm Quản trị Hệ thống</span>
             </h1>
           </div>

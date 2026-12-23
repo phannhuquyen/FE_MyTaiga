@@ -39,6 +39,32 @@ export default function GuideAssistant() {
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: 'nearest' }) }, [open, messages, pending, error])
 
   useLayoutEffect(() => {
+    const keepLauncherVisible = () => {
+      const launcher = launcherRef.current
+      if (!launcher) return
+      const rect = launcher.getBoundingClientRect()
+      const margin = 12
+      const correctionX = rect.left < margin
+        ? margin - rect.left
+        : rect.right > window.innerWidth - margin
+          ? window.innerWidth - margin - rect.right
+          : 0
+      const correctionY = rect.top < margin
+        ? margin - rect.top
+        : rect.bottom > window.innerHeight - margin
+          ? window.innerHeight - margin - rect.bottom
+          : 0
+      if (correctionX || correctionY) {
+        setLauncherOffset(current => ({ x: current.x + correctionX, y: current.y + correctionY }))
+      }
+    }
+
+    keepLauncherVisible()
+    window.addEventListener('resize', keepLauncherVisible)
+    return () => window.removeEventListener('resize', keepLauncherVisible)
+  }, [])
+
+  useLayoutEffect(() => {
     const container = containerRef.current
     const launcher = launcherRef.current
     if (!container || !launcher) return

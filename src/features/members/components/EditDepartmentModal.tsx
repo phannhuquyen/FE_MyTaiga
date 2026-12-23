@@ -18,6 +18,7 @@ interface EditDepartmentModalProps {
       color?: string
     },
   ) => Promise<void>
+  onSetDepartmentMembers: (departmentId: string, selectedMemberIds: string[]) => Promise<void>
   onTriggerDelete: (dept: Department) => void
 }
 
@@ -27,6 +28,7 @@ export function EditDepartmentModal({
   department,
   members,
   onUpdateDepartment,
+  onSetDepartmentMembers,
   onTriggerDelete,
 }: EditDepartmentModalProps) {
   if (!isOpen || !department) return null
@@ -38,6 +40,7 @@ export function EditDepartmentModal({
       members={members}
       onClose={onClose}
       onUpdateDepartment={onUpdateDepartment}
+      onSetDepartmentMembers={onSetDepartmentMembers}
       onTriggerDelete={onTriggerDelete}
     />
   )
@@ -48,6 +51,7 @@ function EditDepartmentModalContent({
   members,
   onClose,
   onUpdateDepartment,
+  onSetDepartmentMembers,
   onTriggerDelete,
 }: {
   department: Department
@@ -62,11 +66,13 @@ function EditDepartmentModalContent({
       color?: string
     },
   ) => Promise<void>
+  onSetDepartmentMembers: (departmentId: string, selectedMemberIds: string[]) => Promise<void>
   onTriggerDelete: (dept: Department) => void
 }) {
   const [name, setName] = useState(department.name)
   const [description, setDescription] = useState(department.description || '')
   const [leadId, setLeadId] = useState(department.leadId || '')
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>(() => members.filter((member) => member.departmentId === department.id).map((member) => member.id))
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const nameInputId = useId()
@@ -90,6 +96,7 @@ function EditDepartmentModalContent({
         description: description.trim() || undefined,
         leadId: leadId || undefined,
       })
+      await onSetDepartmentMembers(department.id, selectedMemberIds)
       onClose()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Có lỗi khi cập nhật phòng ban')
@@ -101,7 +108,7 @@ function EditDepartmentModalContent({
   return (
     <div onClick={(event) => { if (event.target === event.currentTarget) onClose() }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/60 backdrop-blur-xs animate-fade-in">
       <div
-        className="w-full max-w-lg bg-whiteboard rounded-xl shadow-2xl border border-neutral-200 overflow-hidden"
+        className="w-full max-w-lg h-[calc(80vh)] bg-whiteboard rounded-xl shadow-2xl border border-neutral-200 overflow-y-auto animate-slide-up scrollbar-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-dept-title"
@@ -220,6 +227,26 @@ function EditDepartmentModalContent({
                   {department.sprintLoad || 81}%
                 </span>
               </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-body-sm font-medium text-neutral-800">Thành viên phòng ban</label>
+              <span className="text-xs text-neutral-500">Đã chọn {selectedMemberIds.length}</span>
+            </div>
+            <p className="text-xs text-neutral-500">Thành viên được chọn sẽ chuyển vào phòng ban này; bỏ chọn sẽ chuyển về Chưa phân phòng ban.</p>
+            <div className="max-h-44 overflow-y-auto rounded-lg border border-neutral-200 divide-y divide-neutral-100">
+              {members.map((member) => {
+                const checked = selectedMemberIds.includes(member.id)
+                return <label key={member.id} className="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-neutral-50">
+                  <input type="checkbox" checked={checked} disabled={isSubmitting} onChange={() => setSelectedMemberIds((current) => checked ? current.filter((id) => id !== member.id) : [...current, member.id])} className="rounded text-primary-600" />
+                  <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-neutral-700 text-whiteboard"><Avatar src={member.avatarUrl} name={member.name} fallback={member.avatarCode} /></span>
+                  <span className="min-w-0 flex-1 truncate text-xs font-medium text-neutral-800">{member.name}</span>
+                  <span className="text-[11px] text-neutral-500">{member.departmentId === department.id ? 'Đang ở đây' : member.departmentName || 'Chưa phân phòng ban'}</span>
+                </label>
+              })}
+              {!members.length && <p className="p-3 text-xs text-neutral-500">Chưa có thành viên trong dự án.</p>}
             </div>
           </div>
 

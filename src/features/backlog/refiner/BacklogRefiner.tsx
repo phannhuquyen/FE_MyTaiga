@@ -8,6 +8,7 @@ import type { RefinerDraft, RefinerResponse, RefinerProblem } from '@/services/a
 import type { EpicSummary, PBI } from '../types'
 import { refinerService, UncertainSaveError, validateDraft, analysisProblem } from './refinerService'
 import { RefinerServiceStatus } from './RefinerServiceStatus'
+import { assessBacklogDraft } from './backlogInsights'
 import { refinementExamples } from './examples'
 import './refiner.css'
 
@@ -161,6 +162,7 @@ export default function BacklogRefiner({ projectId, canSave, epics, pbis, onClos
     }
     if (!failed && changed) setStatus(mode === 'review' ? 'Đã cập nhật nội dung PBI. Các thuộc tính khác được giữ nguyên.' : 'Đã tạo các PBI đã chọn. Các bản nháp chưa chọn vẫn có thể chỉnh sửa và lưu tiếp.')
     setApproved(false); setSaving(false); savingRef.current = false
+    if (!failed && changed && mode === 'generate') closeRef.current()
   }
   const reset = () => { setResult(null); setDrafts([]); setProblem(null); setError(''); setStatus(''); setApproved(false); setConfirmReset(false) }
   const validInput = mode === 'generate' ? requirement.trim().length >= 20 : !!pbiId
@@ -221,11 +223,20 @@ export default function BacklogRefiner({ projectId, canSave, epics, pbis, onClos
             {result.source && <details className="refiner-original" open><summary>Nội dung gốc — PBI #{result.source.pbiId}</summary><p className="font-semibold mt-2">{result.source.title}</p><p className="whitespace-pre-wrap mt-2">{result.source.description || 'Chưa có mô tả.'}</p></details>}
             <p className="refiner-hint">Các tiêu chí, giả định, câu hỏi và phạm vi sẽ được lưu thành các mục trong mô tả vì Backend chưa có trường riêng.</p>
             {!epics.length && mode === 'generate' && <p className="refiner-notice">Dự án chưa có Epic. Bạn vẫn có thể sửa bản nháp; cần tạo Epic trước khi lưu PBI.</p>}
-            {drafts.map((draft, index) => <article className="refiner-draft" key={index} aria-label={`Bản nháp ${index + 1}`}>
+            {drafts.map((draft, index) => { const insight = assessBacklogDraft(draft, pbis, result.source?.pbiId); return <article className="refiner-draft" key={index} aria-label={`Bản nháp ${index + 1}`}>
               <div className="refiner-draft-heading"><label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={draft.selected} disabled={saving || !!draft.savedId || draft.uncertain} onChange={event => edit(index, { selected: event.target.checked })} />Bản nháp {index + 1}</label>
+                <span className="refiner-readiness-count">Sẵn sàng: {insight.score}/{insight.checks.length}</span>
                 {draft.savedId && <span className="text-primary-700 font-semibold" role="status">Đã lưu PBI #{draft.savedId}</span>}
                 {draft.uncertain && <span className="text-danger-700 font-semibold">Cần kiểm tra kết quả lưu</span>}
               </div>
+              <section className="refiner-readiness" aria-label={`Checklist sẵn sàng của bản nháp ${index + 1}`}>
+                <h4>Checklist trước khi đưa vào Backlog</h4>
+                <ul>{insight.checks.map(check => <li key={check.label} data-passed={check.passed}>
+                  <span aria-hidden="true">{check.passed ? '✓' : '!'}</span><div><strong>{check.label}</strong><small>{check.detail}</small></div>
+                </li>)}</ul>
+                {insight.duplicate && <p className="refiner-duplicate" role="status">Có thể gần trùng với {insight.duplicate.code}: “{insight.duplicate.title}” ({Math.round(insight.duplicate.similarity * 100)}% từ khóa trùng). Hãy so sánh trước khi lưu.</p>}
+                <p className="refiner-hint">Checklist và so khớp tiêu đề chạy cục bộ trên backlog đang tải; đây là tín hiệu rà soát, không thay thế quyết định của nhóm.</p>
+              </section>
               <fieldset disabled={saving || !!draft.savedId || draft.uncertain} className="space-y-4 min-w-0">
                 <label className="refiner-field">Tiêu đề bản nháp {index + 1}<input maxLength={255} value={draft.title} onChange={event => edit(index, { title: event.target.value })} /></label>
                 <label className="refiner-field">Mô tả bản nháp {index + 1}<textarea rows={4} maxLength={10000} value={draft.description} onChange={event => edit(index, { description: event.target.value })} /></label>
@@ -237,7 +248,7 @@ export default function BacklogRefiner({ projectId, canSave, epics, pbis, onClos
                   <label className="refiner-field">Story point — bản nháp {index + 1}<input aria-label={`Story point — bản nháp ${index + 1}`} type="number" min={0} max={2147483647} step={1} value={draft.points} placeholder="Chưa ước lượng" onChange={event => edit(index, { points: event.target.value })} /><span className="refiner-hint">Để trống sẽ lưu 0; nhóm tự ước lượng. PBI mới có trạng thái Mới và ưu tiên Trung bình.</span></label>
                 </div>}
               </fieldset>
-            </article>)}
+            </article> })}
             {confirmReset && <div className="refiner-notice" role="group" aria-label="Xác nhận bỏ bản nháp"><p className="mb-2">Bỏ các bản nháp chưa lưu để phân tích yêu cầu khác? Các PBI đã lưu vẫn được giữ lại.</p><div className="flex gap-2"><Button variant="outline" onClick={() => setConfirmReset(false)}>Giữ bản nháp</Button><Button onClick={reset}>Bỏ bản nháp</Button></div></div>}
           </div>}
           {problem && <section ref={problemPanel} role="alert" className="refiner-unavailable mt-4">

@@ -185,7 +185,7 @@ export default function FlowMetricsPage() {
                 className="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 px-3 py-1.5 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-primary-500"
               >
                 <option value="all">Tất cả hạng mục</option>
-                <option disabled>BE chưa hỗ trợ lọc Epic</option>
+                {/* <option disabled>BE chưa hỗ trợ lọc Epic</option> */}
 
               </DropdownSelect>
             </div>

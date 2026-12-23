@@ -9,6 +9,7 @@
 ```mermaid
 flowchart TD
     Screens[Màn hình & Layout: Header, Sidebar, Kanban, Backlog...] -->|Sử dụng| SharedIcon[Component: Icon name='...' size=20]
+    IconEntry[JavaScript entrypoint: src/components/icons/icon.js] --> SharedIcon
     SharedIcon -->|Tra cứu registry| Registry[Centralized Icon Registry: src/components/ui/Icon/registry.tsx]
     Registry -->|Cung cấp paths & viewBox| SVGDefs[Inline SVG Path Definitions: currentColor]
     
@@ -26,7 +27,7 @@ flowchart TD
 ### 2.1. Cú pháp sử dụng chuẩn
 
 ```tsx
-import { Icon } from '@/components/ui'
+import { Icon } from '@/components/icons/icon.js'
 
 // Sử dụng mặc định (thừa hưởng màu chữ từ thẻ cha hoặc class Tailwind)
 <Icon name="search" size={20} className="text-neutral-600 hover:text-primary-600" />
@@ -82,10 +83,11 @@ Khi có tệp SVG chính thức được trích xuất từ Figma:
 
 ---
 
-## 4. Danh Mục Toàn Bộ 45 Icon Hiện Có (Icon Inventory)
+## 4. Danh Mục Icon Hiện Có (Icon Inventory)
 
 | Tên Icon (`name`) | Phân loại | Nhãn tiếng Việt | Trạng thái | Nơi sử dụng chính |
 |---|---|---|:---:|---|
+| `brand-mark` | Điều hướng | Biểu tượng ScrumBan Flow | Tạm thời | AuthLayout |
 | `dashboard` | Điều hướng | Tổng quan / Trang chủ | Tạm thời | Sidebar, Breadcrumbs |
 | `kanban` | Điều hướng | Bảng Kanban | Tạm thời | Sidebar, Kanban board |
 | `backlog` | Điều hướng | Product Backlog | Tạm thời | Sidebar, PBI lists |

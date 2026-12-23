@@ -429,7 +429,7 @@ export function PBIDetailDrawer({
                   </div>
                 </div>
               ) : (
-                <div className="p-3.5 rounded-lg bg-paper-50 border border-neutral-200 text-body-sm text-neutral-700 leading-relaxed">
+                <div className="p-3.5 rounded-lg bg-paper-50 border border-neutral-200 text-body-sm text-neutral-700 leading-relaxed whitespace-pre-wrap break-words">
                   {pbi.description || 'Chưa có mô tả chi tiết.'}
                 </div>
               )}
@@ -529,12 +529,12 @@ export function PBIDetailDrawer({
 
             {/* Trao đổi & Thảo luận kỹ thuật (S5-04 reference) */}
             <div className="space-y-3 pt-2 border-t border-neutral-200">
-              <h2 className="text-body-medium font-bold text-neutral-900 flex items-center gap-1.5">
+              {/* <h2 className="text-body-medium font-bold text-neutral-900 flex items-center gap-1.5">
                 <Icon name="message-square" size={16} className="text-primary-600" />
                 <span>Trao đổi & Thảo luận kỹ thuật</span>
-              </h2>
+              </h2> */}
 
-              <div className="space-y-3">
+              {/* <div className="space-y-3">
                 {pbi.comments.map((c) => (
                   <div key={c.id} className="p-3 bg-paper-50 rounded-lg border border-neutral-200 space-y-1">
                     <div className="flex items-center justify-between">
@@ -549,10 +549,10 @@ export function PBIDetailDrawer({
                     <p className="text-xs text-neutral-700 pl-7">{c.content}</p>
                   </div>
                 ))}
-              </div>
+              </div> */}
 
               {/* Comment Input */}
-              <form onSubmit={handleAddComment} className="space-y-2 pt-2">
+              {/* <form onSubmit={handleAddComment} className="space-y-2 pt-2">
                 <textarea
                   rows={2}
                   value={newComment}
@@ -571,7 +571,7 @@ export function PBIDetailDrawer({
                     <span>Gửi trao đổi</span>
                   </button>
                 </div>
-              </form>
+              </form> */}
             </div>
           </div>
 

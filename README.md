@@ -1,39 +1,29 @@
-# Antigravity React + Figma Vibe Coding Starter Pack
+# MyTaiga Frontend
 
-## Trợ lý MyTaiga (19/11/2026)
+React 19, TypeScript, Vite 8. Frontend cho MyTaiga; .NET backend nằm tại `D:\personal\be_taiga\BE-MyTaiga` và không sửa trong repo này.
 
-FE kèm backend chatbot Node.js dùng Gemini hoặc hướng dẫn local khi chưa có key. Xem [hướng dẫn chạy, cấu hình Gemini, kiến trúc và kiểm thử](docs/CHATBOT_GUIDE.md). Repo riêng: [FE_MyTaiga_Chatbot](https://github.com/phannhuquyen/FE_MyTaiga_Chatbot).
+## Chạy local
 
-Bộ khởi tạo ngữ cảnh cho agent code frontend React theo Figma, có tương tác local bằng React state, tái sử dụng component và kiểm tra UI trước khi hoàn thành.
+1. Cài Node.js phù hợp với Vite 8 và chạy `npm install`.
+2. Chạy backend .NET tại `http://localhost:5141`.
+3. Chạy `npm run dev`; Vite chuyển tiếp `/api` đến backend.
+4. Chatbot/refiner Node chạy riêng bằng `npm run dev:chatbot`.
 
-## Cách sử dụng
+Lệnh khác: `npm run build`, `npm run lint`, `npm test`, `npm run test:e2e`, `npm run test:chatbot`. Chạy kiểm tra phù hợp với phạm vi thay đổi; không tuyên bố đã kiểm tra UI nếu chưa mở trình duyệt.
 
-1. Sao lưu repo hiện tại hoặc tạo Git branch mới trước khi để agent chỉnh sửa.
-2. Giải nén/copy toàn bộ thư mục trong gói này vào **root của repo frontend**. Nếu repo đã có `AGENTS.md` thì hãy merge nội dung, đừng ghi đè mù quáng.
-3. Mở đúng repo đó bằng Antigravity.
-4. Kết nối Figma MCP theo hướng dẫn trong `docs/FIGMA_MCP_SETUP.md`.
-5. Mở `prompts/00_AUDIT_AND_SETUP.md`, thay `[FIGMA_FILE_OR_FRAME_URL]` bằng link Figma của bạn, rồi gửi cho agent.
-6. Xem kết quả audit. Yêu cầu agent điền `docs/FIGMA_DESIGN_SYSTEM.md`, `docs/SCREEN_INVENTORY.md`, `docs/PROJECT_CONTEXT.md` từ dữ liệu thực tế. Không cho code toàn bộ app trước khi xác nhận agent đọc đúng Figma.
-7. Khi bắt đầu từng màn hình, dùng `prompts/01_IMPLEMENT_SCREEN.md`; trước khi kết thúc một nhóm màn hình, dùng `prompts/02_VISUAL_QA.md`.
+## Luồng làm việc
 
-## Nội dung chính
+1. Xác định màn hình, hành vi và bằng chứng thiết kế trong Figma/docs. Không tự nhận đã đọc Figma nếu MCP không có.
+2. Đọc code hiện tại, `package.json`, API FE và controller/DTO/commit mới nhất của BE liên quan.
+3. So sánh hợp đồng BE–FE; báo breaking change, API có thể dùng, dữ liệu còn thiếu và phần BE chưa hỗ trợ.
+4. Chia việc thành lát cắt màn hình/hành vi, giữ mock cho API chưa có. Với yêu cầu tích hợp API, trình bày kế hoạch và chờ xác nhận trước khi sửa code tích hợp.
+5. Triển khai theo kiến trúc hiện có, kiểm tra phù hợp, cập nhật docs gốc và báo cáo file/lệnh/kết quả/vấn đề.
 
-- `AGENTS.md`: quy tắc chung luôn áp dụng cho repo.
-- `.agents/rules/frontend.md`: ràng buộc kiến trúc, token, state, responsive và quy trình.
-- `.agents/skills/*/SKILL.md`: workflow chuyên biệt mà agent có thể áp dụng.
-- `docs/*.md`: tài liệu dự án được điền sau khi kiểm tra Figma và codebase.
-- `prompts/*.md`: prompt thực thi cho các giai đoạn.
+## Tài liệu gốc
 
-## Stack mặc định đề xuất
-
-- React + Vite + TypeScript.
-- React Router nếu có nhiều route.
-- Tailwind CSS cho phần lớn layout/spacing/responsive utilities.
-- SCSS cho component styles phức tạp, mixins hoặc styles cần tổ chức theo module; tách pipeline SCSS khỏi file entry Tailwind.
-- Dữ liệu demo tập trung trong mock files/services; component dùng `useState` hoặc custom hooks để tương tác.
-
-**Lưu ý Tailwind/SCSS:** Tailwind CSS v4 không được thiết kế để dùng như một preprocessor cùng Sass. Nếu repo chưa khởi tạo và bạn bắt buộc dùng Sass nhiều, agent cần nêu trade-off Tailwind v3 vs v4 trước khi cài. Nếu repo đã có version, không tự upgrade/downgrade. Không dùng `@apply` Tailwind trong SCSS; giữ Tailwind CSS và SCSS ở các file/đường xử lý riêng.
-
-## AI Backlog Refiner
-
-Mở dự án → Backlog → **AI Backlog Refiner** để tạo bản nháp từ yêu cầu hoặc rà soát PBI hiện có. Chạy `npm run dev:chatbot` cùng `npm run dev` và Backend .NET như trước. Hướng dẫn, giới hạn và bằng chứng kiểm thử: [AI_BACKLOG_REFINER.md](docs/AI_BACKLOG_REFINER.md).
+- [Quy tắc agent](AGENTS.md)
+- [Ngữ cảnh dự án](docs/PROJECT_CONTEXT.md)
+- [Tích hợp backend](docs/BACKEND_INTEGRATION_RULES.md)
+- [Thiết kế](docs/FIGMA_DESIGN_SYSTEM.md) và [danh mục màn hình](docs/SCREEN_INVENTORY.md)
+- [Quy ước](docs/CONVENTIONS.md), [quyết định](docs/DECISIONS.md)
+- Hướng dẫn theo tính năng và báo cáo có ngày nằm trong `docs/`; báo cáo lịch sử không thay cho kiểm tra code hiện tại.

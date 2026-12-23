@@ -46,3 +46,5 @@ Rules:
 Ghi chú palette: `src/styles/main.css` (`@theme`) là nguồn thực thi. Hiện có 10 family màu (primary, secondary, tertiary, neutral, paper, success, danger, warning, info, error) cùng `whiteboard`; dòng lịch sử “11 ramps” tính `whiteboard` như một ramp. Figma variables chưa được sửa.
 
 - 2026-12-07: Gom màu chọn cho Epic/phòng ban vào `src/lib/dataColorPalette.ts`, dùng các sắc semantic đậm từ palette Burnt Orange & Warm Ivory. Mặc định là `primary-600`; màu lựa chọn cũ không dùng cho dữ liệu mới. Giữ nguyên màu Epic đã lưu. API chưa có trường màu phòng ban, nên lựa chọn mới lưu ở FE theo project trong local storage; màu fallback cũng dùng chung palette. Figma chưa xác minh. Xem [FIGMA_DESIGN_SYSTEM.md](FIGMA_DESIGN_SYSTEM.md).
+
+- 2026-12-18: Đổi dải `primary` sang cam quýt và `paper` sang đào ấm theo màu quan sát được trong artifact Claude “Đăng nhập – ScrumBan Flow”. Mã màu là quy đổi gần đúng từ giao diện hiển thị, không phải variables được trích xuất. Các family trạng thái, neutral và màu dữ liệu Epic/phòng ban giữ nguyên. `src/styles/main.css` là nguồn thực thi; đồng bộ tại [FIGMA_DESIGN_SYSTEM.md](FIGMA_DESIGN_SYSTEM.md).

@@ -49,6 +49,14 @@ Endpoint Node, Vite proxy đến 5142:
 
 DTO và client FE tập trung trong `src/services/api.ts`; feature service không tạo HTTP client riêng.
 
+### Refiner làm gì ngoài việc gọi Gemini
+
+- Gemini hỗ trợ phân rã yêu cầu thành tối đa 5 PBI, đề xuất tiêu chí nghiệm thu, nêu giả định/câu hỏi/ngoài phạm vi; hoặc rà soát và đề xuất sửa một PBI đang có. Kết quả luôn là bản nháp, người dùng duyệt và có thể chỉnh sửa trước khi lưu.
+- Có thể chọn **Kiểm tra cơ bản (không dùng AI)** khi Gemini chưa cấu hình/khả dụng. Đây là luật cục bộ, nhận diện một số mô tả chung chung, thiếu tiêu chí nghiệm thu hoặc chưa nêu vai trò; không được gắn nhãn kết quả là AI.
+- Trên mỗi bản nháp, FE chạy checklist sẵn sàng cục bộ: tiêu đề cụ thể, mô tả đủ ngữ cảnh, có ít nhất hai tiêu chí nghiệm thu, không còn câu hỏi cần làm rõ, đã cân nhắc giả định/ngoài phạm vi.
+- FE so khớp từ khóa tiêu đề với PBI đang có trong Backlog đã tải và cảnh báo tiêu đề có thể gần trùng. Đây chỉ là tín hiệu để nhóm kiểm tra, không tự xóa hay gộp mục.
+- Checklist và cảnh báo trùng lặp chạy trong trình duyệt, không cần API/key Gemini và không gửi backlog đang có tới dịch vụ AI. Đây không phải điểm chất lượng tuyệt đối; người dùng vẫn cần đánh giá theo quy tắc của nhóm.
+
 | Mã lỗi | HTTP | Hành vi UI |
 | --- | --- | --- |
 | `AI_NOT_CONFIGURED` | 503 | AI không khả dụng; có thể chủ động chọn kiểm tra cơ bản |

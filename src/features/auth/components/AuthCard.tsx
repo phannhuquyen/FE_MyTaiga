@@ -10,7 +10,7 @@ export function AuthCard({ children, className }: AuthCardProps) {
   return (
     <div
       className={cn(
-        'bg-whiteboard border border-neutral-200/90 rounded-xl p-8 sm:p-10 shadow-sm relative overflow-hidden',
+        'relative overflow-hidden',
         className,
       )}
     >

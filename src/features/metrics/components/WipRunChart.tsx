@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { chartColors } from '@/lib/chartColors'
 import { Icon } from '@/components/ui'
 import type { WipRunPoint } from '../types'
@@ -11,6 +12,7 @@ interface WipRunChartProps {
 
 export function WipRunChart({ data, wipLimit = 8, historyNote }: WipRunChartProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const [tooltipPosition, setTooltipPosition] = useState<{ x: number; y: number } | null>(null)
 
   const chartHeight = 220
   const chartWidth = 740
@@ -136,7 +138,28 @@ export function WipRunChart({ data, wipLimit = 8, historyNote }: WipRunChartProp
             const isHovered = hoveredIndex === i
 
             return (
-              <g key={d.date} className="cursor-pointer" onMouseEnter={() => setHoveredIndex(i)}>
+              <g
+                key={d.date}
+                className="cursor-pointer"
+                onMouseEnter={event => {
+                  setHoveredIndex(i)
+                  const svg = event.currentTarget.ownerSVGElement
+                  const matrix = svg?.getScreenCTM()
+                  if (!matrix) return
+                  const point = svg!.createSVGPoint()
+                  point.x = cx
+                  point.y = cy
+                  const screenPoint = point.matrixTransform(matrix)
+                  setTooltipPosition({
+                    x: Math.min(Math.max(12, screenPoint.x), window.innerWidth - 268),
+                    y: Math.max(12, screenPoint.y - 68),
+                  })
+                }}
+                onMouseLeave={() => {
+                  setHoveredIndex(null)
+                  setTooltipPosition(null)
+                }}
+              >
                 {/* Vertical dash on hover */}
                 {isHovered && (
                   <line
@@ -162,22 +185,6 @@ export function WipRunChart({ data, wipLimit = 8, historyNote }: WipRunChartProp
                   className="transition-all"
                 />
 
-                {/* Tooltip on hovered point */}
-                {isHovered && (
-                  <g transform={`translate(${cx}, ${cy - 12})`}>
-                    <rect x="-64" y="-35" width="128" height="32" rx="4" className="fill-neutral-900" />
-                    <text
-                      x="0"
-                      y="-21"
-                      textAnchor="middle"
-                      className="text-[10px] font-semibold fill-whiteboard"
-                    >
-                      {d.date}: {d.actualWip} thẻ
-                      <tspan x="0" dy="11" className="text-[9px] font-normal">Đang làm {d.inProgress ?? '—'} · Chờ duyệt {d.inReview ?? '—'}</tspan>
-                    </text>
-                  </g>
-                )}
-
                 {/* X axis date labels */}
                 <text
                   x={cx}
@@ -194,6 +201,21 @@ export function WipRunChart({ data, wipLimit = 8, historyNote }: WipRunChartProp
           })}
         </svg>
       </div>
+
+      {hoveredIndex !== null && tooltipPosition && data[hoveredIndex] && createPortal(
+        <div
+          className="pointer-events-none fixed z-[10000] rounded-md bg-neutral-900 px-3 py-2 text-whiteboard shadow-lg"
+          style={{ left: tooltipPosition.x, top: tooltipPosition.y }}
+        >
+          <div className="whitespace-nowrap text-[11px] font-semibold">
+            {data[hoveredIndex].date}: {data[hoveredIndex].actualWip} thẻ
+          </div>
+          <div className="mt-0.5 whitespace-nowrap text-[10px]">
+            Đang làm {data[hoveredIndex].inProgress ?? '—'} · Chờ duyệt {data[hoveredIndex].inReview ?? '—'}
+          </div>
+        </div>,
+        document.body,
+      )}
 
       {/* History coverage note */}
       <div className="p-3 bg-info-50/60 dark:bg-info-900/20 border border-info-200 dark:border-info-800/60 rounded-xl flex items-start gap-2.5 text-xs text-info-900 dark:text-info-200">

@@ -111,6 +111,7 @@ export function LockUserModal({ isOpen, onClose, user, onConfirmLock }: LockUser
             <DropdownSelect
               value={reason}
               onChange={(e) => setReason(e.target.value)}
+              renderInPortal
               className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-danger-500 cursor-pointer"
             >
               {LOCK_REASONS.map((r) => (

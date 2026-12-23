@@ -411,6 +411,15 @@ class BugService {
       })
 
       const newItem = mapBugDataToBugItem(res.data)
+      if (payload.assigneeId) {
+        try {
+          const assignedBug = await this.assignBug(newItem.id, payload.assigneeId)
+          Object.assign(newItem, assignedBug)
+        } catch (assignmentError) {
+          const detail = assignmentError instanceof Error ? assignmentError.message : 'Không thể gán người xử lý.'
+          throw new Error(`Bug đã được tạo nhưng chưa gán được người xử lý: ${detail}`)
+        }
+      }
       if (payload.attachments?.length) {
         const uploaded = await api.bugs.uploadAttachments(res.data.bugId, payload.attachments)
         newItem.attachments = uploaded.data.items.map(file => ({
@@ -424,7 +433,7 @@ class BugService {
       return newItem
     } catch (err: unknown) {
       const errorObj = err as { response?: { data?: { message?: string } } }
-      throw new Error(errorObj.response?.data?.message || 'Lỗi khi tạo Bug mới')
+      throw new Error(errorObj.response?.data?.message || (err instanceof Error ? err.message : 'Lỗi khi tạo Bug mới'))
     }
   }
 

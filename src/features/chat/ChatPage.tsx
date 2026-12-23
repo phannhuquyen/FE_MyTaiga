@@ -9,6 +9,7 @@ import type {
   ChatMember,
 } from './types'
 import { CreateChannelModal } from './components/CreateChannelModal'
+import { ManageChannelModal } from './components/ManageChannelModal'
 import { AttachmentPreviewModal } from './components/AttachmentPreviewModal'
 import { ChatSearchDrawer } from './components/ChatSearchDrawer'
 import { cn } from '@/lib/utils'
@@ -30,6 +31,7 @@ export function ChatPage() {
 
   // Modals & Drawers state
   const [isChannelModalOpen, setIsChannelModalOpen] = useState(false)
+  const [channelToManage, setChannelToManage] = useState<Conversation | null>(null)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [previewAttachment, setPreviewAttachment] = useState<ChatAttachment | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -478,6 +480,8 @@ export function ChatPage() {
                 <button
                   type="button"
                   title="Thông tin chi tiết"
+                  onClick={() => activeConversation.type === 'channel' && setChannelToManage(activeConversation)}
+                  disabled={activeConversation.type !== 'channel'}
                   className="p-2 rounded-lg text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
                 >
                   <Icon name="info" size={18} />
@@ -1002,6 +1006,16 @@ export function ChatPage() {
         onCreateChannel={async (payload) => {
           const newChan = await chatService.createChannel({ ...payload, projectId })
           setActiveConvId(newChan.id)
+        }}
+      />
+
+      <ManageChannelModal
+        conversation={channelToManage}
+        members={projectMembers}
+        onClose={() => setChannelToManage(null)}
+        onRename={(roomId, name) => {
+          chatService.renameChannel(roomId, name)
+          setChannelToManage((current) => current?.id === roomId ? { ...current, name } : current)
         }}
       />
 

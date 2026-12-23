@@ -5,132 +5,149 @@
  * ==========================================================================
  * Taiga Design System — Design Tokens
  * Color tokens are the runtime source of truth in this @theme block.
- * Palette: Burnt Orange & Warm Ivory proposal (not re-verified against Figma).
+ * Palette: vivid orange primary with complementary teal, sky, plum and amber,
+ * on a warm cream surface. Adapted from the approved login + projects artifacts.
  * Typography reference: design/system/typography.png (10 text styles, Inter font).
+ *
+ * Quick usage guide
+ *   Brand / logo / highlights ........ primary-500  (#f26412)
+ *   Filled buttons (white text) ...... primary-600  (#e05309)
+ *   Links, active tab text ........... primary-700  (#cc4705)
+ *   Soft chips, active tab bg ........ primary-100  (#ffe9db)
+ *   Page background .................. paper-100    (#fbf8f5)
+ *   Hover row / subtle fill .......... paper-200    (#fbf4ee)
+ *   Borders / dividers ............... neutral-200  (#ece2d9)
+ *   Body text / muted text ........... neutral-800 / neutral-500
+ *   Sidebar background ............... secondary-900 (#1c1410)
+ *   Active status (Đang thực hiện) ... success-600 on success-100
+ *   Closed status .................... neutral-500 on neutral-200
+ *   Deadline warning ................. warning-600 on warning-100
+ *   Info / secondary accent .......... info-600 on info-100
+ *   Avatar & tag accents ............. tertiary-600 on tertiary-100
  * ==========================================================================
  */
 
 @theme {
   --color-whiteboard: #ffffff;
 
-  /* primary: burnt orange */
+  /* primary: vivid orange */
   --color-primary-0: #ffffff;
-  --color-primary-50: #fff6ed;
-  --color-primary-100: #ffe8d1;
-  --color-primary-200: #ffd0a2;
-  --color-primary-300: #ffb066;
-  --color-primary-400: #f78a33;
-  --color-primary-500: #e0650f;
-  --color-primary-600: #bf4d08;
-  --color-primary-700: #9a3c0a;
-  --color-primary-800: #7b3110;
-  --color-primary-900: #632b11;
+  --color-primary-50: #fff4ec;
+  --color-primary-100: #ffe9db;
+  --color-primary-200: #ffd2b5;
+  --color-primary-300: #ffb083;
+  --color-primary-400: #ff8240;
+  --color-primary-500: #f26412;
+  --color-primary-600: #e05309;
+  --color-primary-700: #cc4705;
+  --color-primary-800: #a83a06;
+  --color-primary-900: #7f2d07;
 
-  /* secondary: espresso */
+  /* secondary: espresso (sidebar, ink) */
   --color-secondary-0: #ffffff;
-  --color-secondary-50: #f7f4f1;
-  --color-secondary-100: #ebe5df;
-  --color-secondary-200: #d6ccc2;
-  --color-secondary-300: #b8a99a;
-  --color-secondary-400: #8f7e6f;
-  --color-secondary-500: #6b5b4e;
-  --color-secondary-600: #54463b;
+  --color-secondary-50: #f8f4f0;
+  --color-secondary-100: #ede5dd;
+  --color-secondary-200: #d9ccc0;
+  --color-secondary-300: #b9a898;
+  --color-secondary-400: #93806f;
+  --color-secondary-500: #76675d;
+  --color-secondary-600: #5a4c42;
   --color-secondary-700: #3f342b;
-  --color-secondary-800: #2b221c;
-  --color-secondary-900: #1a1410;
+  --color-secondary-800: #2a1d15;
+  --color-secondary-900: #1c1410;
 
-  /* tertiary: mulberry */
+  /* tertiary: plum (complementary accent) */
   --color-tertiary-0: #ffffff;
-  --color-tertiary-50: #faf5f8;
-  --color-tertiary-100: #f3e7ee;
-  --color-tertiary-200: #e5ccdb;
-  --color-tertiary-300: #cfa3be;
-  --color-tertiary-400: #a8668c;
-  --color-tertiary-500: #864770;
-  --color-tertiary-600: #6c3859;
-  --color-tertiary-700: #562c47;
-  --color-tertiary-800: #422237;
-  --color-tertiary-900: #2f1827;
+  --color-tertiary-50: #f6f2fd;
+  --color-tertiary-100: #ece5fa;
+  --color-tertiary-200: #d9cbf4;
+  --color-tertiary-300: #bca3ea;
+  --color-tertiary-400: #9a74dd;
+  --color-tertiary-500: #8052d0;
+  --color-tertiary-600: #6d3fc4;
+  --color-tertiary-700: #5a32a3;
+  --color-tertiary-800: #482982;
+  --color-tertiary-900: #341d5f;
 
   /* neutral: warm stone */
   --color-neutral-0: #ffffff;
-  --color-neutral-50: #faf9f7;
-  --color-neutral-100: #f4f2ef;
-  --color-neutral-200: #e7e4df;
-  --color-neutral-300: #d3cec7;
-  --color-neutral-400: #a8a198;
-  --color-neutral-500: #7b746b;
-  --color-neutral-600: #5f5951;
-  --color-neutral-700: #47423c;
-  --color-neutral-800: #2f2b27;
-  --color-neutral-900: #1c1916;
+  --color-neutral-50: #fbf8f5;
+  --color-neutral-100: #f5efea;
+  --color-neutral-200: #ece2d9;
+  --color-neutral-300: #d8cabe;
+  --color-neutral-400: #aa9c90;
+  --color-neutral-500: #76675d;
+  --color-neutral-600: #5e5148;
+  --color-neutral-700: #483d35;
+  --color-neutral-800: #2a1d15;
+  --color-neutral-900: #1c1410;
 
-  /* paper: ivory */
+  /* paper: warm cream */
   --color-paper-0: #ffffff;
-  --color-paper-50: #fffdfa;
-  --color-paper-100: #fdf9f3;
-  --color-paper-200: #faf4eb;
-  --color-paper-300: #f5ede0;
-  --color-paper-400: #eee3d2;
-  --color-paper-500: #e4d7c2;
-  --color-paper-600: #d4c4aa;
-  --color-paper-700: #b3a184;
-  --color-paper-800: #6f624e;
-  --color-paper-900: #342d23;
+  --color-paper-50: #fefcfa;
+  --color-paper-100: #fbf8f5;
+  --color-paper-200: #fbf4ee;
+  --color-paper-300: #f6ece3;
+  --color-paper-400: #ece2d9;
+  --color-paper-500: #e2d2c4;
+  --color-paper-600: #cdb8a6;
+  --color-paper-700: #a48b76;
+  --color-paper-800: #6b5545;
+  --color-paper-900: #3b2a1f;
 
-  /* success: emerald */
+  /* success: teal (active status) */
   --color-success-0: #ffffff;
-  --color-success-50: #f0fbf5;
-  --color-success-100: #d9f4e4;
-  --color-success-200: #b3e8ca;
-  --color-success-300: #82d6a8;
-  --color-success-400: #4dbe82;
-  --color-success-500: #25a065;
-  --color-success-600: #1b8553;
-  --color-success-700: #166a44;
-  --color-success-800: #135437;
-  --color-success-900: #0f412c;
+  --color-success-50: #effaf8;
+  --color-success-100: #daf3ee;
+  --color-success-200: #b3e6dd;
+  --color-success-300: #7fd2c5;
+  --color-success-400: #3fb5a4;
+  --color-success-500: #159887;
+  --color-success-600: #0b7f70;
+  --color-success-700: #09665b;
+  --color-success-800: #0a5149;
+  --color-success-900: #0a423c;
 
-  /* danger: crimson */
+  /* danger: brick red (destructive actions) */
   --color-danger-0: #ffffff;
-  --color-danger-50: #fef2f3;
-  --color-danger-100: #fde3e5;
-  --color-danger-200: #fbc9ce;
-  --color-danger-300: #f6a0a9;
-  --color-danger-400: #ee6b7a;
-  --color-danger-500: #de3f55;
-  --color-danger-600: #c22a41;
-  --color-danger-700: #a02036;
-  --color-danger-800: #831d31;
-  --color-danger-900: #6e1c2e;
+  --color-danger-50: #fef3f1;
+  --color-danger-100: #fde8e4;
+  --color-danger-200: #fbcfc8;
+  --color-danger-300: #f5a79b;
+  --color-danger-400: #e97866;
+  --color-danger-500: #d4492f;
+  --color-danger-600: #c0301f;
+  --color-danger-700: #9e2718;
+  --color-danger-800: #7f2116;
+  --color-danger-900: #661e15;
 
-  /* warning: amber */
+  /* warning: amber (deadline, locked actions) */
   --color-warning-0: #ffffff;
-  --color-warning-50: #fffbeb;
-  --color-warning-100: #fef3c7;
-  --color-warning-200: #fde58a;
-  --color-warning-300: #fbd24e;
-  --color-warning-400: #f5bb1b;
-  --color-warning-500: #db9a06;
-  --color-warning-600: #b87a04;
-  --color-warning-700: #925d07;
-  --color-warning-800: #78490c;
-  --color-warning-900: #633c0e;
+  --color-warning-50: #fffaeb;
+  --color-warning-100: #fff0c9;
+  --color-warning-200: #fde18f;
+  --color-warning-300: #f9cd52;
+  --color-warning-400: #f0b424;
+  --color-warning-500: #c98300;
+  --color-warning-600: #a66a00;
+  --color-warning-700: #855400;
+  --color-warning-800: #6b4300;
+  --color-warning-900: #573700;
 
-  /* info: blue */
+  /* info: sky blue */
   --color-info-0: #ffffff;
-  --color-info-50: #f0f7ff;
-  --color-info-100: #ddebfd;
-  --color-info-200: #bcd7fa;
-  --color-info-300: #8dbbf4;
-  --color-info-400: #5a9bea;
-  --color-info-500: #2f7ddb;
-  --color-info-600: #2162b8;
-  --color-info-700: #1c4f94;
-  --color-info-800: #1b4177;
-  --color-info-900: #1a375f;
+  --color-info-50: #f0f6fe;
+  --color-info-100: #e1edfb;
+  --color-info-200: #bfd8f7;
+  --color-info-300: #92bbf0;
+  --color-info-400: #5f9be6;
+  --color-info-500: #3a82db;
+  --color-info-600: #1f6fcf;
+  --color-info-700: #1a5aa8;
+  --color-info-800: #194a86;
+  --color-info-900: #183e6b;
 
-  /* error: validation red */
+  /* error: validation red (form fields) */
   --color-error-0: #ffffff;
   --color-error-50: #fff4f2;
   --color-error-100: #ffe1dc;

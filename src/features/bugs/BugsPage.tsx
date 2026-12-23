@@ -138,25 +138,30 @@ export default function BugsPage() {
     setSearchParams({})
   }
 
-  // Export CSV simulation
+  // Export the visible Bug rows without encoding the CSV into a data URI.
   const handleExportCSV = () => {
-    const csvContent =
-      'data:text/csv;charset=utf-8,\uFEFF' +
-      'Mã Lỗi,Tiêu Đề,Mức Độ,Trạng Thái,Người Xử Lý,Ngày Tạo\n' +
-      bugs
-        .map(
-          (b) =>
-            `"${b.code}","${b.title}","${b.severity}","${b.status}","${b.assignee?.name || 'Chưa gán'}","${b.createdAt}"`,
-        )
-        .join('\n')
-
-    const encodedUri = encodeURI(csvContent)
+    const rows = [
+      ['Mã Lỗi', 'Tiêu Đề', 'Mức Độ', 'Trạng Thái', 'Người Xử Lý', 'Ngày Tạo'],
+      ...bugs.map(bug => [
+        bug.code,
+        bug.title,
+        bug.severity,
+        bug.status,
+        bug.assignee?.name || 'Chưa gán',
+        bug.createdAt,
+      ]),
+    ]
+    const csvContent = `\uFEFF${rows
+      .map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(','))
+      .join('\r\n')}`
+    const downloadUrl = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }))
     const link = document.createElement('a')
-    link.setAttribute('href', encodedUri)
+    link.setAttribute('href', downloadUrl)
     link.setAttribute('download', `scrumflow_bugs_${new Date().toISOString().slice(0, 10)}.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000)
   }
 
   const totalPages = Math.ceil(totalCount / pageSize) || 1
@@ -364,7 +369,7 @@ export default function BugsPage() {
       </div>
 
       {/* Table (S11-01) */}
-      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl overflow-hidden shadow-2xs">
+      <div className="bg-whiteboard dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-50 dark:bg-neutral-900/80 text-neutral-500 dark:text-neutral-400 font-semibold border-b border-neutral-200 dark:border-neutral-700">
@@ -427,6 +432,7 @@ export default function BugsPage() {
                       <div className="relative inline-flex items-center">
                         {getStatusDot(bug.status)}
                         <DropdownSelect
+                          renderInPortal
                           aria-label={`Trạng thái BUG ${bug.code}`}
                           value={bug.status}
                           disabled={updatingBugId === bug.id}

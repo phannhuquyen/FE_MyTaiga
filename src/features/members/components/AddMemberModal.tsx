@@ -9,7 +9,7 @@ interface AddMemberModalProps {
   onClose: () => void
   departments: Department[]
   candidates: Candidate[]
-  onAddMember: (candidateId: string, departmentId: string, role: MemberRole) => Promise<void>
+  onAddMember: (candidateIds: string[], departmentId: string, role: MemberRole) => Promise<void>
 }
 
 export function AddMemberModal({
@@ -20,10 +20,11 @@ export function AddMemberModal({
   onAddMember,
 }: AddMemberModalProps) {
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCandidateId, setSelectedCandidateId] = useState<string>('')
+  const [selectedCandidateIds, setSelectedCandidateIds] = useState<string[]>([])
   const [departmentId, setDepartmentId] = useState<string>('unassigned')
   const [role, setRole] = useState<MemberRole>('member')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const deptSelectId = useId()
 
   if (!isOpen) return null
@@ -39,19 +40,19 @@ export function AddMemberModal({
     )
   })
 
-  const selectedCandidate = candidates.find((c) => c.id === selectedCandidateId)
-  const isAlreadyInProject = selectedCandidate?.alreadyInProject
+  const selectedCandidates = candidates.filter((candidate) => selectedCandidateIds.includes(candidate.id) && !candidate.alreadyInProject)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!selectedCandidate || isAlreadyInProject) return
+    if (!selectedCandidates.length) return
 
     setIsSubmitting(true)
+    setSubmitError(null)
     try {
-      await onAddMember(selectedCandidate.id, departmentId, role)
+      await onAddMember(selectedCandidates.map((candidate) => candidate.id), departmentId, role)
       onClose()
-    } catch {
-      // Error handled by parent or service
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Không thể thêm các thành viên đã chọn.')
     } finally {
       setIsSubmitting(false)
     }
@@ -85,21 +86,7 @@ export function AddMemberModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
-          {/* S4-03: Red error banner if candidate already exists in project */}
-          {isAlreadyInProject && (
-            <div className="p-3.5 rounded-lg bg-danger-50 border border-danger-200 flex items-start gap-3 text-danger-900">
-              <Icon name="alert-circle" size={20} className="text-danger-600 shrink-0 mt-0.5" />
-              <div className="text-body-sm">
-                <div className="font-semibold text-danger-800">
-                  Thành viên đã tồn tại trong dự án
-                </div>
-                <div className="text-danger-700 mt-0.5 text-xs">
-                  {selectedCandidate.name} đã là thành viên chính thức thuộc phòng ban{' '}
-                  {selectedCandidate.existingDepartment || 'Frontend Engineering'}.
-                </div>
-              </div>
-            </div>
-          )}
+          {submitError && <p role="alert" className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-xs text-danger-800">{submitError}</p>}
 
           {/* Search Candidate */}
           <div>
@@ -136,7 +123,7 @@ export function AddMemberModal({
                 type="button"
                 onClick={() => {
                   setSearchQuery('')
-                  setSelectedCandidateId('')
+                  setSelectedCandidateIds([])
                 }}
                 className="text-primary-600 hover:underline cursor-pointer"
               >
@@ -148,7 +135,7 @@ export function AddMemberModal({
                 onClick={() => {
                   const existing = candidates.find((candidate) => candidate.alreadyInProject)
                   setSearchQuery(existing?.email || '')
-                  setSelectedCandidateId(existing?.id || '')
+                  setSelectedCandidateIds(existing ? [existing.id] : [])
                 }}
                 className="text-danger-600 hover:underline cursor-pointer"
               >
@@ -161,13 +148,7 @@ export function AddMemberModal({
           <div>
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
               <span>KẾT QUẢ TÌM KIẾM ({filteredCandidates.length} ỨNG VIÊN)</span>
-              {isAlreadyInProject ? (
-                <span className="text-danger-600 font-medium lowercase">Không khả dụng để thêm</span>
-              ) : (
-                <span className="text-primary-600 font-medium lowercase">
-                  {selectedCandidate ? 'Đã chọn 1 nhân sự' : 'Chưa chọn'}
-                </span>
-              )}
+              <span className="text-primary-600 font-medium lowercase">Đã chọn {selectedCandidates.length} nhân sự</span>
             </div>
 
             <div className="space-y-2 max-h-48 overflow-y-auto border border-neutral-200 rounded-lg p-2 bg-neutral-50/50">
@@ -177,14 +158,18 @@ export function AddMemberModal({
                 </div>
               ) : (
                 filteredCandidates.map((cand) => {
-                  const isSelected = selectedCandidateId === cand.id
+                  const isSelected = selectedCandidateIds.includes(cand.id)
                   const isCandidateDisabled = cand.alreadyInProject
+                  const toggleCandidate = () => {
+                    if (isCandidateDisabled) return
+                    setSelectedCandidateIds((current) => current.includes(cand.id) ? current.filter((id) => id !== cand.id) : [...current, cand.id])
+                  }
 
                   return (
                     <div
                       key={cand.id}
-                      onClick={() => setSelectedCandidateId(cand.id)}
-                      className={`flex items-center justify-between p-2.5 rounded-md border transition-all cursor-pointer ${
+                      onClick={toggleCandidate}
+                      className={`flex items-center justify-between p-2.5 rounded-md border transition-all ${isCandidateDisabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'} ${
                         isSelected
                           ? isCandidateDisabled
                             ? 'bg-danger-50/40 border-danger-300 ring-1 ring-danger-300'
@@ -251,8 +236,7 @@ export function AddMemberModal({
               id={deptSelectId}
               value={departmentId}
               onChange={(e) => setDepartmentId(e.target.value)}
-              disabled={Boolean(isAlreadyInProject)}
-              className="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-body-sm text-neutral-900 focus:outline-hidden focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-colors disabled:opacity-50 disabled:bg-neutral-100"
+              className="w-full px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-body-sm text-neutral-900 focus:outline-hidden focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-colors"
             >
               {departments.map((dept) => (
                 <option key={dept.id} value={dept.id}>
@@ -270,12 +254,12 @@ export function AddMemberModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Member Card */}
               <div
-                onClick={() => !isAlreadyInProject && setRole('member')}
+                onClick={() => setRole('member')}
                 className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                   role === 'member'
                     ? 'border-primary-500 bg-primary-50/40 ring-1 ring-primary-500'
                     : 'border-neutral-200 hover:border-neutral-300 bg-whiteboard'
-                } ${isAlreadyInProject ? 'opacity-50 pointer-events-none' : ''}`}
+                }`}
               >
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
@@ -303,12 +287,12 @@ export function AddMemberModal({
 
               {/* Manager Card */}
               <div
-                onClick={() => !isAlreadyInProject && setRole('manager')}
+                onClick={() => setRole('manager')}
                 className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                   role === 'manager'
                     ? 'border-primary-500 bg-primary-50/40 ring-1 ring-primary-500'
                     : 'border-neutral-200 hover:border-neutral-300 bg-whiteboard'
-                } ${isAlreadyInProject ? 'opacity-50 pointer-events-none' : ''}`}
+                }`}
               >
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
@@ -340,12 +324,6 @@ export function AddMemberModal({
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 bg-neutral-50 border-t border-neutral-200">
           <div className="text-xs text-danger-600">
-            {isAlreadyInProject && (
-              <span className="flex items-center gap-1 font-medium">
-                <Icon name="alert-circle" size={14} />
-                Cần chọn tài khoản hợp lệ
-              </span>
-            )}
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -358,11 +336,11 @@ export function AddMemberModal({
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={isSubmitting || !selectedCandidate || Boolean(isAlreadyInProject)}
+              disabled={isSubmitting || !selectedCandidates.length}
               className="flex items-center gap-2 px-4 py-2 text-body-sm font-medium text-whiteboard bg-primary-600 hover:bg-primary-700 disabled:bg-neutral-300 disabled:text-neutral-500 disabled:cursor-not-allowed rounded-lg shadow-xs transition-colors cursor-pointer"
             >
               <Icon name="check" size={16} />
-              {isSubmitting ? 'Đang thêm...' : 'Thêm thành viên'}
+              {isSubmitting ? 'Đang thêm...' : `Thêm ${selectedCandidates.length || ''} thành viên`}
             </button>
           </div>
         </div>

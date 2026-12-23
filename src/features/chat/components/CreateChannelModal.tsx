@@ -2,6 +2,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { useState } from 'react'
 import { Icon } from '@/components/ui'
 import type { CreateChannelPayload, ChatMember } from '../types'
+import { authStorage } from '@/lib/tokenStorage'
 
 interface CreateChannelModalProps {
   members?: ChatMember[]
@@ -16,27 +17,27 @@ export function CreateChannelModal({
   onCreateChannel,
   members = [],
 }: CreateChannelModalProps) {
+  const ownerId = String(authStorage.getUser()?.userId ?? '')
   const [name, setName] = useState('')
   const [description, setDescription] = useState(
     '',
   )
   const [searchMember, setSearchMember] = useState('')
-  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([
-  ])
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>(() => ownerId ? [ownerId] : [])
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   if (!isOpen) return null
 
   const toggleMember = (id: string) => {
-    if (id === 'mem-mq') return // Owner cannot be unselected
+    if (id === ownerId) return // Người tạo luôn ở trong nhóm
     setSelectedMemberIds((prev) =>
       prev.includes(id) ? prev.filter((m) => m !== id) : [...prev, id],
     )
   }
 
   const handleRemoveChip = (id: string) => {
-    if (id === 'mem-mq') return
+    if (id === ownerId) return
     setSelectedMemberIds((prev) => prev.filter((m) => m !== id))
   }
 
@@ -168,7 +169,7 @@ export function CreateChannelModal({
               {selectedMemberIds.map((id) => {
                 const mem = members.find((m) => m.id === id)
                 if (!mem) return null
-                const isOwner = id === 'mem-mq'
+                const isOwner = id === ownerId
                 return (
                   <span
                     key={id}
@@ -198,7 +199,7 @@ export function CreateChannelModal({
             <div className="max-h-48 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800 border border-neutral-200 dark:border-neutral-800 rounded-xl">
               {filteredMembers.map((member) => {
                 const isChecked = selectedMemberIds.includes(member.id)
-                const isOwner = member.id === 'mem-mq'
+                const isOwner = member.id === ownerId
                 return (
                   <div
                     key={member.id}

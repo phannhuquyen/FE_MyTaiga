@@ -1,6 +1,6 @@
 # Figma Design System — Current Frontend Tokens
 
-> Typography và bảng màu cũ từng được ghi nhận từ `design/system/typography.png` và `design/system/color-primitives.png` (18.10.2026). Palette Burnt Orange & Warm Ivory trong tài liệu này được áp theo đề xuất người dùng, chưa được đối chiếu với Figma.
+> Typography và bảng màu cũ từng được ghi nhận từ `design/system/typography.png` và `design/system/color-primitives.png` (18.10.2026). Dải primary cam quýt và paper đào được điều chỉnh theo artifact Claude người dùng cung cấp ngày 18.12.2026; các mã hex là bản quy đổi gần đúng từ giao diện hiển thị, chưa đọc được variables gốc của artifact.
 
 ## 1. Nguồn thiết kế và trạng thái xác minh
 - **File Figma**: [Taiga Figma File](https://www.figma.com/design/346BHJzesYMdj4s0bKgapj/Taiga?node-id=0-1&t=zXR9ufXUUJHfmwNu-1)
@@ -23,11 +23,11 @@
 | Family | Vai trò | 0 | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `whiteboard` | Bề mặt trắng | `#ffffff` | — | — | — | — | — | — | — | — | — | — |
-| `primary` | Cam cháy: hành động/link/focus | `#ffffff` | `#fff6ed` | `#ffe8d1` | `#ffd0a2` | `#ffb066` | `#f78a33` | `#e0650f` | `#bf4d08` | `#9a3c0a` | `#7b3110` | `#632b11` |
+| `primary` | Cam quýt: hành động/link/focus | `#ffffff` | `#fff5ed` | `#ffe7d5` | `#ffd0ad` | `#ffad75` | `#ff873f` | `#f76b1b` | `#c94f0b` | `#a33d0b` | `#83330d` | `#6b2c0e` |
 | `secondary` | Espresso: phụ/sidebar | `#ffffff` | `#f7f4f1` | `#ebe5df` | `#d6ccc2` | `#b8a99a` | `#8f7e6f` | `#6b5b4e` | `#54463b` | `#3f342b` | `#2b221c` | `#1a1410` |
 | `tertiary` | Mulberry: accent phụ | `#ffffff` | `#faf5f8` | `#f3e7ee` | `#e5ccdb` | `#cfa3be` | `#a8668c` | `#864770` | `#6c3859` | `#562c47` | `#422237` | `#2f1827` |
 | `neutral` | Warm stone: chữ/viền | `#ffffff` | `#faf9f7` | `#f4f2ef` | `#e7e4df` | `#d3cec7` | `#a8a198` | `#7b746b` | `#5f5951` | `#47423c` | `#2f2b27` | `#1c1916` |
-| `paper` | Ivory: surface/nền | `#ffffff` | `#fffdfa` | `#fdf9f3` | `#faf4eb` | `#f5ede0` | `#eee3d2` | `#e4d7c2` | `#d4c4aa` | `#b3a184` | `#6f624e` | `#342d23` |
+| `paper` | Đào ấm: surface/nền | `#ffffff` | `#fffdfb` | `#fff8f4` | `#fcefe7` | `#f7e5d8` | `#f0d4c2` | `#e8c2a9` | `#d8aa8b` | `#b98566` | `#7c533b` | `#432c1d` |
 | `success` | Emerald: hoàn thành | `#ffffff` | `#f0fbf5` | `#d9f4e4` | `#b3e8ca` | `#82d6a8` | `#4dbe82` | `#25a065` | `#1b8553` | `#166a44` | `#135437` | `#0f412c` |
 | `danger` | Crimson: nguy hiểm/xóa | `#ffffff` | `#fef2f3` | `#fde3e5` | `#fbc9ce` | `#f6a0a9` | `#ee6b7a` | `#de3f55` | `#c22a41` | `#a02036` | `#831d31` | `#6e1c2e` |
 | `warning` | Amber: cảnh báo | `#ffffff` | `#fffbeb` | `#fef3c7` | `#fde58a` | `#fbd24e` | `#f5bb1b` | `#db9a06` | `#b87a04` | `#925d07` | `#78490c` | `#633c0e` |
@@ -42,7 +42,7 @@ Epic và phòng ban dùng chung `src/lib/dataColorPalette.ts` để chọn màu 
 
 | Vai trò | Token/quy tắc |
 |---|---|
-| Nền trang | `paper-100` (`#fdf9f3`) |
+| Nền trang | `paper-100` (`#fff8f4`) |
 | Card/panel/modal/input | `whiteboard` |
 | Panel phụ/table header | `paper-200` |
 | Skeleton | `paper-300` → `paper-400` |
@@ -85,7 +85,7 @@ Chữ nhỏ cần contrast ít nhất 4.5:1; icon/viền UI cần ít nhất 3:1
 
 | Thứ tự | Token | Hex |
 |---:|---|---|
-| 1 | `primary-500` | `#e0650f` |
+| 1 | `primary-500` | `#f76b1b` |
 | 2 | `info-500` | `#2f7ddb` |
 | 3 | `tertiary-500` | `#864770` |
 | 4 | `success-500` | `#25a065` |

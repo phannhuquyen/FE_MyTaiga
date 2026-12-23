@@ -1,4 +1,6 @@
-import { Children, isValidElement, useEffect, useMemo, useRef, useState } from 'react'
+import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { CSSProperties } from 'react'
 import type { ButtonHTMLAttributes, ChangeEvent, ReactNode, SelectHTMLAttributes } from 'react'
 import { Icon } from './Icon'
 
@@ -24,6 +26,8 @@ export interface DropdownSelectProps extends Omit<SelectHTMLAttributes<HTMLSelec
   title?: string
   'aria-label'?: string
   'aria-labelledby'?: string
+  /** Render the listbox in document.body to escape clipping/scroll containers (enabled by default). */
+  renderInPortal?: boolean
   value?: string | number
   defaultValue?: string | number
   onChange?: (event: ChangeEvent<HTMLSelectElement>) => void
@@ -51,6 +55,7 @@ export function DropdownSelect({
   id,
   name,
   title,
+  renderInPortal = true,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
   ...rest
@@ -59,6 +64,8 @@ export function DropdownSelect({
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const [portalStyle, setPortalStyle] = useState<CSSProperties>()
   const options = useMemo(() => collectOptions(children), [children])
   const currentValue = value === undefined ? uncontrolledValue : String(value)
   const selectedOption = options.find(option => option.value === currentValue) ?? options.find(option => option.value !== '') ?? options[0]
@@ -67,7 +74,9 @@ export function DropdownSelect({
   useEffect(() => {
     if (!isOpen) return
     const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false)
+      const target = event.target as Node
+      if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return
+      setIsOpen(false)
     }
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -83,6 +92,34 @@ export function DropdownSelect({
     }
   }, [isOpen])
 
+  useLayoutEffect(() => {
+    if (!isOpen || !renderInPortal) return
+
+    const updatePortalPosition = () => {
+      const rect = triggerRef.current?.getBoundingClientRect()
+      if (!rect) return
+
+      const estimatedHeight = Math.min(options.length * 36 + 8, 256)
+      const opensAbove = window.innerHeight - rect.bottom < estimatedHeight + 8 && rect.top > estimatedHeight + 8
+      setPortalStyle({
+        position: 'fixed',
+        left: rect.left,
+        top: opensAbove ? rect.top - estimatedHeight - 4 : rect.bottom + 4,
+        minWidth: Math.max(rect.width, 148),
+        maxHeight: Math.min(256, window.innerHeight - 16),
+        zIndex: 10000,
+      })
+    }
+
+    updatePortalPosition()
+    window.addEventListener('resize', updatePortalPosition)
+    window.addEventListener('scroll', updatePortalPosition, true)
+    return () => {
+      window.removeEventListener('resize', updatePortalPosition)
+      window.removeEventListener('scroll', updatePortalPosition, true)
+    }
+  }, [isOpen, options.length, renderInPortal])
+
   const chooseOption = (option: DropdownOption) => {
     if (option.disabled || disabled) return
     if (value === undefined) setUncontrolledValue(option.value)
@@ -92,6 +129,30 @@ export function DropdownSelect({
     setIsOpen(false)
     triggerRef.current?.focus()
   }
+
+  const listbox = isOpen && !disabled ? (
+    <div
+      ref={menuRef}
+      role="listbox"
+      aria-label={ariaLabel || title}
+      style={renderInPortal ? portalStyle : undefined}
+      className={`${renderInPortal ? 'fixed' : 'absolute right-0 top-full z-[70] mt-1 min-w-full'} max-h-64 overflow-y-auto rounded-lg border border-neutral-200 bg-whiteboard py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900`}
+    >
+      {options.map(option => (
+        <button
+          key={option.value}
+          type="button"
+          role="option"
+          aria-selected={option.value === currentValue}
+          disabled={option.disabled}
+          onClick={() => chooseOption(option)}
+          className={`block w-full whitespace-nowrap px-3 py-2 text-left text-sm transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 ${option.value === currentValue ? 'bg-primary-50 font-semibold text-primary-800 dark:bg-neutral-800 dark:text-primary-300' : 'text-neutral-700 dark:text-neutral-200'}`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  ) : null
 
   return (
     <div ref={rootRef} className={rootClassName}>
@@ -123,23 +184,7 @@ export function DropdownSelect({
         <span className="min-w-0 flex-1 truncate">{selectedOption?.label ?? ''}</span>
         <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={14} className="shrink-0 text-neutral-500" />
       </button>
-      {isOpen && !disabled && (
-        <div role="listbox" aria-label={ariaLabel || title} className="absolute right-0 top-full z-[70] mt-1 max-h-64 min-w-full overflow-y-auto rounded-lg border border-neutral-200 bg-whiteboard py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
-          {options.map(option => (
-            <button
-              key={option.value}
-              type="button"
-              role="option"
-              aria-selected={option.value === currentValue}
-              disabled={option.disabled}
-              onClick={() => chooseOption(option)}
-              className={`block w-full whitespace-nowrap px-3 py-2 text-left text-sm transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 ${option.value === currentValue ? 'bg-primary-50 font-semibold text-primary-800 dark:bg-neutral-800 dark:text-primary-300' : 'text-neutral-700 dark:text-neutral-200'}`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {listbox && (renderInPortal ? createPortal(listbox, document.body) : listbox)}
     </div>
   )
 }

@@ -106,11 +106,11 @@ export function ActivityTimelinePage() {
       case 'epic_link':
         return 'bg-success-500'
       case 'mention_comment':
-        return 'bg-sky-500'
+        return 'bg-success-500'
       case 'wip_warning':
         return 'bg-warning-500'
       case 'bug_report':
-        return 'bg-neutral-600'
+        return 'bg-danger-500'
       case 'system_alert':
         return 'bg-danger-500'
       default:
@@ -424,7 +424,7 @@ export function ActivityTimelinePage() {
                 <span>Cập nhật tác vụ, Epic, hoàn thành</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-success-500 shrink-0" />
                 <span>Bình luận, trao đổi, phản hồi</span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -432,8 +432,11 @@ export function ActivityTimelinePage() {
                 <span>Di chuyển trạng thái, cảnh báo WIP</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-neutral-600 shrink-0" />
-                <span>Báo cáo lỗi, thay đổi tài liệu</span>
+                <span className="flex items-center gap-1 shrink-0" aria-hidden="true">
+                  <span className="w-2.5 h-2.5 rounded-full bg-danger-500" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-neutral-500" />
+                </span>
+                <span>Báo cáo lỗi (đỏ), thay đổi tài liệu (xám)</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-danger-500 shrink-0" />

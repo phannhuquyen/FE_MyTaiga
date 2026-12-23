@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Icon } from '@/components/ui'
+import { Icon } from '@/components/icons/icon.js'
 import { AuthCard } from './components/AuthCard'
 import { AuthLayout } from './components/AuthLayout'
 import { api } from '@/services/api'
@@ -101,12 +101,6 @@ export default function RegisterPage() {
   return (
     <AuthLayout>
       <AuthCard>
-        {/* Top Tag */}
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-primary-600 mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0" />
-          <span>Hệ thống ScrumBan</span>
-        </div>
-
         {/* Headline & Subtitle */}
         <h1 className="text-headline-lg font-bold text-neutral-900 tracking-tight">
           Đăng ký tài khoản
@@ -258,7 +252,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading || isSuccess}
-              className="w-full bg-primary-600 hover:bg-primary-700 active:bg-primary-800 disabled:opacity-60 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+              className="w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 disabled:opacity-60 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -276,11 +270,11 @@ export default function RegisterPage() {
         </form>
 
         {/* Footer info: Link quay lại trang đăng nhập */}
-        <div className="mt-8 pt-4 border-t border-neutral-100 text-center text-body-sm text-neutral-500">
+        <div className="mt-5 text-center text-body-sm text-neutral-500">
           Đã có tài khoản?{' '}
           <Link
             to="/login"
-            className="text-primary-600 hover:text-primary-700 font-semibold underline cursor-pointer"
+            className="text-primary-500 hover:text-primary-600 font-semibold underline cursor-pointer"
           >
             Đăng nhập ngay
           </Link>

@@ -9,6 +9,7 @@ export interface ModalProps {
   children: ReactNode
   footer?: ReactNode
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl'
+  bodySize?: 'default' | 'tall'
 }
 
 export function Modal({
@@ -18,6 +19,7 @@ export function Modal({
   children,
   footer,
   maxWidth = 'md',
+  bodySize = 'default',
 }: ModalProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -84,7 +86,7 @@ export function Modal({
         )}
 
         {/* Body */}
-        <div className="px-5 py-4 max-h-[calc(100vh-200px)] overflow-y-auto">
+        <div className={cn('px-5 py-4 overflow-y-auto', bodySize === 'tall' ? 'max-h-[calc(100vh-140px)]' : 'max-h-[calc(100vh-200px)]')}>
           {children}
         </div>
 

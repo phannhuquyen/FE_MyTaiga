@@ -4,6 +4,7 @@ import type { SVGAttributes } from 'react'
  * Union of all supported stable icon names in Taiga ScrumBan Flow.
  */
 export type IconName =
+  | 'brand-mark'
   // ── Navigation ──
   | 'dashboard'
   | 'kanban'

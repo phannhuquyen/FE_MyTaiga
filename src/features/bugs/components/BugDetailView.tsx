@@ -1,5 +1,5 @@
 import { DropdownSelect } from '@/components/ui'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Icon } from '@/components/ui'
 import type { BugItem, BugPriority, BugSeverity, BugStatus, UpdateBugPayload } from '../types'
 import { bugService } from '../services/bugService'
@@ -34,30 +34,12 @@ export function BugDetailView({
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
   const [attributeError, setAttributeError] = useState<string | null>(null)
   const [isUpdatingAttributes, setIsUpdatingAttributes] = useState(false)
-  const [openBugAttribute, setOpenBugAttribute] = useState<'severity' | 'priority' | null>(null)
-  const bugAttributeMenuRef = useRef<HTMLDivElement>(null)
 
   // Comment input
   const [newComment, setNewComment] = useState('')
   const [isSendingComment, setIsSendingComment] = useState(false)
   const [isLoadingMoreComments, setIsLoadingMoreComments] = useState(false)
   const [commentError, setCommentError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!openBugAttribute) return
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!bugAttributeMenuRef.current?.contains(event.target as Node)) setOpenBugAttribute(null)
-    }
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenBugAttribute(null)
-    }
-    document.addEventListener('pointerdown', closeOnOutsideClick)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [openBugAttribute])
 
   const handleStepTransition = async (targetStatus: BugStatus) => {
     if (isUpdatingStatus || targetStatus === bug.status) return
@@ -637,29 +619,25 @@ export function BugDetailView({
             </div>
 
             {/* Severity & Priority */}
-            <div ref={bugAttributeMenuRef} className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-700/60">
+            <div className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-700/60">
               <div className="flex items-center justify-between">
                 <span className="text-neutral-400 text-[11px]">Mức độ nghiêm trọng</span>
-                <div className="relative">
-                  <button type="button" aria-label="Thay đổi mức độ nghiêm trọng" aria-haspopup="listbox" aria-expanded={openBugAttribute === 'severity'} disabled={isUpdatingAttributes} onClick={() => setOpenBugAttribute(current => current === 'severity' ? null : 'severity')} className="max-w-[160px] truncate bg-transparent p-0 text-right text-xs font-semibold text-neutral-800 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-neutral-200 disabled:opacity-60">
-                    {sev.label}
-                  </button>
-                  {openBugAttribute === 'severity' && <div role="listbox" aria-label="Chọn mức độ nghiêm trọng" className="absolute right-0 top-full z-20 mt-1 min-w-44 overflow-hidden rounded-lg border border-neutral-200 bg-whiteboard py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
-                    {([{ value: 'blocker', label: 'Chặn (Blocker)' }, { value: 'major', label: 'Nặng (Major)' }, { value: 'minor', label: 'Vừa (Minor)' }, { value: 'trivial', label: 'Nhẹ (Trivial)' }] as const).map(option => <button key={option.value} type="button" role="option" aria-selected={bug.severity === option.value} onClick={() => { setOpenBugAttribute(null); void handleSeverityPriorityChange({ severity: option.value }) }} className={`block w-full px-3 py-2 text-left text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 ${bug.severity === option.value ? 'bg-primary-50 text-primary-800 dark:bg-neutral-800 dark:text-primary-300' : 'text-neutral-700 dark:text-neutral-200'}`}>{option.label}</button>)}
-                  </div>}
-                </div>
+                <DropdownSelect aria-label="Thay đổi mức độ nghiêm trọng" disabled={isUpdatingAttributes} value={bug.severity} onChange={(event) => void handleSeverityPriorityChange({ severity: event.target.value as BugSeverity })} className="max-w-[180px] rounded-lg border border-neutral-200 bg-whiteboard px-2.5 py-1.5 text-right text-xs font-semibold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+                  <option value="blocker">Chặn (Blocker)</option>
+                  <option value="major">Nặng (Major)</option>
+                  <option value="minor">Vừa (Minor)</option>
+                  <option value="trivial">Nhẹ (Trivial)</option>
+                </DropdownSelect>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-neutral-400 text-[11px]">Mức độ ưu tiên</span>
-                <div className="relative">
-                  <button type="button" aria-label="Thay đổi mức độ ưu tiên" aria-haspopup="listbox" aria-expanded={openBugAttribute === 'priority'} disabled={isUpdatingAttributes} onClick={() => setOpenBugAttribute(current => current === 'priority' ? null : 'priority')} className="max-w-[160px] truncate bg-transparent p-0 text-right text-xs font-semibold text-neutral-800 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-500 dark:text-neutral-200 disabled:opacity-60">
-                    {({ p1: 'Khẩn cấp (P1)', p2: 'Cao (P2)', p3: 'Trung bình', p4: 'Thấp (P4)' })[bug.priority]}
-                  </button>
-                  {openBugAttribute === 'priority' && <div role="listbox" aria-label="Chọn mức độ ưu tiên" className="absolute right-0 top-full z-20 mt-1 min-w-44 overflow-hidden rounded-lg border border-neutral-200 bg-whiteboard py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
-                    {([{ value: 'p1', label: 'Khẩn cấp (P1)' }, { value: 'p2', label: 'Cao (P2)' }, { value: 'p3', label: 'Trung bình' }, { value: 'p4', label: 'Thấp (P4)' }] as const).map(option => <button key={option.value} type="button" role="option" aria-selected={bug.priority === option.value} onClick={() => { setOpenBugAttribute(null); void handleSeverityPriorityChange({ priority: option.value }) }} className={`block w-full px-3 py-2 text-left text-xs font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 ${bug.priority === option.value ? 'bg-primary-50 text-primary-800 dark:bg-neutral-800 dark:text-primary-300' : 'text-neutral-700 dark:text-neutral-200'}`}>{option.label}</button>)}
-                  </div>}
-                </div>
+                <DropdownSelect aria-label="Thay đổi mức độ ưu tiên" disabled={isUpdatingAttributes} value={bug.priority} onChange={(event) => void handleSeverityPriorityChange({ priority: event.target.value as BugPriority })} className="max-w-[180px] rounded-lg border border-neutral-200 bg-whiteboard px-2.5 py-1.5 text-right text-xs font-semibold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+                  <option value="p1">Khẩn cấp (P1)</option>
+                  <option value="p2">Cao (P2)</option>
+                  <option value="p3">Trung bình</option>
+                  <option value="p4">Thấp (P4)</option>
+                </DropdownSelect>
               </div>
               {isUpdatingAttributes && <span role="status" className="text-[11px] text-neutral-500">Đang lưu thay đổi…</span>}
             </div>

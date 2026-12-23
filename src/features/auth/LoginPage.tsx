@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Icon } from '@/components/ui'
+import { Icon } from '@/components/icons/icon.js'
 import { AuthCard } from './components/AuthCard'
 import { AuthLayout } from './components/AuthLayout'
 import { useAuth } from './hooks/useAuth'
@@ -53,18 +53,12 @@ export default function LoginPage() {
   return (
     <AuthLayout>
       <AuthCard>
-        {/* Top Tag */}
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-primary-600 mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0" />
-          <span>Hệ thống ScrumBan</span>
-        </div>
-
         {/* Headline & Subtitle */}
         <h1 className="text-headline-lg font-bold text-neutral-900 tracking-tight">
           Đăng nhập
         </h1>
         <p className="mt-1 text-body-default text-neutral-500">
-          Chào mừng bạn quay lại với ScrumBan Flow
+          Chào mừng bạn quay lại. Chọn dự án và tiếp tục công việc.
         </p>
 
         {/* Error Banner matching Đăng nhập thất bại - ScrumBan Flow.png */}
@@ -80,7 +74,7 @@ export default function LoginPage() {
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="auth-login-form mt-6">
           {/* Email Field */}
           <div>
             <label
@@ -127,7 +121,7 @@ export default function LoginPage() {
               </label>
               <Link
                 to="/forgot-password"
-                className="text-body-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
+                className="text-body-sm font-medium text-primary-500 hover:text-primary-600 transition-colors"
               >
                 Quên mật khẩu?
               </Link>
@@ -185,7 +179,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-primary-600 hover:bg-primary-700 active:bg-primary-800 disabled:opacity-60 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+              className="w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 disabled:opacity-60 text-whiteboard py-2.5 px-4 rounded font-medium text-body-medium flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -203,11 +197,11 @@ export default function LoginPage() {
         </form>
 
         {/* Footer info */}
-        <div className="mt-8 pt-4 border-t border-neutral-100 text-center text-body-sm text-neutral-500">
+        <div className="mt-5 text-center text-body-sm text-neutral-500">
           Chưa có tài khoản?{' '}
           <Link
             to="/register"
-            className="text-primary-600 hover:text-primary-700 font-semibold underline cursor-pointer"
+            className="text-primary-500 hover:text-primary-600 font-semibold underline cursor-pointer"
           >
             Đăng ký tài khoản mới
           </Link>

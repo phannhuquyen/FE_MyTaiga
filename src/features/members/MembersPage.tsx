@@ -164,17 +164,17 @@ export default function MembersPage() {
 
   // Member CRUD actions
   const handleAddMember = async (
-    candidateId: string,
+    candidateIds: string[],
     departmentId: string,
     role: MemberRole,
   ) => {
-    const newMember = await memberService.addMember({
-      candidateId,
-      departmentId,
-      role,
-    })
+    const addedNames: string[] = []
+    for (const candidateId of candidateIds) {
+      const newMember = await memberService.addMember({ candidateId, departmentId, role })
+      addedNames.push(newMember.name)
+    }
     await refreshData()
-    showToast(`Đã thêm thành viên ${newMember.name} vào dự án thành công`)
+    showToast(`Đã thêm ${addedNames.length} thành viên vào dự án thành công`)
   }
 
   const handleRemoveMember = async (memberId: string, reassignToLead: boolean) => {
@@ -216,6 +216,21 @@ export default function MembersPage() {
     const updated = await memberService.updateDepartment(id, payload)
     await refreshData()
     showToast(`Đã cập nhật thông tin phòng ban ${updated.name}`)
+  }
+
+  const handleSetDepartmentMembers = async (departmentId: string, selectedIds: string[]) => {
+    const selected = new Set(selectedIds)
+    const changes = members.filter((member) =>
+      selected.has(member.id) ? member.departmentId !== departmentId : member.departmentId === departmentId,
+    )
+    for (const member of changes) {
+      await memberService.transferDepartment({
+        memberId: member.id,
+        newDepartmentId: selected.has(member.id) ? departmentId : 'unassigned',
+      })
+    }
+    await refreshData()
+    showToast(`Đã cập nhật thành viên phòng ban (${selected.size} người)`)
   }
 
   const handleDeleteDepartment = async (id: string) => {
@@ -833,6 +848,7 @@ export default function MembersPage() {
         department={deptToEdit}
         members={members}
         onUpdateDepartment={handleUpdateDepartment}
+        onSetDepartmentMembers={handleSetDepartmentMembers}
         onTriggerDelete={(dept) => {
           setDeptToEdit(null)
           setDeptToDelete(dept)

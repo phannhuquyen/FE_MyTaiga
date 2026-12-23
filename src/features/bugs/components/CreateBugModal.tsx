@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '@/services/api'
 import { Modal, Icon } from '@/components/ui'
+import { useProjectMembers } from '@/features/projects/useProjectMembers'
 import type { BugSeverity, BugPriority, CreateBugPayload } from '../types'
 
 interface CreateBugModalProps {
@@ -13,6 +14,7 @@ interface CreateBugModalProps {
 
 export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProps) {
   const { projectId } = useParams()
+  const members = useProjectMembers(projectId ? Number(projectId) : undefined)
   const [tasks, setTasks] = useState<{ taskId: number; title: string }[]>([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -21,6 +23,7 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
   const [severity, setSeverity] = useState<BugSeverity>('blocker')
   const [priority, setPriority] = useState<BugPriority>('p1')
   const [relatedTaskId, setRelatedTaskId] = useState('')
+  const [assigneeId, setAssigneeId] = useState('')
   const [attachedFiles, setAttachedFiles] = useState<File[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -57,6 +60,7 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
         severity,
         priority,
         relatedTaskId: relatedTaskId || undefined,
+        assigneeId: assigneeId || undefined,
         attachments: attachedFiles,
       })
       onClose()
@@ -68,7 +72,7 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth="xl">
+    <Modal isOpen={isOpen} onClose={onClose} maxWidth="xl" bodySize="tall">
       <form onSubmit={handleSubmit} className="p-6">
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-neutral-200 dark:border-neutral-700">
@@ -120,6 +124,25 @@ export function CreateBugModal({ isOpen, onClose, onSubmit }: CreateBugModalProp
                 {tasks.map(task => <option key={task.taskId} value={task.taskId}>TASK-{task.taskId}: {task.title}</option>)}
               </DropdownSelect>
             </div>
+          </div>
+
+          {/* Assignee */}
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              Người xử lý <span className="font-normal text-neutral-400">(không bắt buộc)</span>
+            </label>
+            <DropdownSelect
+              aria-label="Người xử lý Bug"
+              value={assigneeId}
+              onChange={(event) => setAssigneeId(event.target.value)}
+              className="w-full rounded-lg border border-neutral-300 bg-whiteboard px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+            >
+              <option value="">-- Chưa gán người xử lý --</option>
+              {members.filter(member => member.status === 1).map(member => (
+                <option key={member.userId} value={member.userId}>{member.fullName}</option>
+              ))}
+            </DropdownSelect>
+            {members.length === 0 && <p className="mt-1 text-[11px] text-neutral-400">Đang tải hoặc dự án chưa có thành viên.</p>}
           </div>
 
           {/* Title */}

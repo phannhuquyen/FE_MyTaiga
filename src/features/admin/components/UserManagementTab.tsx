@@ -26,6 +26,9 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
   const [targetUnlockUser, setTargetUnlockUser] = useState<AdminUser | null>(null)
   const [isSelfLockErrorOpen, setIsSelfLockErrorOpen] = useState(false)
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([])
+  const [isBulkLockOpen, setIsBulkLockOpen] = useState(false)
+  const [isBulkLocking, setIsBulkLocking] = useState(false)
+  const [bulkLockError, setBulkLockError] = useState<string | null>(null)
 
   // Load live data from service
   const users = adminService.getUsers()
@@ -48,6 +51,10 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
     const start = (currentPage - 1) * pageSize
     return filteredUsers.slice(start, start + pageSize)
   }, [filteredUsers, currentPage, pageSize])
+  const selectedUsers = users.filter((user) => selectedUserIds.includes(user.id))
+  const eligibleBulkUsers = selectedUsers.filter(
+    (user) => user.role !== 'admin' && !user.isSelf && user.status === 'active',
+  )
 
   const handleResetFilters = () => {
     setSearchTerm('')
@@ -65,11 +72,33 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
   }
 
   const handleToggleSelectAll = () => {
-    if (selectedUserIds.length === paginatedUsers.length) {
-      setSelectedUserIds([])
+    const selectableIds = paginatedUsers.filter((user) => user.role !== 'admin').map((user) => user.id)
+    if (selectableIds.every((id) => selectedUserIds.includes(id))) {
+      setSelectedUserIds((selected) => selected.filter((id) => !selectableIds.includes(id)))
     } else {
-      setSelectedUserIds(paginatedUsers.map((u) => u.id))
+      setSelectedUserIds((selected) => [...new Set([...selected, ...selectableIds])])
     }
+  }
+
+  const handleBulkLock = async () => {
+    if (!eligibleBulkUsers.length || isBulkLocking) return
+    setIsBulkLocking(true)
+    setBulkLockError(null)
+    const results = await Promise.all(
+      eligibleBulkUsers.map(async (user) => ({
+        id: user.id,
+        result: await adminService.lockUser(user.id, 'Tạm ngưng công tác / Nghỉ việc'),
+      })),
+    )
+    const failed = results.filter(({ result }) => !result.success)
+    const succeededIds = results.filter(({ result }) => result.success).map(({ id }) => id)
+    setSelectedUserIds((selected) => selected.filter((id) => !succeededIds.includes(id)))
+    if (failed.length) {
+      setBulkLockError(failed.map(({ result }) => result.error).filter(Boolean).join(' '))
+    } else {
+      setIsBulkLockOpen(false)
+    }
+    setIsBulkLocking(false)
   }
 
   const handleToggleSelectUser = (id: string) => {
@@ -83,6 +112,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
       {/* Page Header (S14-01 & S14-05) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
+          <div className="text-[11px] font-semibold text-neutral-500 mb-1">Quản trị hệ thống / Quản lý Người dùng</div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">
               Quản lý Người dùng
@@ -92,26 +122,17 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
             </span>
           </div>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            Cài đặt dự án & tổ chức / Tài khoản & Truy cập
+            Quản lý tài khoản, khóa hoặc mở khóa truy cập và phân vai trò.
           </p>
         </div>
 
-        {/* Status Indicators Top Right */}
-        <div className="flex items-center gap-3 text-xs font-medium text-neutral-600 dark:text-neutral-400">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-success-500 shrink-0" />
-            <strong className="text-neutral-900 dark:text-neutral-100">{activeCount}</strong> Hoạt động
-          </span>
-          <span className="text-neutral-300 dark:text-neutral-700">•</span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-neutral-400 shrink-0" />
-            <strong className="text-neutral-900 dark:text-neutral-100">{lockedCount}</strong> Đã khóa
-          </span>
-        </div>
+        <button type="button" onClick={() => setIsCreateOpen(true)} className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-whiteboard text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0">
+          <Icon name="plus" size={16} /> Thêm người dùng
+        </button>
       </div>
 
       {/* KPI Overview Cards (S14-05) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 block">
@@ -124,6 +145,15 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
           <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-900/60 text-primary-700 dark:text-primary-400 flex items-center justify-center">
             <Icon name="users" size={22} />
           </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex items-center justify-between">
+          <div><span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 block">Đang hoạt động</span><span className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 mt-0.5 block">{activeCount}</span></div>
+          <div className="w-11 h-11 rounded-xl bg-success-50 dark:bg-success-900/40 text-success-700 dark:text-success-400 flex items-center justify-center"><Icon name="check-circle" size={22} /></div>
+        </div>
+        <div className="p-4 rounded-2xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex items-center justify-between">
+          <div><span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 block">Đã khóa</span><span className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 mt-0.5 block">{lockedCount}</span></div>
+          <div className="w-11 h-11 rounded-xl bg-neutral-100 text-neutral-600 flex items-center justify-center"><Icon name="lock" size={22} /></div>
         </div>
 
         <div className="p-4 rounded-2xl bg-whiteboard dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs flex items-center justify-between">
@@ -203,16 +233,17 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
             </button>
           )}
         </div>
+        {selectedUserIds.length > 0 && (
+          <button
+            type="button"
+            onClick={() => { setBulkLockError(null); setIsBulkLockOpen(true) }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-danger-600 hover:bg-danger-700 text-whiteboard text-xs font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
+          >
+            <Icon name="lock" size={14} />
+            Khóa đã chọn ({selectedUserIds.length})
+          </button>
+        )}
 
-        {/* Add User Button */}
-        <button
-          type="button"
-          onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-success-700 hover:bg-success-800 active:bg-success-900 text-whiteboard text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0"
-        >
-          <Icon name="plus" size={16} />
-          <span>Thêm người dùng</span>
-        </button>
       </div>
 
       {/* Users Table (S14-01 & S14-05) */}
@@ -224,10 +255,8 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                 <th className="py-3 px-4 w-10 text-center">
                   <input
                     type="checkbox"
-                    checked={
-                      selectedUserIds.length > 0 &&
-                      selectedUserIds.length === paginatedUsers.length
-                    }
+                    checked={paginatedUsers.some((user) => user.role !== 'admin') && paginatedUsers.filter((user) => user.role !== 'admin').every((user) => selectedUserIds.includes(user.id))}
+                    disabled={!paginatedUsers.some((user) => user.role !== 'admin')}
                     onChange={handleToggleSelectAll}
                     className="rounded text-primary-600 cursor-pointer"
                   />
@@ -236,7 +265,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                 <th className="py-3 px-4">Email</th>
                 <th className="py-3 px-4">Vai trò</th>
                 <th className="py-3 px-4">Trạng thái</th>
-                <th className="py-3 px-4 hidden md:table-cell">Lần đăng nhập cuối</th>
+                <th className="py-3 px-4 hidden md:table-cell whitespace-nowrap min-w-[150px]">Ngày tạo tài khoản</th>
                 <th className="py-3 px-4 hidden lg:table-cell">Dự án tham gia</th>
                 <th className="py-3 px-4 text-right">Hành động</th>
               </tr>
@@ -266,9 +295,12 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                       <td className="py-3 px-4 text-center">
                         <input
                           type="checkbox"
-                          checked={isChecked}
+                          checked={u.role !== 'admin' && isChecked}
+                          disabled={u.role === 'admin'}
                           onChange={() => handleToggleSelectUser(u.id)}
-                          className="rounded text-primary-600 cursor-pointer"
+                          aria-label={u.role === 'admin' ? `Không thể chọn quản trị viên ${u.name}` : `Chọn ${u.name}`}
+                          title={u.role === 'admin' ? 'Không thể chọn tài khoản Admin để khóa' : undefined}
+                          className="rounded text-primary-600 enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         />
                       </td>
 
@@ -315,7 +347,7 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                       <td className="py-3 px-4">
                         <span
                           className={cn(
-                            'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold',
+                            'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none',
                             u.role === 'admin' &&
                               'bg-danger-50 text-danger-700 dark:bg-danger-900/60 dark:text-danger-300 border border-danger-200 dark:border-danger-900',
                             u.role === 'manager' &&
@@ -345,26 +377,21 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                       {/* Status */}
                       <td className="py-3 px-4">
                         {u.status === 'active' ? (
-                          <span className="inline-flex items-center gap-1.5 text-success-600 dark:text-success-400 font-medium">
-                            <span className="w-2 h-2 rounded-full bg-success-500 animate-pulse" />
-                            <span>Đang hoạt động</span>
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-success-100 px-2.5 py-1 text-[11px] font-semibold leading-none text-success-800">
+                            <span className="w-1.5 h-1.5 rounded-full bg-success-700" />
+                            <span>Hoạt động</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 font-medium">
-                            <span className="w-2 h-2 rounded-full bg-neutral-400" />
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold leading-none text-neutral-600">
+                            <span className="w-1.5 h-1.5 rounded-full bg-neutral-500" />
                             <span>Đã khóa</span>
                           </span>
                         )}
                       </td>
 
-                      {/* Last Login */}
+                      {/* Account Created */}
                       <td className="py-3 px-4 hidden md:table-cell text-[11px] text-neutral-600 dark:text-neutral-400">
-                        <div>{u.lastLogin}</div>
-                        {u.lastLoginIp && (
-                          <div className="text-[10px] text-neutral-400 font-mono">
-                            {u.lastLoginIp}
-                          </div>
-                        )}
+                        {u.createdAt}
                       </td>
 
                       {/* Projects */}
@@ -375,13 +402,13 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
                       {/* Action buttons */}
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <button
+                          {/* <button
                             type="button"
                             onClick={() => {}}
                             className="px-2 py-1 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 rounded text-xs font-medium cursor-pointer"
                           >
                             Sửa
-                          </button>
+                          </button> */}
 
                           {u.status === 'active' ? (
                             <button
@@ -564,6 +591,37 @@ export function UserManagementTab({ onNavigateToPermissions }: UserManagementTab
         isOpen={isSelfLockErrorOpen}
         onClose={() => setIsSelfLockErrorOpen(false)}
       />
+
+      {isBulkLockOpen && (
+        <div onClick={(event) => { if (event.target === event.currentTarget && !isBulkLocking) setIsBulkLockOpen(false) }} className="fixed inset-0 z-[80] flex items-center justify-center bg-neutral-900/60 p-4 backdrop-blur-xs">
+          <div role="dialog" aria-modal="true" aria-labelledby="bulk-lock-title" className="w-full max-w-lg overflow-hidden rounded-2xl border border-neutral-200 bg-whiteboard shadow-2xl">
+            <div className="flex items-start gap-3 border-b border-neutral-200 p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-100 text-danger-700"><Icon name="alert-triangle" size={20} /></span>
+              <div className="min-w-0 flex-1">
+                <h2 id="bulk-lock-title" className="text-base font-bold text-neutral-900">Khóa các tài khoản đã chọn?</h2>
+                <p className="mt-0.5 text-xs font-medium text-danger-700">Hành động bảo mật quản trị</p>
+              </div>
+              <button type="button" onClick={() => setIsBulkLockOpen(false)} disabled={isBulkLocking} aria-label="Đóng" className="rounded p-1 text-neutral-500 hover:bg-neutral-100"><Icon name="close" size={18} /></button>
+            </div>
+            <div className="space-y-4 p-5">
+              <p className="text-sm text-neutral-700">Bạn sắp khóa <strong>{eligibleBulkUsers.length}</strong> tài khoản. Admin và tài khoản đã khóa sẽ được bỏ qua.</p>
+              <div className="max-h-40 space-y-2 overflow-y-auto rounded-xl border border-neutral-200 bg-paper-50 p-3">
+                {eligibleBulkUsers.map((user) => <div key={user.id} className="flex items-center justify-between gap-3 text-xs"><span className="font-semibold text-neutral-800">{user.name}</span><span className="truncate text-neutral-500">{user.email}</span></div>)}
+                {!eligibleBulkUsers.length && <p className="text-xs text-neutral-500">Không có tài khoản đang hoạt động để khóa.</p>}
+              </div>
+              <div className="rounded-xl border-l-4 border-danger-500 bg-danger-50 p-3 text-xs leading-relaxed text-danger-900">Người dùng bị khóa sẽ bị đăng xuất khỏi các phiên làm việc và không thể truy cập cho đến khi được mở khóa.</div>
+              <div className="text-xs text-neutral-700"><span className="font-semibold">Lý do khóa:</span> Tạm ngưng công tác / Nghỉ việc</div>
+              {bulkLockError && <p role="alert" className="text-xs text-danger-700">Một số tài khoản chưa khóa được: {bulkLockError}</p>}
+            </div>
+            <div className="flex justify-end gap-2 border-t border-neutral-200 bg-paper-50 p-4">
+              <button type="button" onClick={() => setIsBulkLockOpen(false)} disabled={isBulkLocking} className="rounded-xl border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-paper-200 disabled:opacity-50">Hủy</button>
+              <button type="button" onClick={handleBulkLock} disabled={!eligibleBulkUsers.length || isBulkLocking} className="inline-flex items-center gap-1.5 rounded-xl bg-danger-700 px-4 py-2 text-xs font-semibold text-whiteboard hover:bg-danger-800 disabled:opacity-50">
+                <Icon name="lock" size={14} />{isBulkLocking ? 'Đang khóa...' : 'Xác nhận khóa'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

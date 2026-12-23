@@ -15,6 +15,18 @@ import type { IconDefinition, IconName } from './types'
  * No screen or component imports need to change.
  */
 export const iconRegistry: Record<IconName, IconDefinition> = {
+  'brand-mark': {
+    label: 'Biểu tượng ScrumBan Flow',
+    category: 'navigation',
+    isTemporary: true,
+    renderType: 'custom',
+    render: () => (
+      <g fill="currentColor" stroke="none">
+        <rect x="6" y="5" width="4" height="14" rx="2" />
+        <rect x="13" y="7" width="4" height="10" rx="2" opacity="0.72" />
+      </g>
+    ),
+  },
   // ──────────────────────────────────────────────
   // 1. Navigation Icons
   // ──────────────────────────────────────────────

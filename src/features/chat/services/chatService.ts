@@ -754,7 +754,7 @@ class ChatService {
   async createChannel(payload: CreateChannelPayload): Promise<Conversation> {
     let createdId = `chan-${Date.now()}`
     const res = await api.chat.createRoom({
-      roomName: payload.name.trim().toLowerCase().replace(/\s+/g, '-'),
+      roomName: payload.name.trim(),
       roomType: 'GROUP',
       projectId: payload.projectId,
       participantIds: payload.memberIds.filter((id) => /^\d+$/.test(id)).map(Number),
@@ -768,7 +768,7 @@ class ChatService {
       id: createdId,
       projectId: payload.projectId,
       type: 'channel',
-      name: payload.name.trim().toLowerCase().replace(/\s+/g, '-'),
+      name: payload.name.trim(),
       roleBadge: 'Kênh mới',
       description: payload.description.trim(),
       membersCount: payload.memberIds.length,
@@ -793,6 +793,13 @@ class ChatService {
     ]
     this.notify()
     return newChan
+  }
+
+  renameChannel(roomId: string, name: string): void {
+    const room = this.conversations.find((conversation) => conversation.id === roomId && conversation.type === 'channel')
+    if (!room) return
+    room.name = name.trim()
+    this.notify()
   }
 
   async createDirectMessage(memberId: string): Promise<Conversation> {

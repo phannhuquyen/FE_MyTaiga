@@ -26,6 +26,17 @@
 .refiner-issue > svg { flex-shrink: 0; margin-top: .25rem; color: var(--color-warning-700); }
 .refiner-draft { border: 1px solid var(--color-neutral-200); border-radius: var(--radius-xl, 12px); padding: 1.25rem; }
 .refiner-draft-heading { padding-bottom: 1rem; font-size: .8125rem; }
+.refiner-readiness-count { color: var(--color-primary-700); font-size: .75rem; font-weight: 700; }
+.refiner-readiness { margin-bottom: 1rem; padding: .875rem 1rem; border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg, 8px); background: var(--color-paper-50); }
+.refiner-readiness h4 { margin-bottom: .625rem; font-size: .8125rem; font-weight: 700; }
+.refiner-readiness ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem 1rem; list-style: none; padding: 0; margin: 0; }
+.refiner-readiness li { display: flex; align-items: flex-start; gap: .5rem; font-size: .75rem; }
+.refiner-readiness li > span { display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; flex: 0 0 1.125rem; border-radius: 50%; background: var(--color-warning-50); color: var(--color-warning-800); font-weight: 700; }
+.refiner-readiness li[data-passed=true] > span { background: var(--color-primary-50); color: var(--color-primary-800); }
+.refiner-readiness li strong, .refiner-readiness li small { display: block; }
+.refiner-readiness li small { margin-top: .125rem; color: var(--color-neutral-500); line-height: 1.5; }
+.refiner-duplicate { margin-top: .75rem; padding: .625rem .75rem; border: 1px solid var(--color-warning-200); border-radius: var(--radius-lg, 8px); background: var(--color-warning-50); color: var(--color-warning-900); font-size: .75rem; line-height: 1.5; }
+.refiner-readiness > .refiner-hint { display: block; margin-top: .75rem; }
 .refiner-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .refiner-error { padding: .875rem; background: var(--color-danger-50); border: 1px solid var(--color-danger-200); color: var(--color-danger-800); border-radius: var(--radius-lg, 8px); font-size: .8125rem; }
 .refiner-footer { display: flex; flex-direction: column; gap: .75rem; padding: 1rem 1.5rem; border-top: 1px solid var(--color-neutral-200); background: var(--color-paper-50); }
@@ -54,5 +65,6 @@
   .refiner-dialog { max-height: calc(100dvh - 1rem); }
   .refiner-header, .refiner-body, .refiner-footer { padding: 1rem; }
   .refiner-grid { grid-template-columns: minmax(0, 1fr); }
+  .refiner-readiness ul { grid-template-columns: minmax(0, 1fr); }
   .refiner-draft { padding: .875rem; }
 }
